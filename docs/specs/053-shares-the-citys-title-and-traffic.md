@@ -93,12 +93,12 @@ At the close of Winter, once the City has stood a whole game year, each title's 
 | --- | --- | --- | --- |
 | **City of Weavers** | metres of cloth your mill made | 3,00,000 | your cloth sells for 0.5% more |
 | **City of Farms** | what your crops and fruit sold for, at first-year prices (G11) | 8,00,000 coins | the trader pays 3% more for your crops |
-| **City of Learning** | the lower of two: graduates living in the town, and people of 7 and over who can read | 220; 90% | every family 2 points happier; the town's pull + 5% |
+| **City of Learning** | the lower of two: graduates living in the town, and people of 7 and over who can read | 300; 95% | every family 2 points happier; the town's pull + 5% |
 | **Green City** | the environment score (spec 026), averaged over the four closes | 80 | people fall ill 10% less often; the hotel gets a tenth more guests |
 | **City of Trade** | what the three cities paid on your contracts (spec 052), at first-year prices | 1,00,00,000 coins | contracts signed that year pay 0.5% more |
 
 - The card waits for you, and until the next close. Unanswered, the town keeps the title it holds if that is reached again, else it takes the one with the most points, then the table's order.
-- So a mill that makes twice its goal of cloth does not decide it for you: Learning can never pass 111% (nobody reads more than 100%) and Green City 125%.
+- So a mill that makes twice its goal of cloth does not decide it for you: Learning can never pass 105% (nobody reads more than 100%) and Green City 125%.
 - It stands first on the Town page (not on the weather page, the owner at Preview 92), in the Chronicle and the Almanac. Its page shows all five with how near each is, all year.
 - While a rival chair runs the town, titles are read just the same.
 - The goals were set after measuring the City bots (Preview 92, ADR 0372): about half the towns should hold a title in their second City year.

@@ -60,7 +60,7 @@ namespace Sim.View.Tests
             Assert.That((Line(vm, "City of Farms").Value, Line(vm, "City of Farms").Note), Is.EqualTo(("38% \u00b7 your crops and fruit sold for 3,10,000 coins, of 8,00,000", "Gives: the trader pays 3% more for your crops")));
             Assert.That((Line(vm, "Green City").Value, Line(vm, "Green City").Note), Is.EqualTo(("83% \u00b7 environment 67 of 100, and 80 is needed", "Gives: people fall ill a tenth less often, and the hotel gets a tenth more guests")));
             Assert.That((Line(vm, "City of Trade").Value, Line(vm, "City of Trade").Note), Is.EqualTo(("41% \u00b7 other cities paid you 41,20,000 coins, of 1,00,00,000", "Gives: contracts you sign pay 0.5% more")));
-            Assert.That(Line(vm, "City of Learning").Value, Does.Match(@"^0% \u00b7 0 graduates live here, of 220$"));
+            Assert.That(Line(vm, "City of Learning").Value, Does.Match(@"^0% \u00b7 0 graduates live here, of 300$"));
             Assert.That(vm.Actions, Is.Empty);
 
             // Prices that double take the goal with them.
@@ -104,7 +104,7 @@ namespace Sim.View.Tests
             Words(ctx, vm);
             Assert.That((vm.Title, vm.Subtitle), Is.EqualTo(("Your City has earned two names", "Which one shall it carry for a year?")));
             Assert.That((vm.Lines[0].Label, vm.Lines[0].Value, vm.Lines[0].Note), Is.EqualTo(("Green City", "106% of its goal \u00b7 environment 85", "People fall ill a tenth less often, and the hotel gets a tenth more guests")));
-            Assert.That((vm.Lines[1].Label, vm.Lines[1].Value, vm.Lines[1].Note), Is.EqualTo(("City of Learning", "102% of its goal \u00b7 226 graduates", "Every family 2 points happier, and more families come")));
+            Assert.That((vm.Lines[1].Label, vm.Lines[1].Value, vm.Lines[1].Note), Is.EqualTo(("City of Learning", "102% of its goal \u00b7 306 graduates", "Every family 2 points happier, and more families come")));
             Assert.That(vm.Lines[2].Label, Does.Match(@"^Not chosen when this season ends, in .+, it becomes a Green City: the furthest past its goal\.$"));
             Assert.That(Alerts.Build(ctx).Single(a => a.Action?.Opens?.Kind == TitleSheet.Kind).Text, Is.EqualTo("Your City has earned two names: choose one"));
             Command c = vm.Lines[1].Action.Create(Situations.T(ctx.Sim));
@@ -122,8 +122,8 @@ namespace Sim.View.Tests
             ViewContext ctx = Context(Situations.Titled());
             Simulation sim = ctx.Sim;
             long t = Situations.T(sim);
-            var given = new TitleGiven(t, "learning", false, 226);
-            Assert.That((TitleSheet.News(ctx, given), TitleSheet.BannerTitle(ctx, given), TitleSheet.BannerText(ctx, given)), Is.EqualTo(("Your City is a City of Learning for a year.", "City of Learning!", "226 graduates live here, and nearly everybody can read.")));
+            var given = new TitleGiven(t, "learning", false, 306);
+            Assert.That((TitleSheet.News(ctx, given), TitleSheet.BannerTitle(ctx, given), TitleSheet.BannerText(ctx, given)), Is.EqualTo(("Your City is a City of Learning for a year.", "City of Learning!", "306 graduates live here, and nearly everybody can read.")));
             Assert.That(TitleSheet.BannerTitle(ctx, new TitleGiven(t, "green", true, 85)), Is.EqualTo("Green City, again!"));
             Assert.That(TitleSheet.News(ctx, new TitleLost(t, null, "learning", 94)), Is.EqualTo("No title this year. City of Learning was nearest, at 94%"));
             Assert.That(TitleSheet.News(ctx, new TitleToChoose(t, 3)), Is.EqualTo("It has earned three names. Choose one before the season ends."));

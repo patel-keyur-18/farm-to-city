@@ -139,7 +139,7 @@ namespace Sim.Core.Tests
             Citizen[] living = sim.State.Citizens.Citizens.Where(c => c.Living).Take(4).ToArray();
             foreach (Citizen c in living) sim.State.Citizens.Scholars.Add(new Scholarship { CitizenId = c.Id, Subject = ScholarSubject.Teacher, StudyLeft = 0 });
             TitleRules.Reading r = TitleKit.Read(sim, "learning");
-            Assert.That((r.Got, r.Readers, r.Percent), Is.EqualTo((4L, 100, 1)), "four graduates of 220, though everybody reads");
+            Assert.That((r.Got, r.Readers, r.Percent), Is.EqualTo((4L, 100, 1)), "four graduates of 300, though everybody reads");
             foreach (Citizen c in sim.State.Citizens.Citizens) c.Education = 0;
             Assert.That(TitleKit.Read(sim, "learning").Percent, Is.EqualTo(0), "and nobody reads");
         }

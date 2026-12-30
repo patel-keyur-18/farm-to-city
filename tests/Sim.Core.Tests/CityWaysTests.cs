@@ -6,51 +6,63 @@ using Tools.Balancer;
 
 namespace Sim.Core.Tests
 {
-    /// <summary>US-358: ADR 0016's 20% rule past the City (T2, T3), and how often a City holds a title (spec 053 AC-13).</summary>
+    /// <summary>US-358 (ADRs 0373, 0374): from the day the town is a City the same founder goes each way in turn: ADR 0016's 20% rule, the titles (spec 053 AC-13), prices, and tricks over time.</summary>
     [Category("Balance")]
     public class CityWaysTests
     {
         private static int Env(string name, int fallback) { string v = Environment.GetEnvironmentVariable(name); return string.IsNullOrEmpty(v) ? fallback : int.Parse(v); }
 
-        private static readonly CityWay[] Ways = { CityWay.None, CityWay.Mill, CityWay.Mall, CityWay.It, CityWay.Trade, CityWay.Shares, CityWay.All };
+        private static double Median(List<Gate.WayRow> rows, CityWay way, int season) { return Archetypes.Median(rows.Where(r => r.Worth.ContainsKey(way)).Select(r => r.Worth[way][season - 1]).ToList()); }
 
-        [Test, Explicit("measure")]
-        public void Measure()
+        // Two game years after the City's day no way of spending his money leaves him over 20% richer than another (ADR 0016), and doing all of it is no more than 20% over the best single one; prices stay
+        // off their rails, and neither he nor the town is ever below nothing.
+        // Titles (spec 053 §3.4): he who goes for one mostly has it in the City's second year, he who goes for none has none, so about half of these towns hold one and none is in more than half of those.
+        [Test]
+        public void WaysAndTitles()
         {
-            int seeds = Env("FTC_SEEDS", 4), seasons = Env("FTC_SEASONS", 12);
-            var watch = System.Diagnostics.Stopwatch.StartNew();
-            List<Gate.WayRow> rows = Gate.Ways(GateTests.LiveTownship(), 1, seeds, seasons, Ways);
-            TestContext.Out.WriteLine("WAYS " + seeds + " towns, " + watch.Elapsed.TotalSeconds.ToString("0") + " s; City days " + string.Join(" ", rows.Select(r => r.CityDay.ToString("0"))));
-            foreach (CityWay w in Ways)
+            const int seasons = 8;
+            CityWay[] single = { CityWay.Mill, CityWay.Mall, CityWay.It, CityWay.Trade, CityWay.Shares, CityWay.Green, CityWay.Farm }, all = new[] { CityWay.None }.Concat(single).Concat(new[] { CityWay.All }).ToArray();
+            int seeds = Env("FTC_SEEDS", 4);
+            List<Gate.WayRow> rows = Gate.Ways(GateTests.LiveTownship(), 1, seeds, seasons, all);
+            Assert.That(rows.Count(r => r.Worth.Count == 0), Is.LessThanOrEqualTo(seeds / 20), "nearly every run becomes a City");
+            rows.RemoveAll(r => r.Worth.Count == 0);
+            string Second(Gate.WayRow r, CityWay w) { return r.Title[w].LastOrDefault(x => x != null); }
+            foreach (CityWay w in all)
+                TestContext.Out.WriteLine("WAY " + w.ToString().PadRight(7) + " net worth after 1 and 2 years " + Median(rows, w, 4).ToString("0") + " " + Median(rows, w, seasons).ToString("0") + "; title "
+                    + string.Join(", ", rows.GroupBy(r => Second(r, w) ?? "none").OrderByDescending(g => g.Count()).Select(g => g.Key + " " + g.Count())) + "; at a price's rail " + (100 * rows.Max(r => r.Rail[w])).ToString("0.000") + "%");
+            double best = single.Max(w => Median(rows, w, seasons)), worst = single.Min(w => Median(rows, w, seasons));
+            TestContext.Out.WriteLine("WAYS " + rows.Count + " towns: best to worst " + (best / worst).ToString("0.000") + ", everything to the best " + (Median(rows, CityWay.All, seasons) / best).ToString("0.000"));
+            Assert.That(best / worst, Is.LessThanOrEqualTo(1.2));
+            Assert.That(Median(rows, CityWay.All, seasons) / best, Is.LessThanOrEqualTo(1.2));
+            foreach (CityWay w in all)
             {
-                foreach (int s in new[] { 0, 3, 7, 11 })
-                    if (s < seasons) TestContext.Out.Write((s == 0 ? w.ToString().PadRight(14) : "") + " +" + (s + 1) + ": " + Archetypes.Median(rows.Where(r => r.Worth.ContainsKey(w)).Select(r => r.Worth[w][s]).ToList()).ToString("0").PadLeft(9));
-                TestContext.Out.WriteLine();
-                Gate.WayRow one = rows.First(r => r.End.ContainsKey(w));
-                var second = rows.Where(r => r.Title.ContainsKey(w)).Select(r => r.Title[w].Skip(4).FirstOrDefault(x => x != null) ?? "-").GroupBy(x => x).OrderByDescending(g => g.Count()).Select(g => g.Key + " " + g.Count());
-                TestContext.Out.WriteLine("    second-year title: " + string.Join(", ", second) + " | rail " + rows.Where(r => r.Rail.ContainsKey(w)).Max(r => r.Rail[w]).ToString("0.0000") + " | below zero " + rows.Sum(r => r.Broke.TryGetValue(w, out int n) ? n : 0));
-                TestContext.Out.WriteLine("    " + one.End[w] + " | titles " + string.Join(" ", one.Title[w].Select(x => x ?? "-")));
+                Assert.That(rows.Sum(r => r.Broke[w]), Is.Zero, w + ": below nothing");
+                Assert.That(rows.Max(r => r.Rail[w]), Is.LessThan(0.001), w + ": prices within their bounds");
             }
+            Assert.That(rows.Count(r => r.Jammed[CityWay.All] > 1), Is.LessThanOrEqualTo(rows.Count / 20), "with a mill's, a plant's and an export house's lorries on them, a mayor who answers a busy road has none or one jammed");
+            foreach ((CityWay way, string title) in new[] { (CityWay.Mill, "weavers"), (CityWay.Trade, "trade"), (CityWay.Green, "green"), (CityWay.Farm, "farms") })
+                Assert.That(rows.Count(r => Second(r, way) == title), Is.GreaterThanOrEqualTo(rows.Count * 3 / 5), way + ": goes for " + title);
+            Assert.That(rows.Count(r => Second(r, CityWay.None) != null), Is.LessThanOrEqualTo(rows.Count / 10), "no title for nothing");
+            List<string> held = rows.SelectMany(r => single.Concat(new[] { CityWay.None }).Select(w => Second(r, w))).ToList();
+            Assert.That((double)held.Count(x => x != null) / held.Count, Is.InRange(0.35, 0.65), "about half");
+            Assert.That(held.Where(x => x != null).GroupBy(x => x).Max(g => g.Count()), Is.LessThanOrEqualTo(held.Count(x => x != null) / 2), "and none in more than half of those");
         }
 
-        // What each business leaves a season, from the Town to past the City, in first-year thousands: where an owner's money comes from.
-        [Test, Explicit("measure")]
-        public void Books()
+        // US-358 T4 over time, prices rising as in the game: selling every share when the dividend is in and buying the fallen ones back, and ending every contract after a season to sign the next offer.
+        [Test]
+        public void TricksPayNoBetterThanPlayingStraight()
         {
-            var bot = new CityOwnerBot { Way = CityWay.None };
-            Simulation sim = Economy.Begin(GateTests.LiveTownship(), bot, 1);
-            long period = 0;
-            Economy.Play(sim, bot, Env("FTC_SEASONS", 100) * sim.Clock.SecondsPerSeason, s =>
+            const int seasons = 8;
+            CityTrick[] tricks = { CityTrick.Shares, CityTrick.Contracts };
+            List<Gate.WayRow> rows = Gate.Ways(GateTests.LiveTownship(), 1, Env("FTC_SEEDS", 4), seasons, new[] { CityTrick.None }.Concat(tricks).Select(x => (CityWay.All, x)).ToArray()).Where(r => r.Worth.Count == 3).ToList();
+            foreach (CityTrick trick in tricks)
             {
-                if (s.Period == period) return;
-                period = s.Period;
-                if (period < 60 || period % 4 != 0 || s.State.Businesses == null) return;
-                double index = (double)s.State.Market.PriceIndex.Raw / (1L << Maths.Fixed.FractionBits);
-                TestContext.Out.WriteLine("S" + period + " worth " + (Finance.Reporting.NetWorth(s).Total / 100.0 / index / 1000).ToString("0") + "k cash " + (s.State.Ledger.Cash / 100.0 / index / 1000).ToString("0") + "k people " + Town.TreasuryRules.Residents(s) + ": "
-                    + string.Join(" ", s.State.Businesses.Businesses.Where(b => b.Status != Business.BusinessStatus.Closed && b.Reports.Count > 0).Select(b => Business.BusinessRules.TypeOf(s, b).Id + (b.Crewed?.Size.ToString() ?? "") + ":" + (Business.BusinessBooks.NetProfit(b.Reports.Last()) / 100.0 / index / 1000).ToString("0"))));
-                Business.Business mill = s.State.Businesses.Businesses.Find(b => b.Status != Business.BusinessStatus.Closed && Business.BusinessRules.TypeOf(s, b).Id == "rice_oil_mill");
-                if (mill != null && mill.Reports.Count > 0 && period % 12 == 0) TestContext.Out.WriteLine("   mill: head " + mill.Worker + " crew " + mill.Crewed.Members.Count + " of " + Business.CrewRules.Posts(s, mill) + "; " + string.Join(" ", mill.Reports.Last().Balances.Select(kv => kv.Key + " " + (kv.Value / 100.0 / index / 1000).ToString("0"))));
-            });
+                double ratio = Median(rows, Gate.KeyOf(trick), seasons) / Median(rows, CityWay.All, seasons);
+                int played = rows.Sum(r => r.Tricks[Gate.KeyOf(trick)]);
+                TestContext.Out.WriteLine("TRICK " + trick + " played " + played + " times over " + rows.Count + " towns: " + ratio.ToString("0.000") + " of playing straight");
+                Assert.That(played, Is.GreaterThan(0), trick + " was really played");
+                Assert.That(ratio, Is.LessThanOrEqualTo(1.02), trick.ToString());
+            }
         }
 
         // How far each goal is at every Winter after the City's day, by way: is any title out of reach, or everybody's?
@@ -58,7 +70,7 @@ namespace Sim.Core.Tests
         public void Goals()
         {
             int seeds = Env("FTC_SEEDS", 8), seasons = Env("FTC_SEASONS", 24);
-            CityWay[] ways = { CityWay.None, CityWay.Trade };
+            CityWay[] ways = Environment.GetEnvironmentVariable("WAYS") is string w0 && w0 != "" ? w0.Split(',').Select(x => (CityWay)int.Parse(x)).ToArray() : new[] { CityWay.None, CityWay.Trade, CityWay.Green, CityWay.Farm };
             var lines = new System.Collections.Concurrent.ConcurrentBag<(CityWay way, int year, string id, int percent)>();
             Runs.Each(seeds, i =>
             {
@@ -83,45 +95,6 @@ namespace Sim.Core.Tests
                     TestContext.Out.WriteLine("GOALS " + way + " " + id.PadRight(9) + string.Join(" | ", lines.Where(l => l.way == way && l.id == id).GroupBy(l => l.year).OrderBy(g => g.Key).Select(g => "year " + g.Key + ": " + Archetypes.Median(g.Select(l => (double)l.percent).ToList()).ToString("0") + "% (" + g.Count(l => l.percent >= 100) + " of " + g.Count() + ")")));
         }
 
-        // What stands behind Learning and Green at every Winter: graduates, grown-ups, people, the five parts of the environment; and Green with waste collected and the sewage plant.
-        [Test, Explicit("measure")]
-        public void Behind()
-        {
-            var lines = new System.Collections.Concurrent.ConcurrentBag<string>();
-            var tally = new System.Collections.Concurrent.ConcurrentDictionary<string, int>();
-            Runs.Each(Env("FTC_SEEDS", 6), i =>
-            {
-                var bot = new CityOwnerBot();
-                Simulation town = Economy.Begin(GateTests.LiveTownship(), bot, (ulong)(i + 1));
-                Economy.Play(town, bot, 140 * town.Clock.SecondsPerSeason, null, Town.TownshipRules.CityReached);
-                foreach (bool works in new[] { false, true }) foreach (CityWay way in new[] { CityWay.None, CityWay.Trade }) foreach (bool clean in way == CityWay.None ? new[] { false } : new[] { false, true })
-                {
-                    if (clean && !works) continue;
-                    Simulation sim = Simulation.FromState(town.Config, town.State.Clone());
-                    long period = sim.Period, cityYear = sim.Period / 4;
-                    Economy.Play(sim, bot.Fork(way), (sim.Period + 32) * sim.Clock.SecondsPerSeason, s =>
-                    {
-                        long t = s.State.Clock.SimTime;
-                        if (works && t % 86_400 / 3600 == 9) foreach (string w in new[] { "collection_post", "recycling_centre", "sewage_plant" }) s.Execute(new Commands.CommissionWorks(t, w));
-                        if (clean && t % 86_400 / 3600 == 9 && s.State.Businesses.Businesses.Find(b => b.Status == Business.BusinessStatus.Open && Business.BusinessRules.TypeOf(s, b).Id == "textile_mill") is Business.Business mill) s.Execute(new Commands.BuildCleaningPlant(t, mill.Id));
-                        if (s.Period == period) return;
-                        period = s.Period;
-                        if (period % 4 != 0) return;
-                        var people = s.State.Citizens.Citizens.Where(c => c.Living).ToList();
-                        int grads = people.Count(c => Town.ScholarshipRules.Trade(s, c.Id) != null), adults = people.Count(c => People.CitizenRules.Age(s, c) >= 18);
-                        Town.TownLifeState life = Town.TownLifeRules.State(s);
-                        string D(Maths.Fixed f) { return ((double)f.Raw / (1L << Maths.Fixed.FractionBits)).ToString("0"); }
-                        int reads = People.SchoolRules.LiteracyRate(s);
-                        string who = way + (works ? " works" : " plain") + (clean ? " cleaning" : ""), year = "y" + (period / 4 - cityYear);
-                        foreach (int g in new[] { 220, 260, 300, 350 }) foreach (int need in new[] { 90, 95 }) if (way == CityWay.None && !works) tally.AddOrUpdate("learning " + g + "/" + need + " " + year, grads >= g && reads >= need ? 1 : 0, (k, v) => v + (grads >= g && reads >= need ? 1 : 0));
-                        lines.Add("BEHIND " + who + " " + year + " green " + D(life.Reputation[4]) + " (smoke " + D(life.Parts[12]) + " river " + Town.RiverRules.EnvironmentPenalty(s) + ") reads " + reads);
-                    });
-                }
-            });
-            foreach (var g in lines.GroupBy(x => x.Substring(0, x.IndexOf(" green", StringComparison.Ordinal))).OrderBy(g => g.Key, StringComparer.Ordinal)) TestContext.Out.WriteLine(g.Key + ": " + string.Join(", ", g.Select(x => x.Substring(x.IndexOf(" green", StringComparison.Ordinal) + 7))));
-            foreach (var g in tally.GroupBy(k => k.Key.Substring(0, k.Key.LastIndexOf(' '))).OrderBy(g => g.Key, StringComparer.Ordinal)) TestContext.Out.WriteLine(g.Key + ": " + string.Join("  ", g.OrderBy(k => k.Key, StringComparer.Ordinal).Select(k => k.Key.Substring(k.Key.LastIndexOf(' ') + 1) + " " + k.Value)));
-        }
-
         // ADR 0373: a founder who sells every business once it has a year's books and opens the same kind again as soon as he may. Without the year's wait he was 49% richer than one who keeps them
         // after four game years; with it about level. Held to ADR 0016's 20%, as every stress bot is.
         [Test]
@@ -135,21 +108,6 @@ namespace Sim.Core.Tests
             TestContext.Out.WriteLine("RESELL over " + rows.Count + " towns, against keeping: " + string.Join(", ", new[] { 4, 8, 12, 16 }.Select(s => "+" + s + " seasons " + (Worth(resold, s) / Worth(own, s)).ToString("0.00"))));
             Assert.That(rows.Sum(r => r.Sales[resold]), Is.GreaterThan(rows.Count * 6), "he really sold them");
             Assert.That(Worth(resold, seasons) / Worth(own, seasons), Is.LessThanOrEqualTo(1.2));
-        }
-
-        [Test, Explicit("measure")]
-        public void Tricks()
-        {
-            CityWay all = (CityWay)Env("WAY", (int)CityWay.All);
-            string wanted = "," + (Environment.GetEnvironmentVariable("TRICKS") ?? "None,Shares,Contracts,Resell") + ",";
-            var plays = ((CityTrick[])Enum.GetValues(typeof(CityTrick))).Where(p => wanted.Contains("," + p + ",")).Select(p => (all, p)).ToArray();
-            List<Gate.WayRow> rows = Gate.Ways(GateTests.LiveTownship(), 1, Env("FTC_SEEDS", 8), Env("FTC_SEASONS", 12), plays);
-            foreach ((CityWay way, CityTrick trick) in plays)
-            {
-                CityWay key = trick == CityTrick.None ? way : Gate.KeyOf(trick);
-                TestContext.Out.WriteLine("TRICK " + trick + ": " + string.Join("  ", Enumerable.Range(0, Env("FTC_SEASONS", 12)).Where(s => s % 4 == 3).Select(s => "+" + (s + 1) + " " + Archetypes.Median(rows.Where(r => r.Worth.ContainsKey(key)).Select(r => r.Worth[key][s]).ToList()).ToString("0"))));
-                TestContext.Out.WriteLine("   " + rows[0].End[key]);
-            }
         }
     }
 }

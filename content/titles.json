@@ -2,7 +2,7 @@
   "titles": [
     { "id": "weavers", "read": "cloth", "goal": 300000, "gives": { "clothPrice": 0.005 } },
     { "id": "farms", "read": "crops", "goal": 800000, "gives": { "cropPrice": 0.03 } },
-    { "id": "learning", "read": "learning", "goal": 220, "readers": 0.90, "gives": { "happiness": 2, "pull": 0.05 } },
+    { "id": "learning", "read": "learning", "goal": 300, "readers": 0.95, "gives": { "happiness": 2, "pull": 0.05 } },
     { "id": "green", "read": "environment", "goal": 80, "gives": { "sickness": 0.10, "guests": 0.10 } },
     { "id": "trade", "read": "trade", "goal": 10000000, "gives": { "contractPrice": 0.005 } }
   ]

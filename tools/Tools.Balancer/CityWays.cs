@@ -23,6 +23,12 @@ namespace Tools.Balancer
         /// <summary>The export house sells what a mill makes, so it comes with one.</summary>
         Trade = Mill | Export,
         All = Mill | Mall | It | Export | Shares,
+
+        /// <summary>A mayor who has the town's waste collected and its sewage cleaned.</summary>
+        Green = 32,
+
+        /// <summary>A farmer who goes on farming: fields bought for orchards.</summary>
+        Farm = 64,
     }
 
     /// <summary>Tricks played over time (US-358 T4), each on top of owning everything: none may leave him richer than playing straight.</summary>
@@ -33,7 +39,7 @@ namespace Tools.Balancer
         /// <summary>All shares sold in the hour after a season's end, when the dividend is in, and bought back the next morning; what fell most is bought first.</summary>
         Shares,
 
-        /// <summary>A contract is ended whenever the market pays more than the city does, and every offer is signed again.</summary>
+        /// <summary>Every contract is ended once it has run a season, and the next offer signed.</summary>
         Contracts,
 
         /// <summary>The mill, the mall and the IT firm are put up for sale once they have a year's books, and founded again.</summary>
@@ -57,6 +63,12 @@ namespace Tools.Balancer
         public override string Name { get { return "city-" + Way.ToString().ToLowerInvariant(); } }
 
         private bool Has(CityWay w) { return (Way & w) != 0; }
+
+        /// <summary>How often he played his trick: a check that never plays it checks nothing.</summary>
+        public int Tricks { get; private set; }
+
+        /// <summary>The title he goes for when several are his to choose from; the first of the list when it is not among them.</summary>
+        private string Wants { get { return Has(CityWay.Export) ? "trade" : Has(CityWay.Mill) ? "weavers" : Has(CityWay.Green) ? "green" : Has(CityWay.Farm) ? "farms" : "learning"; } }
 
         /// <summary>The same founder at this moment, to go another way from here: the bot's own notes are copied, as its town is.</summary>
         public CityOwnerBot Fork(CityWay way, CityTrick trick = CityTrick.None)
@@ -85,18 +97,44 @@ namespace Tools.Balancer
                 foreach (string id in TownKinds)
                     if (Standing(sim, id) is Business own) { if (own.Crewed != null) Run(sim, t, own); else Manage(sim, t, own); }
             if (Way == CityWay.None || !TownshipRules.CityReached(sim)) return;
+            List<TitleEarned> earned = TitleRules.State(sim).Choice;
+            if (earned.Count > 0) Ok(sim, new ChooseTitle(t, (earned.Find(x => x.Id == Wants) ?? earned[0]).Id));
             if (Has(CityWay.Mill)) Own(sim, t, "textile_mill", 2);
             if (Has(CityWay.Export)) { Own(sim, t, "export_house", 0); foreach (TradeOffer o in (ExportRules.State(sim)?.Offers ?? new List<TradeOffer>()).ToList()) Ok(sim, new SignContract(t, o.Good)); }
             if (Has(CityWay.It)) Own(sim, t, "it_firm", 1);
             if (Has(CityWay.Mall)) { Own(sim, t, "mall", 1); Let(sim, t); }
             bool justClosed = t % sim.Clock.SecondsPerSeason < 7200;
+            if (Has(CityWay.Green) && t % 86_400 / 3600 == 9) foreach (string work in new[] { "collection_post", "sewage_plant", "recycling_centre" }) Ok(sim, new CommissionWorks(t, work));
+            if (Has(CityWay.Farm)) Orchards(sim, t);
             if (Trick == CityTrick.Shares && justClosed)
-                foreach (CompanyState c in ShareRules.State(sim).Companies.ToList()) if (c.Shares > 0) Ok(sim, new SellShares(t, c.Id, c.Shares));
-            if (Trick == CityTrick.Contracts && t % 86_400 / 3600 == 17)
-                foreach (SeasonContract c in (ExportRules.State(sim)?.Contracts ?? new List<SeasonContract>()).ToList())
-                    if (MarketRules.RegionalPrice(sim, sim.Config.Game.Market.IndexOf(c.Good)) > c.Prices[Season(sim, t)]) Ok(sim, new EndContract(t, c.Good));
+                foreach (CompanyState c in ShareRules.State(sim).Companies.ToList()) if (c.Shares > 0 && Ok(sim, new SellShares(t, c.Id, c.Shares))) Tricks++;
+            if (Trick == CityTrick.Contracts && justClosed)
+                foreach (SeasonContract c in (ExportRules.State(sim)?.Contracts ?? new List<SeasonContract>()).ToList()) if (c.From < sim.Period && Ok(sim, new EndContract(t, c.Good))) Tricks++;
             if (Trick == CityTrick.Resell) Resell(sim, t);
             if (Has(CityWay.Shares) && t % 86_400 / 3600 == 10) Buy(sim, t);
+        }
+
+        private readonly List<int> _orchards = new List<int>();
+
+        /// <summary>Up to twelve acres of orchards on land bought for them, bananas, papayas, guavas and mangoes in turn: what store and trader take each hour, the rest sold on the trees at night.</summary>
+        private void Orchards(Simulation sim, long t)
+        {
+            long hour = t % 86_400 / 3600;
+            MapDef map = sim.Config.Game.Map;
+            foreach (int tile in _orchards)
+            {
+                Ok(sim, new PickOrchard(t, tile, Overflow.SellRestToTrader));
+                if (hour == 21) Ok(sim, new SellOrchardOnTrees(t, tile));
+            }
+            if (hour != 9 || _orchards.Count >= 12) return;
+            string[] trees = { "banana", "mango", "guava", "papaya" };
+            foreach (Parcel p in sim.State.Land.Parcels)
+                if (p.Owned && !p.Protected && !map.Parcels[p.Id].Estate)
+                    foreach (int tile in map.Parcels[p.Id].Tiles)
+                        if (_orchards.Count < 12 && !_orchards.Contains(tile) && sim.State.Farm.CropOn(tile) == null && Ok(sim, new PlantOrchard(t, tile, trees[_orchards.Count % trees.Length]))) _orchards.Add(tile);
+            if (_orchards.Count < 12 && sim.State.Ledger.Cash > 5_00_000 * Money.Coin)
+                foreach (Parcel p in sim.State.Land.Parcels)
+                    if (!p.Owned && !map.Parcels[p.Id].Estate && map.Parcels[p.Id].Tiles.All(x => map.Tiles[x].Terrain == Terrain.Farm) && Ok(sim, new BuyParcel(t, map.Parcels[p.Id].Id))) break;
         }
 
         private static readonly string[] TownKinds = { "rice_oil_mill", "construction_firm", "bakery", "dairy", "kirana", "sweet_shop" };
@@ -181,9 +219,12 @@ namespace Tools.Balancer
             /// <summary>By way: the share of good-hours a price stood at its rail (ADR 0016's bounded prices), and the closes his cash or the town's was below zero.</summary>
             public Dictionary<CityWay, double> Rail = new Dictionary<CityWay, double>();
             public Dictionary<CityWay, int> Broke = new Dictionary<CityWay, int>();
-            /// <summary>By way: the businesses he sold.</summary>
+            /// <summary>By way: the roads jammed at the end, with his lorries on them (US-328).</summary>
+            public Dictionary<CityWay, int> Jammed = new Dictionary<CityWay, int>();
+
+            /// <summary>By way: the businesses he sold, and how often he played his trick.</summary>
+            public Dictionary<CityWay, int> Tricks = new Dictionary<CityWay, int>();
             public Dictionary<CityWay, int> Sales = new Dictionary<CityWay, int>();
-            public Dictionary<CityWay, string> End = new Dictionary<CityWay, string>();
         }
 
         /// <summary>
@@ -213,8 +254,9 @@ namespace Tools.Balancer
                     var worth = row.Worth[way] = new List<double>();
                     var title = row.Title[way] = new List<string>();
                     long period = sim.Period, hits = Rails(sim, out long hours);
+                    CityOwnerBot he = bot.Fork(go, trick);
                     int broke = 0;
-                    Economy.Play(sim, bot.Fork(go, trick), (sim.Period + seasons + 1) * sim.Clock.SecondsPerSeason, s =>
+                    Economy.Play(sim, he, (sim.Period + seasons + 1) * sim.Clock.SecondsPerSeason, s =>
                     {
                         if (s.Period == period) return;
                         period = s.Period;
@@ -225,9 +267,9 @@ namespace Tools.Balancer
                     hits = Rails(sim, out long after) - hits;
                     row.Rail[way] = (double)hits / Math.Max(1, after - hours);
                     row.Broke[way] = broke;
+                    row.Tricks[way] = he.Tricks;
+                    row.Jammed[way] = Roads(sim).Count(road => TrafficRules.Step(sim, road) == TrafficRules.Jammed);
                     row.Sales[way] = (int)(sim.State.Township.Exit.NextSaleId - town.State.Township.Exit.NextSaleId);
-                    row.End[way] = "cash " + sim.State.Ledger.Cash / Money.Coin / 1000 + "k " + string.Join(" ", sim.State.Businesses.Businesses.Where(b => b.Status != BusinessStatus.Closed)
-                        .Select(b => BusinessRules.TypeOf(sim, b).Id + b.Crewed?.Size + ":" + (b.Reports.Count == 0 ? 0 : BusinessBooks.NetProfit(b.Reports[b.Reports.Count - 1]) / Money.Coin / 1000)));
                 }
             });
             return rows.ToList();

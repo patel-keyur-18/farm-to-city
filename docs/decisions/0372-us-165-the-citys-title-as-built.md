@@ -7,7 +7,7 @@
 ## Decided by the owner
 
 1. **The farms' year is counted by what the crops and fruit sold for** (spec 053 G11), not by weight: an acre of potatoes weighs six times an acre of wheat.
-2. **The goals,** set from six City bots: Weavers 3,00,000 m of cloth (was 1,50,000), Farms 8,00,000 coins, Learning 220 graduates and 90% of people reading (was 40 and 80%, which every town passed in its first year), Green an environment score of 80, Trade 1,00,00,000 coins (was 30,00,000).
+2. **The goals,** set from six City bots: Weavers 3,00,000 m of cloth (was 1,50,000), Farms 8,00,000 coins, Learning 220 graduates and 90% of people reading (was 40 and 80%, which every town passed in its first year; **300 and 95% since ADR 0374**), Green an environment score of 80, Trade 1,00,00,000 coins (was 30,00,000).
 3. **It stands on the Town page only,** as its first line, not on the weather page (the spec named both).
 
 ## As built

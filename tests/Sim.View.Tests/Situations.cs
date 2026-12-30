@@ -887,7 +887,7 @@ namespace Sim.View.Tests
             if (choose)
             {
                 t.Choice.Add(new Sim.Core.Town.TitleEarned { Id = "green", Got = 85, Percent = 106 });
-                t.Choice.Add(new Sim.Core.Town.TitleEarned { Id = "learning", Got = 226, Percent = 102 });
+                t.Choice.Add(new Sim.Core.Town.TitleEarned { Id = "learning", Got = 306, Percent = 102 });
             }
             sim.DrainEvents();
             return sim;
