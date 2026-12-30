@@ -92,7 +92,7 @@ At the close of Winter, once the City has stood a whole game year, each title's 
 | Title | Read over the year | Goal | What it gives for the next year |
 | --- | --- | --- | --- |
 | **City of Weavers** | metres of cloth your mill made | 1,50,000 | your cloth sells for 0.5% more |
-| **City of Farms** | kilos your fields and orchards gave | 60,000 | the trader pays 3% more for your crops |
+| **City of Farms** | what your crops and fruit sold for, at first-year prices (G11) | 8,00,000 coins | the trader pays 3% more for your crops |
 | **City of Learning** | the lower of two: graduates living in the town, and people of 7 and over who can read | 40; 80% | every family 2 points happier; the town's pull + 5% |
 | **Green City** | the environment score (spec 026), averaged over the four closes | 80 | people fall ill 10% less often; the hotel gets a tenth more guests |
 | **City of Trade** | what the three cities paid on your contracts (spec 052) | 30,00,000 | contracts signed that year pay 0.5% more |
@@ -257,5 +257,7 @@ Village lane                                  the road's page
 | G8 Who gets a dividend (2026-12-29, Sprint 56's review) | A: only shares held since the last season's end. Before it, 10,00,000 bought on a season's last evening and sold before 6:00 earned about 5,000 for nothing |
 | G9 A season that ends while you sleep (2026-12-29, Sprint 56's review) | A: what waits for you happens when you next open the game: a company's trouble and its end, a road's jam, as the mall's leases (spec 051 G9). Waiting for "a close you are there for" would have waited for ever for a player who sleeps at midnight |
 | G10 Which title, when several are reached (2026-12-29, Sprint 56's review) | A: you choose, on one card a game year. By the most points a medium mill (209% of its goal) was City of Weavers every year |
+
+| G11 How the farms' year is measured (2026-12-30) | A: by what your crops and fruit sold for, not by weight: an acre of potatoes weighs six times an acre of wheat, so 60,000 kg was a potato title |
 
 **Open:** none.
