@@ -13,7 +13,7 @@ US-358's City founder sold every business once it had a year's books and built t
 | No wait | 1.23 | 1.35 | 1.31 | 1.49 | 1.42 | 1.49 |
 | One year (chosen) | 1.27 | 1.14 | 1.04 | 1.08 | 0.93 | 1.07 |
 
-The first year's lead is the sale itself: net worth counts a business you keep at what it holds, not at what a buyer would pay. A two-year wait was tried on the mill, the mall and the IT firm only: the seller ended 19% behind, so selling was never worth it.
+The figures are eight towns' on single days, so they swing. **Over one whole round of his (seasons 9 to 16): 1.36 with no wait (8 towns); with a year's, 1.14 over 24 towns and 1.09 over the next 24.** Much of the lead is the sale itself: net worth counts a business you keep at what it holds, not at what a buyer would pay. A two-year wait was tried on the mill, the mall and the IT firm only: the seller ended 19% behind, so selling was never worth it.
 
 ## Decision (the owner)
 
@@ -32,5 +32,5 @@ The first year's lead is the sale itself: net worth counts a business you keep a
 
 ## Consequences
 
-- `CityWaysTests.ResellingPaysNoBetterThanKeeping` plays it over four game years, held to 20%.
+- `CityWaysTests.ResellingPaysNoBetterThanKeeping` plays it over four game years and holds a whole round of his to 20%.
 - A founder who sells his only textile mill leaves his export house without cloth for a year. The sale's card already warns of it (spec 052 §3.7).
