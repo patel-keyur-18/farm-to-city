@@ -1,7 +1,7 @@
 # 0374. Phase 4B's exploit checks and balance (US-358)
 
 - **Date:** 2026-12-30
-- **Status:** Accepted for the rules and goals the owner decided; the 1,000-town run is read (§The 1,000-town run); the textile mill's target is with the owner
+- **Status:** Accepted
 - **Related:** ADR 0016 (the 20% rule), 0341 (4B's scope), 0373 (a year after a sale), 0372 (the titles), 0313 (the 4A checks), 0333 (when the balance set runs)
 
 ## Decided by the owner
@@ -9,6 +9,7 @@
 1. **After selling a business, no other of its kind for a game year** (ADR 0373).
 2. **City of Learning asks for 300 graduates and 95% of people reading** (was 220 and 90%). The college adds about 33 graduates a year by itself, so by the City's fourth Winter all eight test towns had reached 220 and almost none missed it again. At 300 and 95% nobody has it in the first five Winters, 4 of 8 in the sixth, and about 6 in 8 after that: reading moves between about 85 and 100% as families arrive, and adult classes and a bigger school raise it.
 3. **Green City stays at 80.** A town that collects its waste and cleans its sewage scores 97 to 100 every year: it built the works, so it earned the name.
+4. **The textile mill stays as it is and its target follows the measure** (2026-12-30, §The 1,000-town run): the old one came from the luckiest group of towns, and in a real City the mill is among the best earners.
 
 ## How it is checked
 
@@ -46,4 +47,6 @@ Run 52699167614 (2026-12-30, five groups of 200 towns, on code from before the r
 | `KhataWorst`, `MarketingSpiral` | one town each: 100.4% of the margin, and 6 coins | a tenth over the margin; 1,000 coins |
 | `Village` | literacy 66% in one group of eight | up to 70% |
 
-**About the game:** `TextileTargets`. The first group's mill was the luckiest of the five. With every event of the town landing on it (the hardest case), a season earns about 98,000, 1,80,000 and 2,67,000 by size, not 1,19,000, 2,18,000 and 3,26,000, and pays back in 12 to 20 seasons. In three real Cities, where a founder has thirteen businesses, a large mill earned about 9,00,000 a season in the middle, from 24,000 to 17,90,000.
+**About the game:** `TextileTargets`. The first group's mill was the luckiest of the five. With every event of the town landing on it (the hardest case), a season earns about 98,000, 1,80,000 and 2,67,000 by size, not 1,19,000, 2,18,000 and 3,26,000, and pays back in 12 to 20 seasons. In three real Cities, where a founder has thirteen businesses, a large mill earned about 9,00,000 a season in the middle, from 24,000 to 17,90,000. The check's bands are now set from the five groups.
+
+**The City, in all five groups:** 1,500 people on day 389 to 392 in the middle, the Town on day 254, never more than 2,750 people, the treasury never below zero; the ways to play 1.075 to 1.088 from best to worst (limit 1.20), everything at once 1.095 to 1.108 over the best.

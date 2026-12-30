@@ -46,7 +46,7 @@ Every number is content and a first figure; the 200-seed run sets them.
 
 ### 3.3 Sizes and crew (G3, US-353)
 
-First figures, at base prices, a mill run by a hired head; the 200-seed run sets them.
+First figures, at base prices, a mill run by a hired head. The profits and paybacks were the aim before it was measured; what it earns stands below (ADR 0374).
 
 | Size | Workers | Raw cotton a day | Building and machines | Pay a season, in advance | Profit a season | Payback |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -56,15 +56,15 @@ First figures, at base prices, a mill run by a hired head; the 200-seed run sets
 
 The crew follows spec 038 §3.1: a worker's post pays 30,000 a season, your townspeople first, neighbours fill the rest, so the mill always runs full. One of the posts is the head's.
 
-**The pay is large beside the profit**, so a day standing still costs a lot: about 3,20,000 for the small mill. Measured 2026-12-29 on 24 seeds in a town where the mill is the only business, so every event of a business lands on it (the hardest case), a season earns:
+**The pay is large beside the profit**, so a day standing still costs a lot: about 3,20,000 for the small mill. Measured 2026-12-30 on 1,000 towns (ADR 0374) in a town where the mill is the only business, so every event of a business lands on it (the hardest case), a season earns:
 
 | Size | Cards answered | Cards left to the head (G7) | No events at all |
 | --- | --- | --- | --- |
-| Small | 1,14,000 | 1,25,000 | 3,25,000 |
-| Medium | 2,09,000 | 2,30,000 | 5,79,000 |
-| Large | 3,04,000 | 3,35,000 | 8,34,000 |
+| Small | 98,000 | 1,04,000 | 3,27,000 |
+| Medium | 1,81,000 | 1,93,000 | 5,83,000 |
+| Large | 2,67,000 | 2,94,000 | 8,53,000 |
 
-**The plan page shows an average season of the year** with nothing going wrong, the same on every day you look: 2,14,000, 3,84,000 and 5,54,000 for a head of ordinary skill, so the price comes back in 7 to 8 seasons, and in 11 to 14 in the hardest case above. Cotton's price swings: a mill earns nearly three times as much in the best season as in the worst.
+**The plan page shows an average season of the year** with nothing going wrong, the same on every day you look: 2,14,000, 3,84,000 and 5,54,000 for a head of ordinary skill, so the price comes back in 7 to 8 seasons, and in 12 to 20 in the hardest case above. In a real City the events fall on all your businesses: in three with thirteen each, a large mill earned about 9,00,000 a season in the middle (from 24,000 to 17,90,000), back in about 5. Cotton's price swings: a mill earns nearly three times as much in the best season as in the worst.
 
 Before G7 a small mill left alone lost about 4,25,000 a season. The reserve matters: a mill that holds no cash beyond its pay can miss the next season's.
 
@@ -175,13 +175,13 @@ Textile mill · 100 workers
 | AC-11 | Every page at 80, 100 and 125%, every number with a *Why?* | `TextileViewTests`, `SheetLayoutCheck` |
 | AC-14 | It covers both acres of a two-acre plot at every size; a one-acre plot, or one half taken, is refused; closing it frees both | `TextileTests.TwoAcres`, `TextileViewTests.OnTheMap` |
 | AC-13 | A strike or breakdown left unanswered is dealt with by the head from the mill's cash or overdraft; not when you run it, nor past the overdraft; answered by you, you pay | `TextileTests.HeadAnswers` |
-| AC-12 | On 200 seeds: §3.3's profits and paybacks; no money loop; cotton doesn't move the eras' pace or the 20% rule beyond their limits | `GateTests.TextileTargets`, `TextileTests.Season`, `NoLoop`, `ArchetypeTests` |
+| AC-12 | On 200 seeds: §3.3's measured profits and paybacks; no money loop; cotton doesn't move the eras' pace or the 20% rule beyond their limits | `GateTests.TextileTargets`, `TextileTests.Season`, `NoLoop`, `ArchetypeTests` |
 
 ## 9. Balancing hooks
 
 | Metric | Expected | Lever |
 | --- | --- | --- |
-| The mill's profit a season, hired | 1,50,000, 3,00,000 and 4,50,000, each within a third | cloth's price, power a kg, cotton a worker |
+| The mill's profit a season, hired, in the hardest case | about 98,000, 1,81,000 and 2,67,000, the middle of 200 towns within about a third to a half of it (the owner, 2026-12-30: the mill stays as it is, the target follows what 1,000 towns show; it was 1,50,000, 3,00,000 and 4,50,000) | cloth's price, power a kg, cotton a worker |
 | Jobs held by the town | most of the posts at 1,500 people | wage |
 | Cotton's share of sown acres in the Monsoon | a fifth to a half on a large farm | yield |
 | The river in a city with every factory | murky with the cleaning plant, foul without | `effluent` |
