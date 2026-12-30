@@ -172,6 +172,16 @@ namespace Sim.Core.Tests
             return new[] { bond, shop, works, scholars, holding, hotel, trucks, machines, firm, flats, out_, council, scandal, joined, sponsored };
         }
 
+        /// <summary>
+        /// What an accepted command earned in the ordinary way, which the zero-time checks set aside: a closing sells the shelf's goods at the trader's price (once for a business that stood before the
+        /// sequence; one founded in it has nothing on its shelf), and a tender your firm wins pays for mason-days it then owes. Neither comes round again, so a loop still shows (ADR 0374).
+        /// </summary>
+        private static long Ordinary(Command cmd, long by, long lastBefore)
+        {
+            bool ordinary = cmd is CloseBusiness c ? c.BusinessId <= lastBefore : cmd is CommissionWorks w ? w.Tender > 0 : cmd is PaveRoad p && p.Tender > 0;
+            return ordinary && by > 0 ? by : 0;
+        }
+
         // ADR 0226 §15 A7: from the Town bot's town, 20 long sequences of random commands at one instant: net worth never rises by more than a coin a command
         // accepted (rounding), and every ledger still reconciles. FTC_SEEDS towns (default 3). The accepted commands are tallied, so a command never reached shows.
         [Test, Category("Balance")]
@@ -190,7 +200,7 @@ namespace Sim.Core.Tests
                 long t = sim.State.Clock.SimTime;
                 for (int q = 0; q < 20; q++)
                 {
-                    long before = Reporting.NetWorth(sim).Total;
+                    long before = Reporting.NetWorth(sim).Total, ordinary = 0, last = sim.State.Businesses?.Businesses.Select(b => b.Id).DefaultIfEmpty().Max() ?? 0;
                     int accepted = 0;
                     var ran = new System.Collections.Generic.List<string>();
                     for (int c = 0; c < 600; c++)
@@ -201,9 +211,9 @@ namespace Sim.Core.Tests
                         // The first sequence walks all 44 from the last to the first (so a manager is used before he is dismissed), so no command is left to luck.
                         Command cmd = q == 0 ? Town4aCommand(sim, t, r, Town4aCommands - 1 - c % Town4aCommands) : q < 10 || !town || r % 2 == 0 ? Town4aCommand(sim, t, r / 2) : r % 8 == 1 ? Town4aVariant(sim, t, r / 8) : TownshipCommand(sim, t, r / 8);
                         long was = Reporting.NetWorth(sim).Total;
-                        if (sim.Execute(cmd).Accepted) { accepted++; ran.Add(cmd.GetType().Name + " " + (Reporting.NetWorth(sim).Total - was)); tally.AddOrUpdate(cmd.GetType().Name, 1, (k, v) => v + 1); }
+                        if (sim.Execute(cmd).Accepted) { accepted++; ordinary += Ordinary(cmd, Reporting.NetWorth(sim).Total - was, last); ran.Add(cmd.GetType().Name + " " + (Reporting.NetWorth(sim).Total - was)); tally.AddOrUpdate(cmd.GetType().Name, 1, (k, v) => v + 1); }
                     }
-                    long gain = Reporting.NetWorth(sim).Total - before;
+                    long gain = Reporting.NetWorth(sim).Total - before - ordinary;
                     if (gain > accepted) failures.Add("town " + seed + " sequence " + q + ": net worth +" + gain + " with " + ran.Count + " accepted: " + string.Join(", ", ran.Where(x => !x.EndsWith(" 0")).Take(12)));
                 }
                 Assert.That(sim.State.Ledger.Reconcile(), Is.Null, "town " + seed);

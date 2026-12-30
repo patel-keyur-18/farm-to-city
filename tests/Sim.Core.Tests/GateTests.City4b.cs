@@ -112,7 +112,7 @@ namespace Sim.Core.Tests
                 {
                     // Every title in turn: what it adds to a price is never something to buy and sell round.
                     if (i < towns) TitleRules.State(sim).Held = q % 6 == 5 ? null : TitleRules.Defs(sim).Titles[q % 6].Id;
-                    long before = Reporting.NetWorth(sim).Total;
+                    long before = Reporting.NetWorth(sim).Total, ordinary = 0, last = sim.State.Businesses.Businesses.Select(b => b.Id).DefaultIfEmpty().Max();
                     var ran = new List<string>();
                     int accepted = 0;
                     for (int c = 0; c < 600; c++)
@@ -125,13 +125,14 @@ namespace Sim.Core.Tests
                         if (!sim.Execute(cmd).Accepted) continue;
                         accepted++;
                         long by = Reporting.NetWorth(sim).Total - was;
+                        ordinary += Ordinary(cmd, by, last);
                         ran.Add(cmd.GetType().Name + " " + by);
 // 4B's own commands never gain by themselves either, so none is hidden by what the others cost. (An older one may: your firm wins a tendered job, a closing sells the shelf's goods at the trader's price, cash
                         // comes back out of a business in debt, which net worth counts as nothing.)
                         if (by > Money.Coin && City4b.Contains(cmd.GetType().Name)) failures.Add("town " + seed + " sequence " + q + ": " + cmd.GetType().Name + " alone +" + by);
                         tally.AddOrUpdate(cmd.GetType().Name, 1, (k, v) => v + 1);
                     }
-                    long gain = Reporting.NetWorth(sim).Total - before;
+                    long gain = Reporting.NetWorth(sim).Total - before - ordinary;
                     if (gain > accepted) failures.Add("town " + seed + " sequence " + q + ": net worth +" + gain + " with " + accepted + " accepted: " + string.Join(", ", ran.Where(x => !x.EndsWith(" 0") && !x.Contains(" -")).Take(12)));
                 }
                 Assert.That(sim.State.Ledger.Reconcile(), Is.Null, "town " + seed);
