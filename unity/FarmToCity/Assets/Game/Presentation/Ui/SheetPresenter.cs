@@ -313,6 +313,7 @@ namespace Game.Presentation.Ui
                 var r = new VisualElement { pickingMode = PickingMode.Ignore };
                 r.style.flexDirection = FlexDirection.Row;
                 r.style.justifyContent = Justify.SpaceBetween;
+                r.style.flexShrink = 0; // two lines keep their height: the card scrolls instead of squeezing them
                 r.style.paddingTop = tight ? 1 : 8; r.style.paddingBottom = tight ? 1 : 8;
                 r.style.borderBottomWidth = 2; r.style.borderBottomColor = UiKit.CreamDark;
                 if (row.Total) { r.style.backgroundColor = UiKit.CreamDark; UiKit.Radius(r, 14); UiKit.Padding(r, 8, 14); r.style.marginTop = 8; r.style.borderBottomWidth = 0; }
@@ -797,7 +798,9 @@ namespace Game.Presentation.Ui
         /// </summary>
         private static void Share(Label label, Label value)
         {
-            bool longValue = value.text.Length > 28 && value.text.Length > label.text.Length;
+            // The two together fit one line at any text size: a value of its own width can measure a hair short and drop its last word onto the row below.
+            bool fits = label.text.Length + value.text.Length <= 56;
+            bool longValue = !fits && value.text.Length > 28 && value.text.Length > label.text.Length;
             label.style.whiteSpace = WhiteSpace.Normal;
             label.style.flexShrink = longValue && label.text.Length <= 28 ? 0 : 1;
             value.style.whiteSpace = longValue ? WhiteSpace.Normal : WhiteSpace.NoWrap;

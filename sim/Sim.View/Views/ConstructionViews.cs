@@ -157,7 +157,7 @@ namespace Sim.View.Views
             if (q.KilnBricks > 0) // your own kiln's bricks at what they cost it (US-243), the rest from the trader
             {
                 vm.Rows.Add(new ConfirmRowVm(s.Get("build.cardKilnBricks", "n", ctx.Fmt.Integer(q.KilnBricks)), "− " + ctx.Fmt.Coins(q.KilnCost)));
-                vm.Rows.Add(new ConfirmRowVm(s.Get(q.KilnBricks == q.Bricks ? "build.cardKilnRest" : "build.cardKilnRestAll"), "− " + ctx.Fmt.Coins(q.Materials - q.KilnCost)));
+                vm.Rows.Add(new ConfirmRowVm(s.Get(q.KilnBricks == q.Bricks ? "build.cardKilnRest" : "build.cardKilnRestAll"), "− " + ctx.Fmt.Coins(q.Materials - q.KilnCost / Sim.Core.Finance.Money.Coin * Sim.Core.Finance.Money.Coin)));
             }
             else vm.Rows.Add(new ConfirmRowVm(s.Get(q.Steel > 0 ? "build.cardMaterialsSteel" : "build.cardMaterials"), "− " + ctx.Fmt.Coins(q.Materials)));
             if (q.StoreCost > 0) // your store's share of it, at its cost (ADR 0276 G18)

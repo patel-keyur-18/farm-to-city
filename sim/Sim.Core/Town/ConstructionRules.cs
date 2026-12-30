@@ -185,12 +185,13 @@ namespace Sim.Core.Town
                 }
                 if (stored > 0) q.StoreCost = Sim.Core.Business.HardwareRules.Cost(sim, MarketRules.Indexed(sim, stored));
             }
-            q.Materials = MarketRules.Indexed(sim, Value(d, 0, rest[0]) + Value(d, 1, rest[1]) + Value(d, 2, rest[2]) + Value(d, 3, rest[3])) + q.KilnCost + q.StoreCost;
+            // Each part is whole coins, so a card's rows add up to the price on its button.
+            q.Materials = Money.RoundToCoin(MarketRules.Indexed(sim, Value(d, 0, rest[0]) + Value(d, 1, rest[1]) + Value(d, 2, rest[2]) + Value(d, 3, rest[3])) + q.KilnCost + q.StoreCost);
             if (k.Fittings > 0)
             {
                 long full = MarketRules.Indexed(sim, k.Fittings * units);
-                q.Fittings = owner == BuildProject.Yours && sim.State.Businesses != null && Sim.Core.Business.HardwareRules.Working(sim) != null
-                    ? Sim.Core.Business.HardwareRules.Cost(sim, full) : full;
+                q.Fittings = Money.RoundToCoin(owner == BuildProject.Yours && sim.State.Businesses != null && Sim.Core.Business.HardwareRules.Working(sim) != null
+                    ? Sim.Core.Business.HardwareRules.Cost(sim, full) : full);
             }
             if (firm && sim.State.Businesses != null)
             {
@@ -200,7 +201,7 @@ namespace Sim.Core.Town
                 if (offer.Why == Sim.Core.Business.FirmWhy.Takes)
                 {
                     q.Firm = true;
-                    q.MasonPay = offer.Pay;
+                    q.MasonPay = Money.RoundToCoin(offer.Pay);
                     q.Hours = (k.Hours + offer.Speed - 1) / offer.Speed;
                     return q;
                 }
@@ -214,7 +215,7 @@ namespace Sim.Core.Town
             int n = Math.Min(d.MaxMasons, free.Count);
             for (int i = 0; i < n; i++) q.Masons.Add(free[i]);
             long basePay = MarketRules.Indexed(sim, d.MasonDay * q.MasonDays);
-            q.MasonPay = n == 0 ? Money.MulRate(basePay, d.GangPrice) : basePay;
+            q.MasonPay = Money.RoundToCoin(n == 0 ? Money.MulRate(basePay, d.GangPrice) : basePay);
             q.Hours = n == 0 ? (int)(Fixed.FromInt(k.Hours) * d.GangHours).RoundToLong() : (k.Hours + n - 1) / n;
             if (k.HoursPerUnit > 0) q.Hours = Math.Max(k.Hours, k.HoursPerUnit * units); // a road: hours an acre, at least a day, whoever builds it (spec 039 §3.1)
             return q;

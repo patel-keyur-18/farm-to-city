@@ -13977,6 +13977,7 @@
   "enlarge.pupils": "pupils",
   "enlarge.room": "Room for {n} {who}",
   "enlarge.roomHelped": "Room for {n} {who}, with your nurses and private clinic",
+  "enlarge.usersShort": "{n} people use it",
   "enlarge.users": "{n} people use it, the old village counted",
   "enlarge.usersChildren": "{n} children live here, the old village counted",
   "enlarge.usersPupils": "{n} teenagers could go, the old village counted",

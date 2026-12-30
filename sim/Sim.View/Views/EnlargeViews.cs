@@ -89,12 +89,15 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             int room = EnlargeRules.Room(sim, b);
-            bool helped = b == RepairRules.Clinic && room > ClinicRules.Places(sim); // trained nurses, or your private clinic
-            return ctx.Strings.Get(helped ? "enlarge.roomHelped" : "enlarge.room", "n", N(ctx, room), "who", Who(ctx, b));
+            return ctx.Strings.Get(Helped(sim, b) ? "enlarge.roomHelped" : "enlarge.room", "n", N(ctx, room), "who", Who(ctx, b));
         }
+
+        /// <summary>The clinic has more room than its own: trained nurses, or your private clinic.</summary>
+        private static bool Helped(Simulation sim, int b) { return b == RepairRules.Clinic && EnlargeRules.Room(sim, b) > ClinicRules.Places(sim); }
 
         private static string UsersText(ViewContext ctx, int b)
         {
+            if (Helped(ctx.Sim, b)) return ctx.Strings.Get("enlarge.usersShort", "n", N(ctx, EnlargeRules.Users(ctx.Sim, b))); // beside its long label the whole text took two lines
             return ctx.Strings.Get(b == RepairRules.Playground ? "enlarge.usersChildren" : b == RepairRules.Secondary ? "enlarge.usersPupils" : "enlarge.users", "n", N(ctx, EnlargeRules.Users(ctx.Sim, b)));
         }
 
