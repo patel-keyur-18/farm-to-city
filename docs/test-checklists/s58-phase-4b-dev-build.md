@@ -3,7 +3,7 @@
 > Two questions for this build: does the largest City run at 60 frames a second on the iPhone 13, and do the phase's new things read well in your hand? The phone is tested once, at the end of Phase 4B (ADR 0353). **Each sprint adds its rows here;** Sprint 54's are the first.
 
 - **Build:** Development, Sprint 58's branch
-- **Built from:** `a04b44e6`, 2026-12-30, with Xcode project `unity/FarmToCity/Builds/iOS`
+- **Built from:** `402c2991`, 2026-12-30, with Xcode project `unity/FarmToCity/Builds/iOS`
 - **Device:** iPhone 13
 - **Tested by / date:**
 - **How to install:** `how-to-build-ios.md`. **Install over the old app. Don't delete it first.**
