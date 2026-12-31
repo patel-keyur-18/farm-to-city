@@ -13,8 +13,8 @@ namespace Game.Presentation.Map
     {
         private const float TruckSpeed = 1.2f; // acres a second
 
-        /// <summary>Vehicles are drawn at the road's size, so two pass each other (US-367): their pictures were modelled for a parked truck about twice as large.</summary>
-        private const float RoadScale = 0.45f;
+        /// <summary>Vehicles are drawn at the road's size, so two pass each other (US-367).</summary>
+        private const float RoadScale = FigureSizes.Road;
 
         private SpriteRenderer _truck, _truckShadow, _van, _vanShadow;
         private TruckWay _truckWay;
@@ -73,7 +73,7 @@ namespace Game.Presentation.Map
         /// <summary>Traffic police (ADR 0381): a constable on a small stand at the corner of a crossing. A tap opens the road they were posted on.</summary>
         private void RefreshTrafficPolice(MapVm map)
         {
-            while (_constables.Count < map.TrafficPolice.Count) _constables.Add((NewRenderer("constable", SpriteBank.Rendered(Signals[0]), Vector3.zero, 0), -1));
+            while (_constables.Count < map.TrafficPolice.Count) { _constables.Add((NewRenderer("constable", SpriteBank.Rendered(Signals[0]), Vector3.zero, 0), -1)); _constables[_constables.Count - 1].Man.transform.localScale = Vector3.one * FigureSizes.Living; }
             for (int i = 0; i < _constables.Count; i++)
             {
                 SpriteRenderer man = _constables[i].Man;
@@ -127,7 +127,7 @@ namespace Game.Presentation.Map
         private Hit PickVehicle(Vector2 w)
         {
             foreach ((SpriteRenderer man, int road) in _constables)
-                if (man.gameObject.activeSelf && Mathf.Abs(w.x - man.transform.position.x) < 0.07f && w.y > man.transform.position.y - 0.05f && w.y < man.transform.position.y + 0.24f) return new Hit(HitKind.Tile, road);
+                if (man.gameObject.activeSelf && Mathf.Abs(w.x - man.transform.position.x) < 0.07f && w.y > man.transform.position.y - 0.05f && w.y < man.transform.position.y + 0.15f) return new Hit(HitKind.Tile, road);
             if (_truck != null && _truck.gameObject.activeSelf && Vector2.Distance(w, (Vector2)_truck.transform.position + new Vector2(0, 0.1f)) < 0.2f)
                 return new Hit(HitKind.Truck, 0);
             if (_van != null && _van.gameObject.activeSelf && Vector2.Distance(w, (Vector2)_van.transform.position + new Vector2(0, 0.08f)) < 0.16f)
@@ -136,7 +136,7 @@ namespace Game.Presentation.Map
             if (_ploughman != null && _ploughman.gameObject.activeSelf)
             {
                 Vector2 on = w - (Vector2)_ploughman.transform.position;
-                if (Mathf.Abs(on.x) < 0.045f && on.y > 0f && on.y < 0.22f) return new Hit(HitKind.Tile, _ploughmanTile);
+                if (Mathf.Abs(on.x) < 0.03f && on.y > 0f && on.y < 0.12f) return new Hit(HitKind.Tile, _ploughmanTile);
             }
             return Hit.None;
         }

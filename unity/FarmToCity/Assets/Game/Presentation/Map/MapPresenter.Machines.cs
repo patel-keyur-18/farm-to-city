@@ -6,15 +6,14 @@ using UnityEngine;
 namespace Game.Presentation.Map
 {
     /// <summary>
-    /// Machines on the map (ADR 0088, art approved 2026-11-04): drawn at 70% of their modelled size (the ploughing pair at 75%) so
-    /// they sit inside an acre; at work on a growing field by day, the tractor parked with its trolley on the farm lane at night. A man
+    /// Machines on the map (ADR 0088, art approved 2026-11-04): drawn at their size beside the people and the road's
+    /// vehicles (<see cref="FigureSizes"/>, ADR 0385); at work on a growing field by day, the tractor parked with its trolley on the farm lane at night. A man
     /// walks behind the plough at work, at people's size (spec 032 §3.9): a picture only; a tap on him opens the field he works.
     /// </summary>
     public sealed partial class MapPresenter
     {
-        private const float MachineScale = 0.7f, PloughScale = 0.75f;
-        // The ploughman's feet from the plough team's pivot, in world units: just behind the plough's handle (Preview 30).
-        private static readonly Vector3 PloughmanBehind = new Vector3(0.085f, 0.084f, 0f);
+        // The ploughman's feet from the plough team's pivot, in world units: just behind the plough's handle (Preview 30, by today's size).
+        private static readonly Vector3 PloughmanBehind = new Vector3(0.062f, 0.062f, 0f);
         private SpriteRenderer _ploughman, _ploughmanShadow; // there is at most one ox plough
         private int _ploughmanTile;
         private readonly List<SpriteRenderer> _machines = new List<SpriteRenderer>();
@@ -36,8 +35,7 @@ namespace Game.Presentation.Map
                 _machineShadows[i].gameObject.SetActive(shown);
                 if (!shown) continue;
                 MachineVm m = map.Machines[i];
-                bool pair = m.Sprite == "plough_team";
-                float scale = pair ? PloughScale : MachineScale;
+                float scale = FigureSizes.For(m.Sprite);
                 // At work: a little toward the field's front, over its crop; parked: in the middle of the lane's acre.
                 Vector2 at = m.Parked ? new Vector2(m.ParkX, m.ParkY) : new Vector2(0.06f, -0.08f);
                 Vector3 pos = OnAcre(m.TileId, at);
@@ -55,8 +53,9 @@ namespace Game.Presentation.Map
                 if (_ploughman == null)
                 {
                     _ploughmanShadow = NewRenderer("ploughmanShadow", SpriteBank.ContactShadow, Vector3.zero, 0);
-                    _ploughmanShadow.transform.localScale = new Vector3(0.11f, 0.11f, 1f);
+                    _ploughmanShadow.transform.localScale = new Vector3(PersonOval, PersonOval, 1f);
                     _ploughman = NewRenderer("ploughman", null, Vector3.zero, 0);
+                    _ploughman.transform.localScale = Vector3.one * FigureSizes.Living;
                 }
                 _ploughmanTile = m.TileId;
                 _ploughman.gameObject.SetActive(true);

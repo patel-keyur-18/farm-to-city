@@ -763,6 +763,9 @@ namespace Game.Presentation.Map
             foreach (long id in new List<long>(_sites.Keys)) if (!sites.Contains(id)) { Destroy(_sites[id].gameObject); _sites.Remove(id); _hutTile.Remove(-id); }
         }
 
+        /// <summary>The oval under a person, and how fast they walk (world units a second), both by their size (ADR 0385).</summary>
+        private const float PersonOval = 0.11f * FigureSizes.Living, WalkSpeed = 0.55f * FigureSizes.Living;
+
         private static string PersonSprite(PersonVm p)
         {
             switch (p.Kind)
@@ -793,7 +796,8 @@ namespace Game.Presentation.Map
                     Vector3 start = p.Patrol.Count > 0 ? WorkPoint(p.Patrol[0], p.Business) : home;
                     v.Body = NewRenderer("person:" + p.Key, SpriteBank.Rendered(v.Sprite + "_front"), start, 0);
                     v.Shadow = NewRenderer("personShadow:" + p.Key, SpriteBank.ContactShadow, start, 0);
-                    v.Shadow.transform.localScale = new Vector3(0.11f, 0.11f, 1f);
+                    v.Body.transform.localScale = Vector3.one * FigureSizes.Living;
+                    v.Shadow.transform.localScale = new Vector3(PersonOval, PersonOval, 1f);
                     // A neighbour hired for the day walks in from the west edge of the valley, one of your people from their house (ADR
                     // 0083 §5), a business's worker the same; the founder, a hand or a family comes out of their door (spec 034 §3.4).
                     bool town = comes && p.HomeHut != 0;
@@ -927,7 +931,7 @@ namespace Game.Presentation.Map
         }
 
         /// <summary>
-        /// People walk (0.55 world units a second) between the fields with work, hoe a while at two spots on each (the stand and work
+        /// People walk between the fields with work, hoe a while at two spots on each (the stand and work
         /// frames alternate), then move on round their fields; with nothing to do they stand at home and breathe (ADR 0040).
         /// </summary>
         private void AnimatePeople()
@@ -942,7 +946,7 @@ namespace Game.Presentation.Map
                 bool hoeing = false;
                 if (walking)
                 {
-                    float step = Mathf.Min(d.magnitude, 0.55f * Time.unscaledDeltaTime);
+                    float step = Mathf.Min(d.magnitude, WalkSpeed * Time.unscaledDeltaTime);
                     v.Pos += d.normalized * step;
                     // Two facings rendered, mirrored for the other two: down-left (front), up-left (back).
                     v.Facing = d.y > 0 ? "_back" : "_front";
@@ -974,7 +978,7 @@ namespace Game.Presentation.Map
                 string frame = walking ? "_walk" + (int)Mathf.Repeat((t + v.Phase) * 8f, 4f) : down ? "_work" : "";
                 v.Body.sprite = SpriteBank.Rendered(v.Sprite + v.Facing + frame) ?? SpriteBank.Rendered(v.Sprite + v.Facing);
                 float bob = walking ? Mathf.Abs(Mathf.Sin((t + v.Phase) * 12.6f)) * 0.004f : hoeing ? 0f : Mathf.Sin((t + v.Phase) * 2.2f) * 0.003f;
-                v.Body.transform.position = v.Pos + new Vector3(0, bob, 0);
+                v.Body.transform.position = v.Pos + new Vector3(0, bob * FigureSizes.Living, 0);
                 v.Shadow.transform.position = v.Pos;
                 int order = Mathf.RoundToInt(-v.Pos.y / _grid.HalfHeight * 100f) + 60;
                 v.Body.sortingOrder = order;

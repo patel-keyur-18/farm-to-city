@@ -46,7 +46,7 @@ namespace Game.Presentation.Map
         private CattleYard _cattle, _secondCattle;
 
         /// <summary>A growing heifer is the cow's sprite at this scale (ADR 0135).</summary>
-        private const float YoungScale = 0.7f;
+        private const float YoungScale = 0.7f * FigureSizes.Living;
 
         /// <summary>A point on an acre (render.py's world units: +x lower right, +y upper right) in the map's space.</summary>
         private Vector3 OnAcre(int tile, Vector2 p) { return TileCentre(tile) + new Vector3((p.x + p.y) * HalfWidth, (p.y - p.x) * _grid.HalfHeight, 0f); }
@@ -71,6 +71,7 @@ namespace Game.Presentation.Map
         private SpriteRenderer AcrePiece(int tile, string name, string sprite, Vector2 p)
         {
             SpriteRenderer r = NewRenderer(name, SpriteBank.Rendered(sprite), OnAcre(tile, p), AcreOrder(tile, p));
+            r.transform.localScale = Vector3.one * FigureSizes.For(sprite); // the animals, mangers and trough (ADR 0385)
             r.color = _tint;
             return r;
         }
@@ -187,10 +188,10 @@ namespace Game.Presentation.Map
                 if (!y.Animals.TryGetValue(a.Id, out SpriteRenderer r))
                 {
                     y.Animals[a.Id] = r = AcrePiece(y.Tile, "animal" + a.Id, "animal_" + a.Kind + "_" + pose, p);
-                    if (animate) Pop(r.transform, a.Young ? YoungScale : 1f);
-                    r.transform.localScale = Vector3.one * (a.Young ? YoungScale : 1f);
+                    if (a.Young) r.transform.localScale = Vector3.one * YoungScale;
+                    if (animate) Pop(r.transform, a.Young ? YoungScale : FigureSizes.Living);
                 }
-                else if (!a.Young && r.transform.localScale.x < 0.99f) r.transform.localScale = Vector3.one; // grown: full size
+                else if (!a.Young && r.transform.localScale.x <= YoungScale) r.transform.localScale = Vector3.one * FigureSizes.Living; // grown: full size
                 r.sprite = s;
                 r.transform.position = OnAcre(y.Tile, p);
                 r.sortingOrder = a.Bay >= 0 ? y.Shed.sortingOrder + 2 + 2 * a.Bay : OutsideOrder(y, p); // in a bay: under the shed's roof (ShedFront), in front of its back wall

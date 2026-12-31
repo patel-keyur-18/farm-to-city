@@ -646,6 +646,8 @@ def model_bakery(stage):
     for i, (x, y, r) in enumerate(((0.19, -0.10, 0.3), (0.232, -0.128, -0.2))):
         o += F.sack("attaSack%d" % i, x, y, 0.018, angle=r, hexv=0xC6B38C)
     bx, by = -0.07, -0.21
+    bicycle = []
+    shed, o = o, bicycle   # built on its own, then made the size of the people beside it (ADR 0385)
     frame = mat("cycle", 0x1F3358, rough=0.35, metal=0.5)
     for x in (bx - 0.048, bx + 0.048):
         wheel(o, "cycleWheel%d" % (x > bx), x, by, 0.034, 0.032, spokes=16, tyre=0.0036, spoke_m=steel())
@@ -657,6 +659,7 @@ def model_bakery(stage):
     o.append(F.rod("handle", (bx + 0.03, by - 0.018, 0.084), (bx + 0.03, by + 0.018, 0.084), 0.0028, F.iron(), segs=8))
     o.append(box("carrierBox", (0.052, 0.042, 0.03), (bx - 0.05, by, 0.087), F.tin(), bevel=0.003))
     o.append(box("carrierLid", (0.054, 0.044, 0.005), (bx - 0.05, by, 0.1045), paint("tinRed", 0xA9362A), bevel=0.001))
+    o = shed + A.placed(bicycle, 0.0, 0.6, shift=(bx * 0.4, by * 0.4, 0))
     return R.group(o, scale=R.BUILDING_SCALE * R.MILL_SCALE)
 
 
@@ -3430,7 +3433,7 @@ def dairy_shed(o, rnd, x, kind, stage):
     o.append(box("mangerFodder", (w - 0.035, 0.018, 0.008), (x, DAIRY_CY + 0.072, 0.043), paint("fodderGreen", 0x6E8F3A)))
     o.append(F.tin_sheet("shedRoof", w + 0.012, 0.12, 0.160, F.tin(), tilt=math.radians(9), ribs=10, amp=0.0042, cx=x, cy=DAIRY_CY + 0.062))
     for i in (-1, 0, 1):
-        o += A.placed(A.animal(kind, "eat"), 180.0 + rnd.uniform(-6, 6), 0.62, (x + i * 0.072, DAIRY_CY - 0.012 + rnd.uniform(-0.008, 0.008), 0.016))
+        o += A.placed(A.animal(kind, "eat"), 180.0 + rnd.uniform(-6, 6), 0.536, (x + i * 0.072, DAIRY_CY - 0.012 + rnd.uniform(-0.008, 0.008), 0.016))
 
 
 def model_dairy_farm(size, stage):
