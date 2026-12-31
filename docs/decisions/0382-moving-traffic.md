@@ -14,7 +14,7 @@ A road's page said it was jammed, and the road on the map was empty. A constable
 
 1. **The road's own word decides.** Clear: a vehicle now and then, at full speed. Busy: more, a little slower. Jammed: bumper to bumper, stop and go, and only motorbikes squeeze past. With traffic police: still full, but moving, one road at a time as the constable signals.
 2. **It grows with the town.** None before the Village. A few motorbikes and tempos from the Village, cars and auto-rickshaws from the Township, goods lorries from the Town, all of it from the City.
-3. **It follows the day.** An eighth of it at night, half early and late, about a third in heavy rain. A road that is full by day is empty enough at night.
+3. **It follows the day.** (The night and a festival's evening amended by ADR 0386: empty roads from 20:00 to 6:00.) An eighth of it at night, half early and late, about a third in heavy rain. A road that is full by day is empty enough at night.
 4. **Businesses have visitors.** Cars, auto-rickshaws and motorbikes at the mall, cars and motorbikes at the IT firm, lorries and tempos at the export house. They turn in from the highway by the way in, park or back up to a dock, stay and leave by the way out. Nobody comes to a closed one, and who is inside drives home. The three buildings' pictures have no cars painted in any more.
 5. **Yours too.** Your buses drive up and down the roads they serve, turning round at the end; your truck company's trucks are among the lorries. All vehicles are drawn at the road's size, about half the old parked truck, so two pass each other.
 6. **The trader's truck and the supermarket's van** keep left through the traffic and wait on the grass beside the road's end, off the lanes. A tap on them opens what it did.

@@ -32,6 +32,8 @@ namespace Sim.View.Tests
             return map;
         }
 
+        private static void Set(object o, string property, object value) { o.GetType().GetProperty(property).GetSetMethod(true).Invoke(o, new[] { value }); }
+
         private static void Look(TrafficModel m, float u, float v, float halfWide)
         {
             float x = (u - v) * 0.5f, y = -(u + v) * 0.25f, h = halfWide / 2.16f;
@@ -154,6 +156,68 @@ namespace Sim.View.Tests
             Assert.That(MapView.Build(ViewKit2.Context(sim)).Traffic.Yards.Single(q => q.TypeId == "mall").Open, Is.False, "at 23:00");
         }
 
+        // The owner, 2026-12-31 (ADR 0386): the roads are empty from 20:00 to 6:00; a festival's evening brings out more, by the town's people, slowing from 21:00 and empty from 22:00.
+        [Test]
+        public void NobodyDrivesAtNight()
+        {
+            float At(double hour, bool festival, long people = 1000) { return MapTraffic.ByTime((long)(hour * 3600), festival, people); }
+            for (double h = 0; h < 24; h += 0.25)
+            {
+                Assert.That(At(h, false) > 0f, Is.EqualTo(h >= 6 && h < 20), h + " h");
+                Assert.That(At(h, true) > 0f, Is.EqualTo(h >= 6 && h < 22), h + " h on a festival's day");
+                Assert.That((MapTraffic.Quiet((long)(h * 3600), false), MapTraffic.Quiet((long)(h * 3600), true)), Is.EqualTo((At(h, false) == 0f, At(h, true) == 0f)));
+            }
+            Assert.That((At(12, false), At(18.9, false)), Is.EqualTo((1f, 1f)));
+            Assert.That((At(19.5, false), At(21.5, true) / At(20, true)), Is.EqualTo((0.5f, 0.5f)), "half gone half an hour before");
+            Assert.That(At(12, true), Is.EqualTo(1f), "by day as any day");
+            Assert.That((At(18, true, 0), At(18, true, 1000), At(18, true, 2000), At(18, true, 2500)), Is.EqualTo((1.1f, 1.3f, 1.5f, 1.5f)).Within(0.001f), "the evening, by the town's people");
+
+            Simulation sim = Situations.Traffic();
+            sim.AdvanceTo(sim.State.Clock.SimTime / 86_400 * 86_400 + 86_400 + 20 * 3600);
+            ViewContext ctx = ViewKit2.Context(sim);
+            ctx.WeatherShown = "sun";
+            Assert.That(MapView.Build(ctx).Traffic.Flow, Is.Zero, "at 20:00 on the dot");
+            Sim.Core.Town.TownLifeState life = Sim.Core.Town.TownLifeRules.State(sim);
+            Set(life, "FestivalOn", true);
+            Set(life, "FestivalDay", Sim.Core.Town.FestivalRules.Today(sim));
+            Assert.That(Sim.Core.Town.FestivalRules.IsDay(sim), Is.True);
+            Assert.That(MapView.Build(ctx).Traffic.Flow, Is.GreaterThan(1f), "a festival's evening in a City");
+        }
+
+        // A festival's evening at its fullest is still traffic that moves: nobody for good behind anybody.
+        [Test]
+        public void AFestivalsEveningStillMoves([Values(0, 1, 2)] int mode)
+        {
+            float still = 0f;
+            int most = 0;
+            Run(Map(mode, false, 1.5f), 18f, 16f, 3.05f, 120f, 7, m => { most = Math.Max(most, m.Cars.Count); foreach (TrafficCar c in m.Cars) if (!c.Parked) still = Math.Max(still, c.Still); });
+            TestContext.Out.WriteLine("mode " + mode + ": " + most + " vehicles, longest wait " + still.ToString("F0") + " s");
+            Assert.That(still, Is.LessThan(45f));
+            Assert.That(most, Is.LessThanOrEqualTo(TrafficModel.Most + 25));
+        }
+
+        // Whoever is on the road, parked or driving a bus at 20:00 goes home within a minute, for the last hour has thinned them out, and nobody comes after; opened at night, the roads are empty at once.
+        [Test, Combinatorial]
+        public void AtNightEverybodyDrivesHome([Values(0, 1, 2)] int mode, [Values("crossing", "mall", "export", "it", "furthest")] string place)
+        {
+            (float u, float v, float half) = place == "mall" ? (17.5f, 19f, 1.5f) : place == "export" ? (10.5f, 19f, 1.5f) : place == "it" ? (23.5f, 19f, 1.5f) : place == "furthest" ? (18f, 16f, 3.05f) : (18f, 17f, 1.5f);
+            MapVm map = Map(mode);
+            TrafficModel m = Run(map, u, v, half, 30f);
+            Assert.That(m.Cars, Is.Not.Empty, "by day");
+            foreach (float flow in new[] { 0.5f, 0.1f, 0f }) // the evening's last hour, played faster
+            {
+                map.Traffic.Flow = flow;
+                m.Read(map);
+                for (int i = 0; flow > 0f && i < 60 * 30; i++) m.Step(1f / 30f);
+            }
+            float left = 0f;
+            for (int i = 0; i < 60 * 30 && m.Cars.Count > 0; i++) { m.Step(1f / 30f); left += 1f / 30f; }
+            Assert.That(m.Cars, Is.Empty, "still out after " + left + " s");
+            for (int i = 0; i < 60 * 30; i++) { m.Step(1f / 30f); Assert.That(m.Cars, Is.Empty); }
+            TestContext.Out.WriteLine(place + " " + mode + ": empty after " + left.ToString("F0") + " s");
+            Assert.That(Run(map, u, v, half, 20f).Cars, Is.Empty, "opened at night");
+        }
+
         // How much of it by the town, the hour and the weather; the business's hours; the truck keeps left and waits off the lanes.
         [Test]
         public void TheMapSaysHowMuch()
@@ -170,9 +234,9 @@ namespace Sim.View.Tests
             TrafficVm noon = At(12, "sun"), storm = At(12, "storm"), night = At(23, "sun");
             Assert.That((noon.Flow, noon.Cars, noon.Lorries), Is.EqualTo((1f, true, true)), "a City by day");
             Assert.That(storm.Flow, Is.LessThan(0.5f));
-            Assert.That(night.Flow, Is.LessThan(0.2f));
+            Assert.That((night.Flow, night.Quiet, noon.Quiet), Is.EqualTo((0f, true, false)), "nobody on the road at night");
             Assert.That(noon.Word.Length, Is.EqualTo(6));
-            Assert.That((night.Flow > 0f, noon.RoadOfTile.Count(r => r == 1)), Is.EqualTo((true, 8)), "the lane's eight acres");
+            Assert.That(noon.RoadOfTile.Count(r => r == 1), Is.EqualTo(8), "the lane's eight acres");
             Assert.That(MapView.Build(ViewKit2.Context(ViewKit.NewGame())).Traffic.Flow, Is.Zero, "none on a homestead's roads");
 
             var way = new TruckWay(new[] { (20, 17, false), (19, 17, false), (18, 17, false), (17, 17, false), (16, 17, false), (15, 17, false), (15, 16, false), (15, 15, false), (15, 14, false) });

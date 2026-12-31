@@ -51,6 +51,7 @@ namespace Game.Presentation.Map
                 _truckWay = new TruckWay(road);
                 animate = false;
             }
+            if (map.Traffic.Quiet && map.TruckHere != _truckHere) animate = false; // at night it is simply gone: nobody drives (ADR 0386)
             (float u, float v) = _truckWay.Van;
             PlaceVehicle(_van, _vanShadow, "van", u, v, _truckWay.VanHeading.U, _truckWay.VanHeading.V, Van.Length, Van.Width, RoadOrder(u, v), ShadowsOrder);
             if (map.TruckHere != _truckHere || !animate)

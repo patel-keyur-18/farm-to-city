@@ -500,6 +500,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0383 | A supervisor looks after 15 people, not 5, as in real industry; the wage and what each star adds are unchanged, so a three-star one pays from about 9 hands (amends spec 028 §3.9) |
 | 0384 | The furthest zoom shows about 6 acres across (it was 13.5), as the owner's screenshot; while you choose a place on the map you can still look as far out as before (amends spec 032 §3.4) |
 | 0385 | People and animals on the map drawn at 55% of their old size, a natural size beside houses, shops and vehicles (they were more than twice as tall as a front door); your tractor and tempo 50%, mangers and trough 72%, all in `FigureSizes`; walking slower to match; the bakery's bicycle and the dairy farm's herd made again (amends 0039, 0088) |
+| 0386 | Empty roads at night: no vehicle moves from 20:00 to 6:00, thinning out from 19:00; a festival's evening from 17:00 brings out more, by the town's people, slowing from 21:00 and none from 22:00; the trader's truck waits as before but is not seen driving at night (amends 0382) |
 
 ## Current status
 
