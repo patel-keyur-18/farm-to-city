@@ -48,7 +48,7 @@ namespace Sim.View.Content
         }
     }
 
-    /// <summary>The map camera's two zoom stops (spec 032 §3.4), as acres across the screen.</summary>
+    /// <summary>The map camera's zoom stops (spec 032 §3.4, ADR 0384), as acres across the screen.</summary>
     public sealed class CameraDef
     {
         /// <summary>The view a new town, a reset or a town with no saved camera opens at.</summary>
@@ -57,8 +57,12 @@ namespace Sim.View.Content
         /// <summary>The closest zoom.</summary>
         public float ClosestAcresAcross { get; }
 
-        public CameraDef(float defaultAcresAcross = 3f, float closestAcresAcross = 2f)
+        /// <summary>The furthest zoom, except while you choose a place on the map (ADR 0384).</summary>
+        public float FurthestAcresAcross { get; }
+
+        public CameraDef(float defaultAcresAcross = 3f, float closestAcresAcross = 2f, float furthestAcresAcross = 6.1f)
         {
+            FurthestAcresAcross = furthestAcresAcross;
             DefaultAcresAcross = defaultAcresAcross;
             ClosestAcresAcross = closestAcresAcross;
         }

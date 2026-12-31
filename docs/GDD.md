@@ -783,7 +783,7 @@ The map is the home screen, and any lever is at most three taps away. The UI kee
 
 | Screen | Purpose | Key elements |
 | --- | --- | --- |
-| Map | Watch and place | Isometric map, pinch-zoom, tap to select, ghost placement preview |
+| Map | Watch and place | Isometric map, pinch-zoom (2 to about 6 acres across; wider while you choose a place, ADR 0384), tap to select, ghost placement preview |
 | HUD | Status at a glance | Date, season, weather, personal cash, treasury, population, happiness, ready-to-collect count, alerts |
 | Build menu | Construct | Categories by era, cost and material check, coverage preview |
 | Overlays | See the hidden | Fertility, land value, coverage, pollution, traffic, happiness, crime |
