@@ -4918,6 +4918,14 @@
    "h": 256,
    "pivotX": 0.5,
    "pivotY": 0.5,
+   "name": "portrait_constable",
+   "ppu": 528
+  },
+  {
+   "w": 256,
+   "h": 256,
+   "pivotX": 0.5,
+   "pivotY": 0.5,
    "name": "portrait_elder_f",
    "ppu": 528
   },
@@ -5511,6 +5519,30 @@
    "pivotX": 0.34827,
    "pivotY": 0.26153,
    "name": "tractor_trolley",
+   "ppu": 1056
+  },
+  {
+   "w": 188,
+   "h": 310,
+   "pivotX": 0.5,
+   "pivotY": 0.25491,
+   "name": "traffic_constable",
+   "ppu": 1056
+  },
+  {
+   "w": 198,
+   "h": 310,
+   "pivotX": 0.52714,
+   "pivotY": 0.25491,
+   "name": "traffic_constable_signal0",
+   "ppu": 1056
+  },
+  {
+   "w": 224,
+   "h": 310,
+   "pivotX": 0.41912,
+   "pivotY": 0.25491,
+   "name": "traffic_constable_signal1",
    "ppu": 1056
   },
   {

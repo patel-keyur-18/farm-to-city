@@ -22,7 +22,7 @@ HA, HB, HC = 0.0116, 0.0122, 0.0139   # the head's half width, half depth, half 
 MAP_KINDS = ("founder", "hand_m", "hand_f", "labourer_m", "labourer_f", "town_m", "town_f", "boy", "girl", "elder_m", "elder_f", "wife")
 WORK_KINDS = ("founder", "hand_m", "hand_f", "labourer_m", "labourer_f", "town_m", "town_f", "wife")
 PORTRAITS = ("founder", "hand_m", "hand_f", "labourer_m", "labourer_f", "town_m", "town_f", "boy", "girl", "elder_m", "elder_f", "wife",
-             "advisor_farm", "advisor_bank", "advisor_people", "advisor_planner")
+             "advisor_farm", "advisor_bank", "advisor_people", "advisor_planner", "constable")
 TURN = {"front": 30.0, "back": -115.0}   # degrees, the game's two facings
 PORTRAIT_TURN = 30.0
 
@@ -284,6 +284,10 @@ def pose_of(kind, pose):
         else:
             el2, wr2 = sh2 + (el - sh), sh2 + (wr - sh)   # the arms hang straight down from a stooped shoulder
             tool = None if pose == "portrait" else p.get("tool")
+            if pose == "signal0" and s == -1:   # stop: the right forearm up, the palm out
+                el2, wr2 = sh2 + Vector((-0.0165, -0.0050, 0.0010)), sh2 + Vector((-0.0185, -0.0105, 0.0265))
+            elif pose == "signal1" and s == 1:  # go this way: the left arm straight out
+                el2, wr2 = sh2 + Vector((0.0215, -0.0060, 0.0005)), sh2 + Vector((0.0440, -0.0125, 0.0015))
             if tool == "hoe" and s == -1:      # the right hand holds the hoe on the shoulder
                 el2, wr2 = sh2 + Vector((-0.0085, -0.002, -0.022)), sh2 + Vector((-0.0035, -0.0150, -0.012))
             elif tool == "basket" and s == 1:  # the left arm round the basket on the hip
@@ -445,7 +449,7 @@ def build(kind, pose="stand"):
             hem = {"banyan": 0.046, "dhoti": 0.027, "shorts": 0.060, "frock": 0.060}.get(wear, 0.027 if kind == "elder_m" else 0.0125)
             o.append(obj("leg%d" % s, [leg_part(hip, knee, ankle, hem)], skin))
         foot, chappal = foot_parts(legs[s][2], s)
-        o.append(obj("foot%d" % s, foot, skin, fuse=0.0005, smooth=2))
+        o.append(obj("foot%d" % s, foot, leather if wear == "uniform" else skin, fuse=0.0005, smooth=2))
         o.append(obj("chappal%d" % s, chappal, leather))
 
     # ---- the head: skull, jaw, nose and ears fused, then the face drawn on it
@@ -509,7 +513,7 @@ def build(kind, pose="stand"):
     def strands(th, v):
         return 0.00010 * math.sin(46 * th + 5 * v) * min(1.0, v * 4) * max(0.0, 1 - v * 1.2)
 
-    if p.get("head") == "pagdi":   # only what shows below the cloth
+    if p.get("head") in ("pagdi", "cap"):   # only what shows below the cloth
         o.append(obj("hair", [head_cap(lambda th: min(hairline(th), 0.30), lambda th, v: 0.0004)], hair, bend=rigid, solid=0.0003))
     else:
         o.append(obj("hair", [head_cap(hairline, hair_off, wave=strands)], hair, bend=rigid, solid=0.0005))
@@ -533,6 +537,15 @@ def build(kind, pose="stand"):
                                tube([head_point(k * math.tau / 40, edge(k * math.tau / 40), 0.0017) for k in range(41)], [0.0011] * 41, n=8)], accent, bend=rigid))
         o.append(obj("pagdiTail", [tube([head_point(2.85, 0.05, 0.0022), Vector((0.0045, 0.0150, 0.146)), Vector((0.0060, 0.0128, 0.130))],
                                         [(0.0030, 0.0007), (0.0042, 0.0007), (0.0048, 0.0006)], n=10)], accent, bend=bend))
+    elif p.get("head") == "cap":
+        white, navy = m("capWhite", 0xF1EFE8), m("capBand", p["accent"])
+        crown = head_cap(lambda th: 0.50, lambda th, v: 0.0022 + 0.0030 * math.sin(math.pi * min(1.0, v * 1.1)) * (1 - 0.4 * v), rows=16)
+        top_z = HZ + HC * 0.93
+        o.append(obj("capCrown", [([(x, y, min(z, top_z + 0.12 * max(0.0, z - top_z))) for x, y, z in crown[0]], crown[1])], white, bend=rigid, solid=0.0006))
+        o.append(obj("capTop", [ball(Vector((0, 0.0006, top_z + 0.0006)), HA * 0.95, HB * 0.95, 0.0016)], white, bend=rigid))
+        o.append(obj("capBand", [tube([head_point(k * math.tau / 40, 0.50, 0.0016) for k in range(41)], [0.0017] * 41, n=8)], navy, bend=rigid))
+        o.append(obj("capPeak", [ball(head_point(0, 0.40, 0.0040), 0.0088, 0.0062, 0.0009)], navy, bend=rigid))
+        o.append(obj("capBadge", [ball(head_point(0, 0.66, 0.0044), 0.0014, 0.0007, 0.0016)], m("gold", 0xE8B83A), bend=rigid))
     elif p.get("head") == "topi":
         cap = head_cap(lambda th: 0.50, lambda th, v: 0.0016 + 0.0010 * v, rows=14)
         peak = []
@@ -562,6 +575,15 @@ def build(kind, pose="stand"):
         o.append(obj("banyan", [vest_surface(0.095, 0.0009)], top, bend=bend, solid=0.0006))
     elif wear == "shorts":
         cloth("shirt", 0.097, 0.1398, 0.0010, top, sleeves(0.55, 0.0012))
+    elif wear == "uniform":
+        cloth("shirt", 0.095, 0.1398, 0.0009, top, sleeves(0.78, 0.0010))
+        o.append(obj("belt", [torso_part(0.0945, 0.0985, 0.0026)], leather, bend=bend))
+        o.append(obj("placket", [wrap_ribbon([(0.0, z, 0.0017) for z in (0.101, 0.115, 0.128, 0.1375)], lambda z: interp(TORSO, z), [0.0020] * 4)], m("topShade", shade(p["top"], 0.88)), bend=bend, solid=0.0004))
+        neck = [(a, 0.1392 - 0.0050 * math.cos(a) ** 8, 0.0018) for a in (-2.6, -1.7, -0.9, -0.40, -0.12)]
+        for s in (-1, 1):   # the shirt's collar, open at the throat
+            o.append(obj("collar%d" % s, [wrap_ribbon([(a * -s, z, q) for a, z, q in neck], lambda z: interp(TORSO, z), [0.0036, 0.0036, 0.0036, 0.0040, 0.0030])], top, bend=bend, solid=0.0006))
+        for s in (-1, 1):
+            o.append(obj("strap%d" % s, [ball(arms[s][0] + Vector((-s * 0.0032, 0, 0.0068)), 0.0040, 0.0024, 0.0010)], m("epaulette", p["accent"])))
     elif wear == "dhoti":
         cloth("shirt", 0.099, 0.1398, 0.0008, top, sleeves(0.62, 0.0009))
     else:   # kurta: one cloth from the shoulders to the knees, with long sleeves
@@ -611,6 +633,10 @@ def build(kind, pose="stand"):
         o.append(obj("shortsTop", [torso_part(0.083 + lift, 0.099 + lift, 0.0014)], bottom))
         for s in (-1, 1):
             o.append(obj("shortsLeg%d" % s, [leg_wrap(*legs[s], 0.060, 0.0088, 0.0068, folds=0.04)], bottom, solid=0.0007))
+    elif wear == "uniform":
+        o.append(obj("trouserTop", [torso_part(0.083 + lift, 0.0965 + lift, 0.0016)], bottom))
+        for s in (-1, 1):
+            o.append(obj("trouser%d" % s, [leg_wrap(*legs[s], 0.0105, 0.0088, 0.0052, folds=0.025)], bottom, solid=0.0007))
     elif wear == "kurta" and kind != "elder_m":
         for s in (-1, 1):
             o.append(obj("pyjama%d" % s, [leg_wrap(*legs[s], 0.0125, 0.0080, 0.0038, folds=0.07)], bottom, solid=0.0007))
@@ -677,6 +703,22 @@ def build(kind, pose="stand"):
         for i, (dx, dy) in enumerate(((-0.0065, -0.002), (0.0005, -0.0065), (0.0068, 0.000), (0.000, 0.0035), (-0.001, -0.001))):
             o.append(obj("veg%d" % i, [ball(c + Vector((dx, dy, 0.0058 + (i == 4) * 0.002)), 0.0042)], m("veg%d" % (i % 3), veg[i % 3])))
     return o
+
+
+def constable(pose):
+    """On a low painted stand, facing the crossing."""
+    parts = build("constable", pose)
+    up = 0.013
+    for q in parts:
+        q.matrix_world = Matrix.Translation((0, 0, up)) @ q.matrix_world
+    red, white = R.toon("standRed", 0xB8322A), R.toon("standWhite", 0xEDE8DC)
+    def drum(r, z0, z1):
+        ring = lambda rr, z: [Vector((rr * math.sin(k * math.tau / 48), -rr * math.cos(k * math.tau / 48), z)) for k in range(48)]
+        return loft([ring(0.0004, z0), ring(r, z0), ring(r, z1), ring(0.0004, z1)])
+
+    parts.append(obj("stand", [drum(0.0290, 0.0, up)], white, smooth=0, flat=True))
+    parts.append(obj("standBand", [drum(0.0293, 0.0040, 0.0090)], red, smooth=0, flat=True))
+    return turn(parts, TURN["front"], R.PERSON_SCALE)
 
 
 def turn(parts, degrees, scale):
@@ -773,4 +815,6 @@ def install(render, samples):
             for pose in ("stand", "walk0", "walk1", "walk2", "walk3") + (("work",) if kind in WORK_KINDS else ()):
                 name = "person_%s_%s" % (kind, facing) + ("" if pose == "stand" else "_" + pose)
                 sprites[name] = lambda k=kind, p=pose, f=facing: figure(k, p, f)
+    for pose in ("stand", "signal0", "signal1"):
+        sprites["traffic_constable" + ("" if pose == "stand" else "_" + pose)] = lambda p=pose: constable(p)
     return sprites, {"portrait_" + k: k for k in PORTRAITS}

@@ -5,7 +5,8 @@
   "repairHours": 24,
   "lifeSeasons": 80,
   "petitionReach": 2,
-  "traffic": { "busy": 40, "jammed": 60, "loadPeople": 10, "loadKg": 4000, "busShare": 0.50, "jamHaulage": 0.25, "jamBus": 0.25 },
+  "traffic": { "busy": 40, "jammed": 60, "loadPeople": 10, "loadKg": 4000, "busShare": 0.50, "jamHaulage": 0.25, "jamBus": 0.25,
+    "police": { "room": 0.25, "roads": 2, "hour": 6 } },
   "avenue": { "pricePerAcre": 15000, "times": 2, "upkeepTimes": 2, "hoursPerAcre": 6, "minHours": 24 },
   "conditions": [
     { "id": "paved",    "haulage": 1.00, "bus": 1.00, "landValue": 0.05, "trader": 1.00 },

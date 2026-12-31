@@ -101,7 +101,7 @@ namespace Sim.Core.Town
         private static bool IsChairCommand(Command c)
         {
             return c is SetBudget || c is AcceptBudget || c is PutRevision || c is SetTaxRate || c is UndoTaxRate || c is EnactPolicy || c is RepealPolicy || c is CommissionWorks || c is PaveRoad || c is WidenRoad || c is RepairRoad || (c is RepairBuilding r && !r.Gift)
-                || c is WidenTownPlan || c is NarrowTownPlan || c is PostCivicJob || c is DismissStaff || c is BuildWatchPost || c is TakeDownWatchPost || c is AnswerPetition || (c is ScheduleFestival f && f.Payer == 0);
+                || c is WidenTownPlan || c is NarrowTownPlan || c is PostCivicJob || c is DismissStaff || c is BuildWatchPost || c is TakeDownWatchPost || c is PostTrafficPolice || c is StopTrafficPolice || c is AnswerPetition || (c is ScheduleFestival f && f.Payer == 0);
         }
 
         // ---- the clock: the Town's date, the conduct's first hour ----

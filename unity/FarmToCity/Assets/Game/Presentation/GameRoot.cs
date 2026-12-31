@@ -345,6 +345,7 @@ namespace Game.Presentation
                         _popUps.Add(PopUp.Card, () => { if (ExportSheets.Short(_ctx, shortGood) == null) return false; OpenSheet(new SheetRequest(ExportSheets.ShortKind, shortGood)); return true; });
                         break;
                     case SharePriceNews _: case CompanyInTrouble _: case CompanyFailed _: case CompanyRecovered _: case DividendPaid _: if (!away && ShareSheets.News(_ctx, e) is string shares) Toast(shares); break; // spec 053 §5
+                    case TrafficPoliceChanged tp: if (!away && TrafficPoliceViews.News(_ctx, tp) is string wave) Toast(wave); break; // ADR 0381
                     case TrafficChanged _: case AvenueOpened _: if (!away) Toast(TrafficViews.News(_ctx, e)); break; // spec 053 §3.5
                     case ContractsOffered _: case ContractBehind _: case ContractEnded _: if (!away && ExportSheets.News(_ctx, e) is string trade) Toast(trade); break;
                     case TenantMovedIn _: case TenantLeft _: if (!card) Toast(MallSheets.Away(_ctx, e)); break; // spec 051 §5

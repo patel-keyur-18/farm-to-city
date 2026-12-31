@@ -60,6 +60,7 @@ namespace Game.Presentation.Map
 
         private void RefreshVehicles(MapVm map, bool animate)
         {
+            RefreshTrafficPolice(map);
             RefreshBuses(map);
             if (map.TruckRoute.Count == 0) return;
             if (_truck == null)
@@ -89,8 +90,43 @@ namespace Game.Presentation.Map
             PlaceTruck();
         }
 
+        private readonly List<(SpriteRenderer Man, int Road)> _constables = new List<(SpriteRenderer, int)>();
+        private static readonly Vector2 ByTheCrossing = new Vector2(0.36f, 0.36f); // on the grass at the corner, never on the road
+        private static readonly string[] Signals = { "traffic_constable_signal0", "traffic_constable", "traffic_constable_signal1", "traffic_constable" };
+
+        /// <summary>Traffic police (ADR 0381): a constable on a small stand at the corner of a crossing. A tap opens the road they were posted on.</summary>
+        private void RefreshTrafficPolice(MapVm map)
+        {
+            while (_constables.Count < map.TrafficPolice.Count) _constables.Add((NewRenderer("constable", SpriteBank.Rendered(Signals[0]), Vector3.zero, 0), -1));
+            for (int i = 0; i < _constables.Count; i++)
+            {
+                SpriteRenderer man = _constables[i].Man;
+                bool shown = i < map.TrafficPolice.Count;
+                man.gameObject.SetActive(shown);
+                if (!shown) continue;
+                (int tile, int road) = map.TrafficPolice[i];
+                man.transform.position = OnAcre(tile, ByTheCrossing);
+                man.sortingOrder = AcreOrder(tile, ByTheCrossing) + 10;
+                man.color = _tint;
+                _constables[i] = (man, road);
+            }
+        }
+
+        /// <summary>Stop, wait, go this way, wait: a few seconds each; with reduced motion they hold the first.</summary>
+        private void AnimateTrafficPolice()
+        {
+            bool still = _tweens != null && _tweens.ReducedMotion;
+            for (int i = 0; i < _constables.Count; i++)
+            {
+                if (!_constables[i].Man.gameObject.activeSelf) continue;
+                float t = Mathf.Repeat(Time.unscaledTime + i * 3.7f, 11f);
+                _constables[i].Man.sprite = SpriteBank.Rendered(Signals[still || t < 4.5f ? 0 : t < 5.5f ? 1 : t < 10f ? 2 : 3]);
+            }
+        }
+
         private void AnimateVehicles()
         {
+            AnimateTrafficPolice();
             if (_truck == null || Mathf.Approximately(_truckAt, _truckGoal)) return;
             float step = TruckSpeed * Time.unscaledDeltaTime;
             _truckAt = _truckAt < _truckGoal ? Mathf.Min(_truckGoal, _truckAt + step) : Mathf.Max(_truckGoal, _truckAt - step);
@@ -124,6 +160,8 @@ namespace Game.Presentation.Map
 
         private Hit PickVehicle(Vector2 w)
         {
+            foreach ((SpriteRenderer man, int road) in _constables)
+                if (man.gameObject.activeSelf && Mathf.Abs(w.x - man.transform.position.x) < 0.07f && w.y > man.transform.position.y - 0.05f && w.y < man.transform.position.y + 0.24f) return new Hit(HitKind.Tile, road);
             if (_truck != null && _truck.gameObject.activeSelf && Vector2.Distance(w, (Vector2)_truck.transform.position + new Vector2(0, 0.1f)) < 0.2f)
                 return new Hit(HitKind.Truck, 0);
             if (_van != null && _van.gameObject.activeSelf && Vector2.Distance(w, (Vector2)_van.transform.position + new Vector2(0, 0.08f)) < 0.16f)

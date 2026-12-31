@@ -487,6 +487,19 @@ namespace Sim.Core.Events
         protected override string Describe() { return "TrafficChanged(" + Road + "," + Step + ")"; }
     }
 
+    public enum TrafficPoliceChange { Posted, Started, Stopped, Unpaid }
+
+    /// <summary>Traffic police were posted on a road, took their places, were stopped, or left because the town couldn't pay them (ADR 0381).</summary>
+    public sealed class TrafficPoliceChanged : SimEvent
+    {
+        public int Road { get; }
+        public TrafficPoliceChange How { get; }
+
+        public TrafficPoliceChanged(long simTime, int road, TrafficPoliceChange how) : base(simTime) { Road = road; How = how; }
+
+        protected override string Describe() { return "TrafficPoliceChanged(" + Road + " " + How + ")"; }
+    }
+
     /// <summary>One of the six roads is an avenue now (spec 053 §3.6).</summary>
     public sealed class AvenueOpened : SimEvent
     {

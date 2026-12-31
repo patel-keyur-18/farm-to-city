@@ -100,9 +100,16 @@ namespace Sim.Core.Town
 
         private static int Times(Simulation sim, int road) { return RoadWayRules.Of(sim, road).Avenue ? Avenue(sim).Times : 1; }
 
+        /// <summary>Twice for an avenue, and a quarter more while traffic police stand there (ADR 0381).</summary>
+        private static int Room(Simulation sim, int road, int people)
+        {
+            int n = people * Times(sim, road);
+            return TrafficPoliceRules.Def(sim) != null && TrafficPoliceRules.Working(sim, road) ? TrafficPoliceRules.With(sim, n) : n;
+        }
+
         /// <summary>From how many people an acre this road is busy, and jammed.</summary>
-        public static int BusyFrom(Simulation sim, int road) { return Def(sim).Busy * Times(sim, road); }
-        public static int JammedFrom(Simulation sim, int road) { return Def(sim).Jammed * Times(sim, road); }
+        public static int BusyFrom(Simulation sim, int road) { return Room(sim, road, Def(sim).Busy); }
+        public static int JammedFrom(Simulation sim, int road) { return Room(sim, road, Def(sim).Jammed); }
 
         /// <summary>The step a load would be at, however long it has been so.</summary>
         public static int StepOf(Simulation sim, int road, int anAcre) { return anAcre >= JammedFrom(sim, road) ? Jammed : anAcre >= BusyFrom(sim, road) ? Busy : Clear; }
@@ -151,6 +158,15 @@ namespace Sim.Core.Town
                 if (at > w.Traffic && sim.State.Clock.IsAway) w.TrafficHeld = true;
                 else if (at != w.Traffic) Set(sim, road, w.Traffic + (at > w.Traffic ? 1 : -1));
             }
+        }
+
+        /// <summary>The road has more room than it had: a jam or a busy road it is enough for is over at once.</summary>
+        internal static void Eased(Simulation sim, int road)
+        {
+            RoadWayState w = RoadWayRules.Of(sim, road);
+            int at = StepOf(sim, road, Today(sim, road).AnAcre);
+            w.TrafficHeld = false;
+            if (at < w.Traffic) Set(sim, road, at);
         }
 
         private static void Set(Simulation sim, int road, int step)

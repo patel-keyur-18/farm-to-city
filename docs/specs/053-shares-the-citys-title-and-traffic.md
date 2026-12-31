@@ -4,9 +4,9 @@
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Wealth (investments), Town identity, Roads and transport, Era progression (City)
-- Related ADRs: 0369 (traffic as built), 0371 (shares as built), 0341 (§8 shares, §10 the title, §11 traffic), 0231 (traffic moved to 4B), 0342 (about 2,500 people), 0238 (the six roads), 0241 (the bus company), 0101 (the savings deposit), 0279 (recessions and floods)
+- Related ADRs: 0369 (traffic as built), 0381 (traffic police), 0371 (shares as built), 0341 (§8 shares, §10 the title, §11 traffic), 0231 (traffic moved to 4B), 0342 (about 2,500 people), 0238 (the six roads), 0241 (the bus company), 0101 (the savings deposit), 0279 (recessions and floods)
 - Depends on specs: 019 (the savings deposit, the hub), 026 (reputation), 039 (roads, trucks, buses), 040 (bonds), 043 (recession, flood), 049 (the `city` era), 052 (contracts and trust)
-- Stories: US-328 (traffic, 5, S57, Should), US-357 (shares, 5, S58, Should), US-165 (the City's title, 3, S58, Should)
+- Stories: US-328 (traffic, 5, S57, Should), US-366 (traffic police, 3, ad hoc after S58, Should), US-357 (shares, 5, S58, Should), US-165 (the City's title, 3, S58, Should)
 
 ## 1. Goal
 
@@ -121,6 +121,7 @@ load = (people whose nearest named road it is + 10 × lorry loads a day in the s
 | Never sudden | One step a season at most. A road that jams was busy for at least one season first. An avenue that opens clears at once what it has room for (ADR 0369) | |
 | Away | A step to busy or jammed waits, and lands when you next open the game (G9). A step back to clear does not wait | |
 | Shown | The road's page: the word, how full it is out of 60, and who fills it (people, lorries). The bell when a road jams. A **Traffic** layer in the overlays: the six roads in three colours | |
+| Traffic police (ADR 0381) | Once the police station is open, two constables on a laid road that is busy or jammed, on two roads at most: it takes a quarter more people (busy from 50, jammed from 75; an avenue 100 and 150). From 6:00 the next morning, and a jam they make enough room for ends then. Not where it would still jam. The town pays from Safety at the close for the days they worked; a close that can't pay them in full sends them back. Stopped at once; the road's word is read again at the close | 0.25; 2 roads; 6,000 a season a road |
 
 Today, by people alone: the village lane is busy in the town of 1,100 (58 an acre), and the main road, the farm road and the village lane are busy in the town of 2,350 (44, 44 and 41).
 
@@ -150,9 +151,9 @@ Today, by people alone: the village lane is busy in the town of 1,100 (58 an acr
 | --- | --- | --- |
 | `shares.json` (new) | each company: `id`, `names` (its own and those that may take its place), `risk`, `growth`, `dividend`, `most`, `year` (what its page says of a year), `news` (event, change), `canFail`; `start`, `fee`, `limit`, `steps`, `history`; `trouble` (`chance`, `halves`, `fails`, `recovers`, `pays`) | shares of 1 between 0 and 1; `most` under 0.5; at least one name to spare for each that can fail |
 | `titles.json` (new) | each title: `id`, `read`, `goal`, what it gives | goals above 0; a known reading |
-| `roads.json` | `traffic` (`busy`, `jammed`, `loadPeople`, `loadKg`, `busShare`, `jamHaulage`, `jamBus`); `avenue` (`pricePerAcre`, `times`, `upkeepTimes`, `hoursPerAcre`, `minHours`) | busy < jammed; shares 0 to 1 |
+| `roads.json` | `traffic` (`busy`, `jammed`, `loadPeople`, `loadKg`, `busShare`, `jamHaulage`, `jamBus`; `police`: `room`, `roads`, `hour`); `avenue` (`pricePerAcre`, `times`, `upkeepTimes`, `hoursPerAcre`, `minHours`) | busy < jammed; shares 0 to 1 |
 
-**State.** Save schema 46 (Sprint 57): each road's traffic step, held step, loads this season and last, whether it is an avenue. Save schema 47 (Sprint 58): each company's price, its last prices (16 days), last news, trouble, which name it bears; the shares you hold, those held since the last close and what you paid; what a close left waiting while you were away; the title, the titles waiting for your choice, the year's readings so far. Each hashed once used.
+**State.** Save schema 46 (Sprint 57): each road's traffic step, held step, loads this season and last, whether it is an avenue. Save schema 47 (Sprint 58): each company's price, its last prices (16 days), last news, trouble, which name it bears; the shares you hold, those held since the last close and what you paid; what a close left waiting while you were away; the title, the titles waiting for your choice, the year's readings so far. Each hashed once used. Save schema 48: on each road, from when traffic police stand there, the days they worked and when they were last sent back unpaid (ADR 0381).
 
 **Processing order.** The day's prices at 6:00 after the day's events. At the close: dividends, trouble and its end, then the wallet's other business; traffic after haulage is counted; the title last, at Winter's close. Back from an away advance: trouble and its end, then a road's held step, before the away report is made.
 
@@ -164,6 +165,8 @@ Today, by people alone: the village lane is busy in the town of 1,100 (58 an acr
 | `SellShares(company, count)` | more than you hold | sold at the day's price less the fee |
 | `ChooseTitle(title)` | no choice waiting; a title not reached | the town's title until next Winter |
 | `WidenRoad(road, inFull, gift)` | before the City; not paved, or worn; work under way; an avenue already; short of cash | sanctioned in 4 days, or begun |
+| `PostTrafficPolice(road)` | before the City; no police station; the road clear, not laid, or too full for them to be enough; on two roads already | they start at 6:00 the next morning |
+| `StopTrafficPolice(road)` | none posted there | back to the station at once; the days they worked are paid at the close |
 
 | Event | Consumers |
 | --- | --- |
@@ -173,6 +176,7 @@ Today, by people alone: the village lane is busy in the town of 1,100 (58 an acr
 | `DividendPaid(amount)` | the season report |
 | `TitleGiven(title)`, `TitleLost`, `TitleToChoose` | a banner, the Chronicle, the away card; the bell and the title's page to choose |
 | `TrafficChanged(road, step)`, `AvenueOpened(road)` | the bell, the road's page, the away card |
+| `TrafficPoliceChanged(road, how)` | a message when they start, the bell and the away card when they go back unpaid |
 
 ## 6. Decision card
 
@@ -226,6 +230,7 @@ Village lane                                  the road's page
 | AC-10 | An avenue: price, both ways to pay, time, twice the room and the upkeep | `TrafficTests.Avenue`, `WhyNoAvenue` |
 | AC-11 | Save, load and clone; older saves load without them | `MigrationTests.City46`, `City46Roads`, `City47` |
 | AC-12 | Every page at the three text sizes, every number with a *Why?* | `ShareViewTests`, `TitleViewTests`, `TrafficViewTests`, `SheetLayoutCheck` |
+| AC-14 | Traffic police (ADR 0381): when and where they can be posted, the room they make, the start at 6:00, the pay by the day, back to the station when unpaid, save and load, on every page | `TrafficPoliceTests`, `TrafficPoliceViewTests`, `MigrationTests.Police48` |
 | AC-13 | On 200 seeds: §9's figures; no money loop (buying and selling around the news, the close, the warning); the 20% rule with a bot that holds all six | `GateTests.ShareTargets`, `CityWaysTests.WaysAndTitles`; the roads: `CityGateTests.CityGrowth` |
 
 ## 9. Balancing hooks

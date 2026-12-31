@@ -186,6 +186,7 @@ namespace Sim.Core.Town
         public static long LineAmount(Simulation sim, LineDef line)
         {
             long one = OneAmount(sim, line);
+            if (line.Requires == LineRequires.TrafficPolice) return TrafficPoliceRules.For(sim, TrafficPoliceRules.DaysDue(sim));
             if (line.Civic != CivicDef.Watchman) return one;
             int n = line.Requires == LineRequires.CivicBuilt ? WatchPostRules.Built(sim) : line.Requires == LineRequires.CivicStaffed ? WatchPostRules.Staffed(sim) : 1;
             return one * Math.Max(1, n);
@@ -225,6 +226,7 @@ namespace Sim.Core.Town
                 case LineRequires.SolarPark: return SolarRules.IsOpen(sim);
                 case LineRequires.College: return CollegeRules.IsOpen(sim);
                 case LineRequires.Hospital: return HospitalRules.IsOpen(sim);
+                case LineRequires.TrafficPolice: return TrafficPoliceRules.DaysDue(sim) > 0;
                 case LineRequires.Clinic: return ClinicStaffed(sim);
                 case LineRequires.ClinicOpen: return ClinicRules.IsOpen(sim);
                 case LineRequires.Road: return RoadRules.IsBuilt(sim);
@@ -673,6 +675,7 @@ namespace Sim.Core.Town
 
             CivicRules.NotePaid(sim, amounts, paid); // spec 023 §3.7: the wages reach the old village; an unpaid post falls vacant
             UtilityRules.NotePaid(sim, paid); // spec 025 §3.1: the collector's wage
+            TrafficPoliceRules.NotePaid(sim, amounts, paid); // ADR 0381: unpaid, they go back to the station before the roads are read
             TrafficRules.AtClose(sim); // spec 053 §3.5: how full each road was, a step at most
             RoadWayRules.AtClose(sim, amounts, paid); // spec 039 §3.2: a road whose upkeep or renewal went unpaid wears a step; a paid renewal resurfaces it
 

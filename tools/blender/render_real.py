@@ -515,7 +515,7 @@ def main():
             info.update({"name": name, "ppu": data["pixelsPerUnit"]})   # today's scale, said out loud: render.py skips whatever has its own ppu
         else:
             objs = smooth_plants(S.finish(SPRITES[name]()))
-            if name in CROP_SPRITES or name in TREE_SPRITES or name in PEOPLE_SPRITES or name in ANIMAL_SPRITES or name in FARM_SPRITES or BUSINESS_BASES.get(name) or (name in VILLAGE_SPRITES and VILLAGE_BASES.get(name)) or name in EFFECT_SPRITES:
+            if not name.startswith("traffic_") and (name in CROP_SPRITES or name in TREE_SPRITES or name in PEOPLE_SPRITES or name in ANIMAL_SPRITES or name in FARM_SPRITES or BUSINESS_BASES.get(name) or (name in VILLAGE_SPRITES and VILLAGE_BASES.get(name)) or name in EFFECT_SPRITES):
                 objs = C.hold_frame(C.FRAMES.get(name) or FARM_BASES.get(name) or BUSINESS_BASES.get(name) or VILLAGE_BASES.get(name) or EFFECT_BASES.get(name) or name, objs, cam)
             info = R.frame_and_render(sc, cam, name, objs)
             info.update({"name": name, "ppu": PPU})

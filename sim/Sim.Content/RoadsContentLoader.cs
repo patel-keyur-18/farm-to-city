@@ -85,7 +85,7 @@ namespace Sim.Content
             if (o["traffic"] == null) return null;
             string p = Join(root, "traffic");
             JObject t = Object(o["traffic"], p);
-            OnlyFields(t, p, "busy", "jammed", "loadPeople", "loadKg", "busShare", "jamHaulage", "jamBus");
+            OnlyFields(t, p, "busy", "jammed", "loadPeople", "loadKg", "busShare", "jamHaulage", "jamBus", "police");
             var d = new TrafficDef
             {
                 Busy = Int(Required(t, p, "busy"), Join(p, "busy")), Jammed = Int(Required(t, p, "jammed"), Join(p, "jammed")), LoadPeople = Int(Required(t, p, "loadPeople"), Join(p, "loadPeople")),
@@ -99,6 +99,14 @@ namespace Sim.Content
             Range(d.BusShare, Fixed.Zero, Fixed.One, Join(p, "busShare"));
             Range(d.JamHaulage, Fixed.Zero, Fixed.One, Join(p, "jamHaulage"));
             Range(d.JamBus, Fixed.Zero, Fixed.One, Join(p, "jamBus"));
+            if (t["police"] == null) return d; // traffic police (ADR 0381)
+            string q = Join(p, "police");
+            JObject c = Object(t["police"], q);
+            OnlyFields(c, q, "room", "roads", "hour");
+            d.Police = new TrafficPoliceDef { Room = Number(Required(c, q, "room"), Join(q, "room")), Roads = Int(Required(c, q, "roads"), Join(q, "roads")), Hour = Int(Required(c, q, "hour"), Join(q, "hour")) };
+            Range(d.Police.Room, Fixed.Zero, Fixed.One, Join(q, "room"));
+            Range(d.Police.Roads, 1, 100, Join(q, "roads"));
+            Range(d.Police.Hour, 0, 23, Join(q, "hour"));
             return d;
         }
 

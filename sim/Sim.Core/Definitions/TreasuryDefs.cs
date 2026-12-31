@@ -79,6 +79,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>Once the hospital stands (spec 049 §3.3): its upkeep.</summary>
         Hospital,
+
+        /// <summary>While the season's close owes traffic police for days on the roads (ADR 0381).</summary>
+        TrafficPolice,
     }
 
     /// <summary>One of the seven departments, in the order they are paid (spec 021 §3.4, spec 022 §3.5).</summary>

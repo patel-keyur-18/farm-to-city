@@ -166,6 +166,7 @@ namespace Sim.View.Views
                     vm.Lines.Add(Row(ctx, i, "station.safety", ctx.Fmt.Percent(CivicRules.SafetyTown(sim)), Safety));
                 }
                 WatchPostSheet.Section(ctx, vm, -1);
+                TrafficPoliceViews.Station(ctx, vm);
             }
             else
             {

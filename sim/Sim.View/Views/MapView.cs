@@ -552,6 +552,9 @@ namespace Sim.View.Views
         public int[] CivicTile { get; internal set; } = { -1, -1, -1 };
         public int[] CivicStage { get; internal set; } = { 0, 0, 0 };
 
+        /// <summary>The crossings where traffic police stand now (ADR 0381), each with an acre of the road they were posted on: by day, and in weather people go out in.</summary>
+        public System.Collections.Generic.List<(int Tile, int Road)> TrafficPolice { get; } = new System.Collections.Generic.List<(int, int)>();
+
         /// <summary>The watchman's further posts (ADR 0380) by the road acre each stands beside: 1 being built, 2 standing.</summary>
         public System.Collections.Generic.Dictionary<int, int> WatchPosts { get; } = new System.Collections.Generic.Dictionary<int, int>();
 
@@ -850,6 +853,7 @@ namespace Sim.View.Views
                     if (burningBusiness != null && burningBusiness.TileId >= 0) map.Fires.Add(new FireVm { TileId = burningBusiness.TileId, BusinessId = burningBusiness.Id });
                 }
             map.WeatherKeepsIn = MapIndoors.Rain(map.Weather) || MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, map.Hour);
+            PlaceTrafficPolice(sim, map); // ADR 0381
             AddSchool(ctx, map);
             AddClinic(ctx, map);
             AddEmbankment(ctx, map);
@@ -1091,6 +1095,40 @@ namespace Sim.View.Views
         {
             Tile t = sim.State.Land.Tiles[tile];
             return t.Terrain == Terrain.Road || t.Terrain == Terrain.Highway || t.Terrain == Terrain.Lane && Sim.Core.Town.LaneRules.BuiltLane(sim, tile) || sim.Config.Game.Map.Parcels[t.ParcelId].Id == EstateStreet;
+        }
+
+        /// <summary>Where a road's traffic police stand: at a crossing with another of the six roads, a different one for each road.</summary>
+        private static void PlaceTrafficPolice(Simulation sim, MapVm map)
+        {
+            if (!Sim.Core.Town.TrafficPoliceRules.On(sim) || map.WeatherKeepsIn || map.SecondOfDay < 7 * 3600 || map.SecondOfDay >= 19 * 3600) return;
+            MapDef def = sim.Config.Game.Map;
+            for (int road = 0; road < Sim.Core.Town.RoadWayRules.Count(sim); road++)
+            {
+                if (!Sim.Core.Town.TrafficPoliceRules.Working(sim, road)) continue;
+                var own = Sim.Core.Town.RoadWayRules.Def(sim).Roads[road].Tiles;
+                int at = -1;
+                foreach (int t in own)
+                    foreach (var (dx, dy) in new[] { (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    {
+                        int c = def.TileAt(def.X(t) + dx, def.Y(t) + dy);
+                        if (at < 0 && c >= 0 && Meets(sim, map, def, c, road) && !map.TrafficPolice.Exists(p => p.Tile == c)) at = c;
+                    }
+                map.TrafficPolice.Add((at >= 0 ? at : own[own.Count / 2], own[0]));
+            }
+        }
+
+        /// <summary>The acre is a crossing where this road and another of the six meet.</summary>
+        private static bool Meets(Simulation sim, MapVm map, MapDef def, int c, int road)
+        {
+            int links = map.Tiles[c].RoadLinks;
+            if ((links & 3) == 0 || (links & 12) == 0) return false;
+            bool mine = false, other = false;
+            foreach (var (dx, dy) in new[] { (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1) })
+            {
+                int n = def.TileAt(def.X(c) + dx, def.Y(c) + dy), r = n < 0 ? -1 : Sim.Core.Town.RoadWayRules.OfTile(sim, n);
+                if (r == road) mine = true; else if (r >= 0) other = true;
+            }
+            return mine && other;
         }
 
         private const string EstateStreet = "est_street";

@@ -104,6 +104,7 @@ namespace Sim.Core.Saves
             BuyShares, SellShares, // spec 053 §3.3 (save schema 47)
             ChooseTitle, // spec 053 §3.4 (save schema 47)
             BuildWatchPost, TakeDownWatchPost, // ADR 0380 (save schema 48)
+            PostTrafficPolice, StopTrafficPolice, // ADR 0381 (save schema 48)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -310,6 +311,8 @@ namespace Sim.Core.Saves
                 case CommissionWorks c when c.Borrow != 0: At(c, Tag.CommissionWorksBorrow); w.WriteString(c.WorkId); w.WriteLong(c.Borrow); w.WriteBool(c.Bond); w.WriteInt(c.Seasons); break;
                 case CommissionWorks c when c.Gift > 0: At(c, Tag.CommissionWorksGift); w.WriteString(c.WorkId); w.WriteLong(c.Gift); break;
                 case CommissionWorks c: At(c, Tag.CommissionWorks); w.WriteString(c.WorkId); break;
+                case PostTrafficPolice c: At(c, Tag.PostTrafficPolice); w.WriteInt(c.Road); break;
+                case StopTrafficPolice c: At(c, Tag.StopTrafficPolice); w.WriteInt(c.Road); break;
                 case BuildWatchPost c: At(c, Tag.BuildWatchPost); w.WriteInt(c.TileId); break;
                 case TakeDownWatchPost c: At(c, Tag.TakeDownWatchPost); w.WriteInt(c.Civic); break;
                 case PostCivicJob c: At(c, Tag.PostCivicJob); w.WriteInt(c.Civic); break;
@@ -626,6 +629,8 @@ namespace Sim.Core.Saves
                 case Tag.GiftSecondarySchool: return new GiftSecondarySchool(at);
                 case Tag.SetPlantOwn: return new SetPlantOwn(at, r.ReadLong(), r.ReadInt(), r.ReadLong());
                 case Tag.CommissionWorksBorrow: return new CommissionWorks(at, r.ReadString(), 0, r.ReadLong(), r.ReadBool(), r.ReadInt());
+                case Tag.PostTrafficPolice: return new PostTrafficPolice(at, r.ReadInt());
+                case Tag.StopTrafficPolice: return new StopTrafficPolice(at, r.ReadInt());
                 case Tag.BuildWatchPost: return new BuildWatchPost(at, r.ReadInt());
                 case Tag.TakeDownWatchPost: return new TakeDownWatchPost(at, r.ReadInt());
                 case Tag.PostCivicJob: return new PostCivicJob(at, r.ReadInt());

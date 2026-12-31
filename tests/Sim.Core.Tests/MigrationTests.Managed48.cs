@@ -25,6 +25,10 @@ namespace Sim.Core.Tests
             File.WriteAllBytes(Managed48Fixture, SaveCodec.Write(sim.State.Clone(), sim.Config, Wall0, maxLogEntries: 0));
             Simulation posts = WatchPostTests.WithSecond();
             File.WriteAllBytes(Posts48Fixture, SaveCodec.Write(posts.State.Clone(), posts.Config, Wall0, maxLogEntries: 0));
+            Simulation police = TrafficPoliceTests.Jam();
+            Ok(police, new PostTrafficPolice(police.State.Clock.SimTime, 1));
+            police.AdvanceTo(Town.TrafficPoliceRules.Starts(police));
+            File.WriteAllBytes(Police48Fixture, SaveCodec.Write(police.State.Clone(), police.Config, Wall0, maxLogEntries: 0));
         }
 
         /// <summary>Written with it: a Township with two watchman's posts, each with its watchman (ADR 0380).</summary>
@@ -39,6 +43,19 @@ namespace Sim.Core.Tests
             Simulation sim = Simulation.FromState(config, r.State);
             Assert.That((Town.WatchPostRules.Built(sim), Town.WatchPostRules.Staffed(sim)), Is.EqualTo((2, 2)));
             Assert.That(sim.State.Township.Posts[0].Post.StaffName.Family, Is.Not.Zero);
+        }
+
+        /// <summary>Written with it: a City with traffic police at work on the village lane (ADR 0381).</summary>
+        private static string Police48Fixture { get { return Path.Combine(Dir, "schema48-police.ftc"); } }
+
+        [Test]
+        public void Police48()
+        {
+            SimConfig config = TrafficPoliceTests.Jam().Config;
+            LoadResult r = SaveCodec.Read(File.ReadAllBytes(Police48Fixture), config, MinSchema);
+            Assert.That(r.Error, Is.EqualTo(SaveError.None), r.Detail);
+            Simulation sim = Simulation.FromState(config, r.State);
+            Assert.That((Town.TrafficPoliceRules.Working(sim, 1), Town.TrafficPoliceRules.Worked(sim, 1), Town.TrafficRules.JammedFrom(sim, 1)), Is.EqualTo((true, 1, 75)));
         }
 
         // ADR 0378: the report still knows what the manager found and what he left.

@@ -644,6 +644,12 @@ namespace Sim.Core.Commands
         WatchPostFirst,
         WatchPostsFull,
         WatchPostSite,
+
+        /// <summary>Traffic police (ADR 0381): no station to send them, all of them on other roads, a road that needs none, or one too full for them.</summary>
+        NoPoliceStation,
+        TrafficPoliceBusy,
+        RoadClear,
+        RoadTooFull,
     }
 
     /// <summary>The outcome of <c>Simulation.Execute</c>.</summary>
