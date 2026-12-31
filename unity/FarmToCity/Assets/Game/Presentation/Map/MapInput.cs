@@ -36,7 +36,7 @@ namespace Game.Presentation.Map
 
         /// <summary>
         /// Before the Township the camera stays inside the 16 × 12 map; from it the 24 × 18 map is reachable, and from the Town the whole 32 × 24
-        /// map (spec 036 §3.1). The furthest zoom-out stays 85% of the old window, so the rings add no draw calls (spec 025 §3.4, ADR 0125). Applied when it changes.
+        /// map (spec 036 §3.1). The furthest zoom is <c>ui.json</c>'s; while you choose a place it is 85% of the old window, so the rings add no draw calls (spec 025 §3.4, ADR 0125). Applied when it changes.
         /// </summary>
         public void ApplyRing(MapVm map)
         {
@@ -53,7 +53,13 @@ namespace Game.Presentation.Map
         /// Placement mode (the hand's hut ghost, ADR 0039 §2): while set, a finger on the map moves the ghost to the world point under
         /// it instead of panning, and a tap places it there. Pinch still zooms.
         /// </summary>
-        public Action<Vector2> Placing { get; set; }
+        public Action<Vector2> Placing
+        {
+            get { return _placing; }
+            set { _placing = value; _view.Wide = value != null; Apply(); } // choosing a place, you may look further out (ADR 0384)
+        }
+
+        private Action<Vector2> _placing;
 
         public static MapInput Create(GameObject host, Camera camera, MapPresenter map, UIDocument document, Action<Vector2> onTap, Sim.View.Content.CameraDef zoom = null)
         {
@@ -64,7 +70,7 @@ namespace Game.Presentation.Map
             i._onTap = onTap;
             camera.orthographic = true;
             zoom = zoom ?? new Sim.View.Content.CameraDef();
-            i._view = new MapCamera(map.Grid, camera.aspect, zoom.DefaultAcresAcross, zoom.ClosestAcresAcross); // 3 acres across by default, 2 at the closest (spec 032 §3.4)
+            i._view = new MapCamera(map.Grid, camera.aspect, zoom.DefaultAcresAcross, zoom.ClosestAcresAcross, zoom.FurthestAcresAcross); // 3 acres across by default, 2 at the closest (spec 032 §3.4), 6.1 at the furthest (ADR 0384)
             i.Apply();
             return i;
         }

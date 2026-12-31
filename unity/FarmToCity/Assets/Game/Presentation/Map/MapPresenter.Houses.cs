@@ -90,7 +90,9 @@ namespace Game.Presentation.Map
                     foreach (VillagePiece piece in HomesteadProps)
                     {
                         Vector3 at = OnTile(tile, new Vector2(piece.X, piece.Y));
-                        props.Add(NewRenderer("homestead" + tile + piece.Sprite, SpriteBank.Rendered(piece.Sprite), at, Order(tile, _width, 45, at.y - TileCentre(tile).y)));
+                        SpriteRenderer prop = NewRenderer("homestead" + tile + piece.Sprite, SpriteBank.Rendered(piece.Sprite), at, Order(tile, _width, 45, at.y - TileCentre(tile).y));
+                        prop.transform.localScale = Vector3.one * FigureSizes.For(piece.Sprite);
+                        props.Add(prop);
                     }
                 }
                 foreach (SpriteRenderer r in props) r.color = _tint;

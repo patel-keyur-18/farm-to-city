@@ -255,9 +255,10 @@
   },
   "confirmHoldMillis": 1000,
   "camera": {
-    "_note": "The map camera (spec 032 §3.4): how many acres across the screen the default view and the closest zoom show. Art, not balance.",
+    "_note": "The map camera (spec 032 §3.4): how many acres across the screen the default view, the closest and the furthest zoom (ADR 0384) show. Art, not balance.",
     "defaultAcresAcross": 3,
-    "closestAcresAcross": 2
+    "closestAcresAcross": 2,
+    "furthestAcresAcross": 6.1
   },
   "loader": {
     "_note": "The loader (spec 034 §3.2): at least minSeconds on screen, a fadeSeconds fade into the game, a new tip every tipSeconds. Art, not balance.",

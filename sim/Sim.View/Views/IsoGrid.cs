@@ -55,7 +55,7 @@ namespace Sim.View.Views
     }
 
     /// <summary>
-    /// The map camera (spec 008 §3.4): pinch zoom between the whole map and about 3 acres, drag to pan, clamped to the map. The
+    /// The map camera (spec 008 §3.4): pinch zoom between 2 and about 6 acres across (ADR 0384), drag to pan, clamped to the map. The
     /// camera looks at <see cref="CentreX"/>, <see cref="CentreY"/> and shows <see cref="HalfHeight"/> world units above and
     /// below it (an orthographic size).
     /// </summary>
@@ -70,8 +70,22 @@ namespace Sim.View.Views
         /// <summary>The orthographic size: half the visible height in world units.</summary>
         public float HalfHeight { get; private set; }
 
-        /// <summary>Zoomed out all the way: the whole map fits (or, with <see cref="Limit"/>, the window the ring's cap allows).</summary>
-        public float MaxHalfHeight { get; private set; }
+        /// <summary>Zoomed out all the way: the furthest zoom of <c>ui.json</c>, never past the whole map; with <see cref="Wide"/> as far as the map allows.</summary>
+        public float MaxHalfHeight { get { return _wide ? _widest : Math.Min(_widest, _furthest); } }
+
+        private float _widest; // the whole map fits (or, with Limit, the window the ring's cap allows)
+        private readonly float _furthest;
+        private bool _wide;
+
+        /// <summary>
+        /// While you choose a place on the map you may look further out than the furthest zoom, so a place across the town, or what a watchman's
+        /// post reaches, is in sight (ADR 0384). Switched off, the view comes back inside it.
+        /// </summary>
+        public bool Wide
+        {
+            get { return _wide; }
+            set { _wide = value; HalfHeight = Math.Min(MaxHalfHeight, HalfHeight); Clamp(); }
+        }
 
         private (float left, float bottom, float right, float top) _b;
 
@@ -93,7 +107,8 @@ namespace Sim.View.Views
         /// <param name="aspect">The screen's width over its height.</param>
         /// <param name="defaultAcresAcross">The opening view, in acres across the screen (<c>ui.json</c> camera.defaultAcresAcross).</param>
         /// <param name="closestAcresAcross">The closest zoom, in acres across the screen (camera.closestAcresAcross).</param>
-        public MapCamera(IsoGrid grid, float aspect, float defaultAcresAcross = 3f, float closestAcresAcross = 2f)
+        /// <param name="furthestAcresAcross">The furthest zoom, in acres across the screen (camera.furthestAcresAcross); without one, the whole map.</param>
+        public MapCamera(IsoGrid grid, float aspect, float defaultAcresAcross = 3f, float closestAcresAcross = 2f, float furthestAcresAcross = float.PositiveInfinity)
         {
             _grid = grid;
             _aspect = aspect;
@@ -101,7 +116,8 @@ namespace Sim.View.Views
             _b = b;
             float w = b.right - b.left, h = b.top - b.bottom;
             // The whole map fits both ways; the closest zoom and the default view show so many tile diamonds across (an acre is one tile's width).
-            MaxHalfHeight = Math.Max(h / 2f, w / aspect / 2f) * 1.05f;
+            _widest = Math.Max(h / 2f, w / aspect / 2f) * 1.05f;
+            _furthest = furthestAcresAcross * grid.HalfWidth * 2f / aspect / 2f;
             MinHalfHeight = closestAcresAcross * grid.HalfWidth * 2f / aspect / 2f;
             _defaultHalfHeight = defaultAcresAcross * grid.HalfWidth * 2f / aspect / 2f;
             if (MinHalfHeight > MaxHalfHeight) MinHalfHeight = MaxHalfHeight;
@@ -120,7 +136,7 @@ namespace Sim.View.Views
             float hw = _grid.HalfWidth, hh = _grid.HalfHeight;
             _b = (_grid.Centre(x0, y1).x - hw, _grid.Centre(x1, y1).y - hh - 2f * hh, _grid.Centre(x1, y0).x + hw, _grid.Centre(x0, y0).y + hh);
             var w = new IsoGrid(windowW, windowH, hw).Bounds();
-            MaxHalfHeight = Math.Max((w.top - w.bottom) / 2f, (w.right - w.left) / _aspect / 2f) * 1.05f * scale;
+            _widest = Math.Max((w.top - w.bottom) / 2f, (w.right - w.left) / _aspect / 2f) * 1.05f * scale;
             if (MinHalfHeight > MaxHalfHeight) MinHalfHeight = MaxHalfHeight;
             HalfHeight = Math.Max(MinHalfHeight, Math.Min(MaxHalfHeight, HalfHeight));
             Clamp();

@@ -14,12 +14,16 @@ namespace Sim.View.Tests
         public void Camera()
         {
             UiDef ui = UiLoader.Load(Good());
-            Assert.That((ui.Camera.DefaultAcresAcross, ui.Camera.ClosestAcresAcross), Is.EqualTo((3f, 2f)));
-            // Bounds: default 2 to 6 acres, closest 1.5 to 3, and the closest zoom may not be farther than the default.
+            Assert.That((ui.Camera.DefaultAcresAcross, ui.Camera.ClosestAcresAcross, ui.Camera.FurthestAcresAcross), Is.EqualTo((3f, 2f, 6.1f)));
+            // Bounds: default 2 to 6 acres, closest 1.5 to 3, and the closest zoom may not be farther than the default; the furthest 4 to 16 and no closer than it (ADR 0384).
             string Bad(string from, string to) { return Good().Replace(from, to); }
             Assert.That(Assert.Throws<ContentException>(() => UiLoader.Load(Bad("\"defaultAcresAcross\": 3", "\"defaultAcresAcross\": 7"))).FieldPath, Is.EqualTo("ui.camera.defaultAcresAcross"));
             Assert.That(Assert.Throws<ContentException>(() => UiLoader.Load(Bad("\"closestAcresAcross\": 2", "\"closestAcresAcross\": 1"))).FieldPath, Is.EqualTo("ui.camera.closestAcresAcross"));
             Assert.That(Assert.Throws<ContentException>(() => UiLoader.Load(Bad("\"closestAcresAcross\": 2", "\"closestAcresAcross\": 3.5"))).FieldPath, Is.EqualTo("ui.camera.closestAcresAcross"));
+            foreach (string bad in new[] { "3.5", "17" })
+                Assert.That(Assert.Throws<ContentException>(() => UiLoader.Load(Bad("\"furthestAcresAcross\": 6.1", "\"furthestAcresAcross\": " + bad))).FieldPath, Is.EqualTo("ui.camera.furthestAcresAcross"));
+            string near = Bad("\"furthestAcresAcross\": 6.1", "\"furthestAcresAcross\": 4").Replace("\"defaultAcresAcross\": 3", "\"defaultAcresAcross\": 5");
+            Assert.That(Assert.Throws<ContentException>(() => UiLoader.Load(near)).FieldPath, Is.EqualTo("ui.camera.furthestAcresAcross"));
         }
 
         // AC-39: the weathers load within the loader's bounds with the grades approved in Preview 36 (2026-12-03): the heatwave and frost

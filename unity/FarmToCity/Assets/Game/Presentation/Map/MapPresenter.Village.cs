@@ -30,6 +30,7 @@ namespace Game.Presentation.Map
                     Vector3 pos = OnTile(t.Id, new Vector2(pieces[i].X, pieces[i].Y));
                     float offY = pos.y - TileCentre(t.Id).y;
                     SpriteRenderer r = NewRenderer(pieces[i].Sprite, SpriteBank.Rendered(pieces[i].Sprite), pos, Order(t.Id, _width, 45, offY));
+                    r.transform.localScale = Vector3.one * FigureSizes.For(pieces[i].Sprite);
                     if (pieces[i].Sprite.Contains("tree")) _swayers.Add(r.transform);
                     if (i == 0) _places[t.Id] = r; else _villageProps.Add(r);
                 }

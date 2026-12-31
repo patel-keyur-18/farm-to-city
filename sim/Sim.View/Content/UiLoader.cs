@@ -110,14 +110,16 @@ namespace Sim.View.Content
                 Indoors(Object(Required(o, root, "indoors"), root + ".indoors"), root + ".indoors"));
         }
 
-        /// <summary>The map camera's zoom stops (spec 032 §4): the default 2 to 6 acres across, the closest 1.5 to 3 and no farther than the default.</summary>
+        /// <summary>The map camera's zoom stops (spec 032 §4): the default 2 to 6 acres across, the closest 1.5 to 3 and no farther than the default, the furthest (ADR 0384) 4 to 16 and no closer than it.</summary>
         private static CameraDef Camera(JObject o, string path)
         {
-            OnlyFields(o, path, "_note", "defaultAcresAcross", "closestAcresAcross");
+            OnlyFields(o, path, "_note", "defaultAcresAcross", "closestAcresAcross", "furthestAcresAcross");
             float def = F(o, path, "defaultAcresAcross", "2", "6");
             float closest = F(o, path, "closestAcresAcross", "1.5", "3");
             if (closest > def) throw new ContentException(Join(path, "closestAcresAcross"), "the closest zoom can't be farther than the default view");
-            return new CameraDef(def, closest);
+            float furthest = F(o, path, "furthestAcresAcross", "4", "16");
+            if (furthest < def) throw new ContentException(Join(path, "furthestAcresAcross"), "the furthest zoom can't be closer than the default view");
+            return new CameraDef(def, closest, furthest);
         }
 
         /// <summary>The loader's timing (spec 034 §4): on screen 0.5–3 s at least, a fade of 0.1–1 s, a tip 2–10 s.</summary>
