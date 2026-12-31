@@ -601,8 +601,11 @@ namespace Sim.View.Views
         public bool TruckHere { get; internal set; }
         public bool VanHere { get; internal set; }
 
-        /// <summary>Your buses on the roads they serve (spec 039 §3.6): one a bus while it runs, halfway along its road, as a pair of acres that gives its heading.</summary>
+        /// <summary>Your buses on the roads they serve (spec 039 §3.6): one a bus while it runs, by two acres of its road; it drives up and down there (US-367).</summary>
         public List<(int From, int To)> Buses { get; } = new List<(int From, int To)>();
+
+        /// <summary>What the moving traffic goes by (US-367, ADR 0382): how much of it, each road's word, and whose visitors drive in.</summary>
+        public TrafficVm Traffic { get; } = new TrafficVm();
 
         /// <summary>The cattle acre, or null when the map has none.</summary>
         public CattleAcreVm Cattle { get; internal set; }
@@ -867,6 +870,7 @@ namespace Sim.View.Views
             // Nobody works on a festival's day, nor in a storm, the heat's midday or a frost morning: the machines stay parked (spec 034 §3.4).
             bool ploughing = AddMachines(sim, map, FestivalHours(ctx, map) || MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, map.Hour));
             map.SecondCattle = SecondCattleAcre(sim, map.SecondOfDay, ploughing, animalsIn);
+            MapTraffic.Fill(sim, map); // ADR 0382: after the businesses, the buses and the crossings
             return map;
         }
 
@@ -1177,7 +1181,7 @@ namespace Sim.View.Views
                 if (b.Pitch < 0 && b.House == 0) map.Tiles[b.TileId].Business = true; // a pitch is the village's square, not your acre; a shop-house is the house's
                 // A storm, the heat's midday or a frost morning keeps them inside (spec 034 §3.4); an open shop keeps its people out at night.
                 bool inside = MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, hour);
-                if (working && !inside && !t.IsIt && !t.IsExport) AddWorker(sim, b, map); // an office's people are at their desks: nobody stands on its drive, nor on the export house's
+                if (working && !inside && !t.IsIt && !t.IsExport && !t.IsMall) AddWorker(sim, b, map); // nobody stands on the drive of an office, the export house or the mall: vehicles come and go there (US-367)
                 if (inside) continue;
                 if (working && t.IsShop && b.LastArrivals > 0) // spec 017 §7: customers at the counter while it's serving, under its awning in light rain
                 {

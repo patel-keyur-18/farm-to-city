@@ -517,8 +517,10 @@ def main():
             objs = smooth_plants(S.finish(SPRITES[name]()))
             if not name.startswith("traffic_") and (name in CROP_SPRITES or name in TREE_SPRITES or name in PEOPLE_SPRITES or name in ANIMAL_SPRITES or name in FARM_SPRITES or BUSINESS_BASES.get(name) or (name in VILLAGE_SPRITES and VILLAGE_BASES.get(name)) or name in EFFECT_SPRITES):
                 objs = C.hold_frame(C.FRAMES.get(name) or FARM_BASES.get(name) or BUSINESS_BASES.get(name) or VILLAGE_BASES.get(name) or EFFECT_BASES.get(name) or name, objs, cam)
+            half = 2 if name.startswith("traffic_") and "constable" not in name else 1   # vehicles are shown at 0.45 of their model: half the pixels are still twice what the closest zoom shows (US-367)
+            sc.render.resolution_percentage = 100 // half
             info = R.frame_and_render(sc, cam, name, objs)
-            info.update({"name": name, "ppu": PPU})
+            info.update({"name": name, "ppu": PPU // half, "w": info["w"] // half, "h": info["h"] // half})
         manifest[name] = info
         print("rendered", name, info)
     data["sprites"] = [manifest[k] for k in sorted(manifest)]

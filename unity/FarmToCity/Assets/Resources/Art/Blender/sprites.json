@@ -5522,6 +5522,102 @@
    "ppu": 1056
   },
   {
+   "w": 180,
+   "h": 183,
+   "pivotX": 0.4936,
+   "pivotY": 0.30787,
+   "name": "traffic_auto_back",
+   "ppu": 528
+  },
+  {
+   "w": 180,
+   "h": 182,
+   "pivotX": 0.4936,
+   "pivotY": 0.29026,
+   "name": "traffic_auto_front",
+   "ppu": 528
+  },
+  {
+   "w": 131,
+   "h": 138,
+   "pivotX": 0.51366,
+   "pivotY": 0.31227,
+   "name": "traffic_bike_back",
+   "ppu": 528
+  },
+  {
+   "w": 131,
+   "h": 148,
+   "pivotX": 0.5134,
+   "pivotY": 0.3088,
+   "name": "traffic_bike_front",
+   "ppu": 528
+  },
+  {
+   "w": 216,
+   "h": 161,
+   "pivotX": 0.50611,
+   "pivotY": 0.36359,
+   "name": "traffic_car_blue_back",
+   "ppu": 528
+  },
+  {
+   "w": 216,
+   "h": 169,
+   "pivotX": 0.50611,
+   "pivotY": 0.36245,
+   "name": "traffic_car_blue_front",
+   "ppu": 528
+  },
+  {
+   "w": 216,
+   "h": 161,
+   "pivotX": 0.50611,
+   "pivotY": 0.36359,
+   "name": "traffic_car_grey_back",
+   "ppu": 528
+  },
+  {
+   "w": 216,
+   "h": 169,
+   "pivotX": 0.50611,
+   "pivotY": 0.36245,
+   "name": "traffic_car_grey_front",
+   "ppu": 528
+  },
+  {
+   "w": 208,
+   "h": 161,
+   "pivotX": 0.52538,
+   "pivotY": 0.36359,
+   "name": "traffic_car_red_back",
+   "ppu": 528
+  },
+  {
+   "w": 208,
+   "h": 169,
+   "pivotX": 0.52538,
+   "pivotY": 0.36169,
+   "name": "traffic_car_red_front",
+   "ppu": 528
+  },
+  {
+   "w": 208,
+   "h": 161,
+   "pivotX": 0.52538,
+   "pivotY": 0.36359,
+   "name": "traffic_car_white_back",
+   "ppu": 528
+  },
+  {
+   "w": 208,
+   "h": 169,
+   "pivotX": 0.52538,
+   "pivotY": 0.36169,
+   "name": "traffic_car_white_front",
+   "ppu": 528
+  },
+  {
    "w": 188,
    "h": 310,
    "pivotX": 0.5,
@@ -5544,6 +5640,38 @@
    "pivotY": 0.25491,
    "name": "traffic_constable_signal1",
    "ppu": 1056
+  },
+  {
+   "w": 305,
+   "h": 269,
+   "pivotX": 0.50708,
+   "pivotY": 0.27813,
+   "name": "traffic_lorry_back",
+   "ppu": 528
+  },
+  {
+   "w": 305,
+   "h": 279,
+   "pivotX": 0.50708,
+   "pivotY": 0.28495,
+   "name": "traffic_lorry_front",
+   "ppu": 528
+  },
+  {
+   "w": 210,
+   "h": 198,
+   "pivotX": 0.45649,
+   "pivotY": 0.32566,
+   "name": "traffic_tempo_back",
+   "ppu": 528
+  },
+  {
+   "w": 210,
+   "h": 179,
+   "pivotX": 0.45649,
+   "pivotY": 0.30569,
+   "name": "traffic_tempo_front",
+   "ppu": 528
   },
   {
    "w": 486,

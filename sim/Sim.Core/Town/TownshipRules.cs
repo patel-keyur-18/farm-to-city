@@ -48,7 +48,8 @@ namespace Sim.Core.Town
         /// <summary>The town has reached the City (spec 049 §3.7), the last era.</summary>
         public static bool CityReached(Simulation sim) { return Reached(sim, "city"); }
 
-        private static bool Reached(Simulation sim, string era)
+        /// <summary>The town has reached the era of this id.</summary>
+        public static bool Reached(Simulation sim, string era)
         {
             EraState e = sim.State.Era;
             var eras = sim.Config.Game?.Onboarding?.Eras;

@@ -678,6 +678,132 @@ def model_van(facing):
     return placed(o, 0.0 if facing == "front" else -90.0, VEHICLE_SCALE)
 
 
+# ---------------------------------------------------------------- the road's traffic (US-367)
+
+def shell_of(name, outline, half, mat, round_by=0.012):
+    rings = [[Vector((x, y, z)) for y, z in outline] for x in (-half, half)]
+    shell = P.obj(name, [P.loft(rings)], mat, flat=True)
+    mod = shell.modifiers.new("round", "BEVEL")
+    mod.width, mod.segments, mod.limit_method = round_by, 4, "ANGLE"
+    for face in shell.data.polygons:
+        face.use_smooth = True
+    return shell
+
+
+def model_car(facing, hexv, sedan=False):
+    """A family car: a short hatchback, or a rounded saloon with a boot."""
+    body = paint("car%06x" % hexv, hexv)
+    black, dark = surface("vanBlack", 0x151414, rough=0.6), steel("vanFrame", 0x2B2826, 0.55)
+    chrome, lamp = steel("vanChrome", 0xC4C8CA, 0.25), surface("lampLens", 0xEDE6C0, rough=0.08, metal=0.2)
+    rim = steel("vanRim", 0xB9BDC0, 0.35)
+    back = 0.152 if sedan else 0.128
+    low = [(-0.158, 0.044), (-0.163, 0.066), (-0.152, 0.083), (-0.070, 0.095), (back - 0.012, 0.096), (back, 0.082), (back, 0.050), (back - 0.012, 0.040), (-0.148, 0.038)]
+    cabin = [(-0.078, 0.092), (-0.034, 0.138), (-0.018, 0.143), (0.052, 0.143), (0.074, 0.136), (0.108 if sedan else 0.120, 0.092)]
+    o = [shell_of("body", low, 0.069, body), shell_of("cabin", cabin, 0.060, body, 0.009)]
+    def pane(name, y0, z0, y1, z1, wide):   # a sloping window laid just over the cabin
+        n = math.atan2(z1 - z0, y1 - y0)
+        o.append(slab(name, (wide, math.hypot(y1 - y0, z1 - z0) * 0.82, 0.004), (0, (y0 + y1) / 2 - math.sin(n) * 0.0012, (z0 + z1) / 2 + math.cos(n) * 0.0012), glass(), 0.002, rot=Matrix.Rotation(n, 3, "X")))
+    pane("windscreen", -0.078, 0.092, -0.034, 0.138, 0.102)
+    pane("rearScreen", 0.074, 0.136, 0.108 if sedan else 0.120, 0.092, 0.100)
+    for s in (-1, 1):
+        for y0, y1 in ((-0.052, 0.006), (0.014, 0.072)):
+            o.append(P.obj("side%d%.2f" % (s, y0), [P.loft([[Vector((s * x, y, z)) for y, z in ((y0 - (0.008 if y0 < 0 else 0), 0.099), (y0 + (0.024 if y0 < 0 else 0), 0.132), (y1 - (0.010 if y0 > 0 else 0), 0.132), (y1 + (0.008 if y0 > 0 else 0), 0.099))] for x in (0.0596, 0.0612)])], glass(), flat=True))
+        o.append(P.obj("lamp%d" % s, [P.ball((s * 0.047, -0.157, 0.071), 0.013, 0.008, 0.008)], lamp))
+        o.append(P.obj("tailLamp%d" % s, [P.ball((s * 0.052, back - 0.001, 0.076), 0.010, 0.004, 0.008)], paint("tailRed", 0xD83A1E)))
+        o.append(slab("handle%d" % s, (0.003, 0.014, 0.003), (s * 0.0695, 0.000, 0.083), chrome, 0.001))
+        o.append(slab("doorLine%d" % s, (0.0015, 0.002, 0.046), (s * 0.0692, 0.010, 0.066), black, 0))
+        o.append(slab("mirror%d" % s, (0.012, 0.007, 0.009), (s * 0.072, -0.054, 0.100), body, 0.003))
+        for j, y in enumerate((-0.104, 0.086)):
+            o += wheel("cwheel%d%d" % (s > 0, j), s * 0.060, y, 0.029, 0.024, rim)
+            o.append(fender("cguard%d%d" % (s > 0, j), s * 0.0645, y, 0.029, 0.036, 0.012, 12, 168, black))
+    o.append(slab("grille", (0.052, 0.004, 0.012), (0, -0.1625, 0.066), black, 0.002))
+    o.append(slab("bumperFront", (0.140, 0.012, 0.014), (0, -0.160, 0.050), chrome if sedan else dark, 0.005))
+    o.append(slab("bumperBack", (0.140, 0.012, 0.014), (0, back, 0.052), chrome if sedan else dark, 0.005))
+    o.append(slab("plate", (0.030, 0.002, 0.009), (0, back + 0.0065, 0.066), paint("plate", 0xEDE9DD), 0.001))
+    o.append(slab("plateF", (0.030, 0.002, 0.009), (0, -0.167, 0.051), paint("plate", 0xEDE9DD), 0.001))
+    return placed(o, 0.0 if facing == "front" else -90.0, VEHICLE_SCALE)
+
+
+def model_auto(facing):
+    """An auto-rickshaw: green below, a yellow hood, one wheel in front and two behind, open sides."""
+    green, yellow = paint("autoGreen", 0x1C7A3E), paint("autoYellow", 0xEDB317)
+    black, dark = surface("vanBlack", 0x151414, rough=0.6), steel("vanFrame", 0x2B2826, 0.55)
+    lamp, rim = surface("lampLens", 0xEDE6C0, rough=0.08, metal=0.2), steel("vanRim", 0xB9BDC0, 0.35)
+    seat = surface("autoSeat", 0x5A2A22, rough=0.7)
+    o = [slab("floor", (0.108, 0.190, 0.012), (0, 0.012, 0.042), dark, 0.003),
+         shell_of("nose", [(-0.128, 0.050), (-0.134, 0.078), (-0.112, 0.112), (-0.094, 0.114), (-0.080, 0.042), (-0.118, 0.040)], 0.042, green, 0.012),
+         shell_of("tub", [(0.030, 0.040), (0.030, 0.090), (0.108, 0.094), (0.118, 0.084), (0.118, 0.044)], 0.062, green, 0.009),
+         shell_of("hood", [(-0.092, 0.166), (-0.080, 0.178), (0.088, 0.180), (0.112, 0.168), (0.119, 0.092), (0.110, 0.092), (0.100, 0.158), (-0.080, 0.164)], 0.061, yellow, 0.007)]
+    n = math.atan2(0.166 - 0.112, -0.090 + 0.106)
+    o.append(slab("screen", (0.086, 0.056, 0.003), (0, -0.098, 0.139), glass(), 0.002, rot=Matrix.Rotation(n, 3, "X")))
+    o.append(slab("bench", (0.104, 0.034, 0.020), (0, 0.070, 0.086), seat, 0.005))
+    o.append(slab("benchBack", (0.104, 0.010, 0.046), (0, 0.094, 0.112), seat, 0.004))
+    o.append(slab("seat", (0.046, 0.030, 0.016), (0, -0.022, 0.082), seat, 0.004))
+    for s in (-1, 1):
+        o.append(rod("postF%d" % s, [(s * 0.044, -0.106, 0.110), (s * 0.055, -0.086, 0.166)], 0.0028, black))
+        o.append(rod("postB%d" % s, [(s * 0.058, 0.034, 0.088), (s * 0.058, 0.030, 0.168)], 0.0028, black))
+        o.append(slab("stripe%d" % s, (0.002, 0.082, 0.007), (s * 0.0626, 0.074, 0.074), yellow, 0.001))
+        o.append(P.obj("tailLamp%d" % s, [P.ball((s * 0.050, 0.119, 0.072), 0.006, 0.003, 0.006)], paint("tailRed", 0xD83A1E)))
+        o += wheel("awheel%d" % (s > 0), s * 0.058, 0.076, 0.027, 0.020, rim)
+        o.append(fender("aguard%d" % (s > 0), s * 0.0625, 0.076, 0.027, 0.034, 0.012, 12, 168, dark))
+    o += wheel("awheelF", 0.006, -0.108, 0.026, 0.017, rim)
+    o.append(fender("aguardF", 0.0, -0.108, 0.026, 0.033, 0.024, 20, 160, green))
+    o.append(P.obj("lampF", [P.ball((0, -0.137, 0.088), 0.012, 0.007, 0.012)], lamp))
+    man = P.build("town_m", "drive")
+    for q in man:
+        q.matrix_world = Matrix.Translation((0, 0.004, -0.028)) @ Matrix.Diagonal((0.98, 0.98, 0.98, 1.0)) @ q.matrix_world
+    return placed(o + man, 0.0 if facing == "front" else -90.0, VEHICLE_SCALE)
+
+
+def model_bike(facing, hexv, kind="town_m"):
+    """A motorbike and its rider."""
+    red, black = paint("bike%06x" % hexv, hexv), surface("vanBlack", 0x151414, rough=0.6)
+    chrome, lamp = steel("vanChrome", 0xC4C8CA, 0.25), surface("lampLens", 0xEDE6C0, rough=0.08, metal=0.2)
+    rim = steel("vanRim", 0xB9BDC0, 0.35)
+    o = wheel("bikeF", 0.0001, -0.074, 0.028, 0.012, rim) + wheel("bikeB", 0.0001, 0.058, 0.028, 0.014, rim)
+    o += [shell_of("tank", [(-0.044, 0.062), (-0.040, 0.080), (-0.008, 0.078), (0.004, 0.066)], 0.011, red, 0.005),
+          slab("saddle", (0.022, 0.066, 0.009), (0, 0.034, 0.071), black, 0.004),
+          slab("engine", (0.022, 0.040, 0.026), (0, -0.008, 0.042), steel("engine", 0x7A7F82, 0.4), 0.004),
+          fender("mudF", 0.0, -0.074, 0.028, 0.032, 0.013, 30, 150, red), fender("mudB", 0.0, 0.058, 0.028, 0.033, 0.015, 10, 140, red),
+          rod("fork", [(0, -0.074, 0.028), (0, -0.050, 0.092)], 0.0032, chrome),
+          rod("bars", [(-0.026, -0.044, 0.096), (0.026, -0.044, 0.096)], 0.0024, black),
+          rod("pipe", [(0.013, -0.004, 0.030), (0.015, 0.074, 0.032)], 0.0040, chrome),
+          P.obj("lamp", [P.ball((0, -0.060, 0.084), 0.009, 0.006, 0.009)], lamp),
+          P.obj("tail", [P.ball((0, 0.080, 0.064), 0.005, 0.003, 0.004)], paint("tailRed", 0xD83A1E))]
+    man = P.build(kind, "drive")
+    for q in man:
+        q.matrix_world = Matrix.Translation((0, 0.022, -0.010)) @ q.matrix_world
+    return placed(o + man, 0.0 if facing == "front" else -90.0, VEHICLE_SCALE)
+
+
+def model_lorry(facing):
+    """A closed goods lorry: a red cab and a cream box with a stripe."""
+    parts = model_truck(facing)
+    keep = []
+    for q in parts:
+        if q.name.startswith(("board", "stake", "tail0", "tail1", "tail2", "head", "sack", "truckSack")) or "ack" in q.name:
+            bpy.data.objects.remove(q, do_unlink=True)
+        else:
+            keep.append(q)
+    cream, stripe, rib = paint("lorryBox", 0xE9E1CB), paint("lorryStripe", 0xA8321E), paint("lorryRib", 0xD0C6AC)
+    o = [slab("box", (0.212, 0.345, 0.170), (0, 0.078, 0.188), cream, 0.006), slab("boxStripe", (0.2135, 0.346, 0.026), (0, 0.078, 0.160), stripe, 0.001), slab("boxDoor", (0.002, 0.003, 0.150), (0, 0.2515, 0.188), rib, 0)]
+    for k in range(6):
+        o.append(slab("rib%d" % k, (0.2145, 0.003, 0.166), (0, -0.075 + k * 0.061, 0.188), rib, 0.001))
+    for q in keep:
+        for slot in q.material_slots:
+            if slot.material and slot.material.name.startswith(("truckCab", "browGreen")):
+                slot.material = stripe
+    return keep + placed(o, 0.0 if facing == "front" else -90.0, VEHICLE_SCALE)
+
+
+def model_tempo_road(facing):
+    o = model_tempo()
+    m = Matrix.Rotation(math.radians(30.0 if facing == "front" else -60.0), 4, "Z")
+    for q in o:
+        q.matrix_world = m @ q.matrix_world
+    return o
+
+
 # ----------------------------------------------------------------
 
 def install(render, samples, people):
@@ -699,4 +825,10 @@ def install(render, samples, people):
         sprites["truck_" + facing] = (lambda f=facing: (lambda: model_truck(f)))()
         sprites["bus_" + facing] = (lambda f=facing: (lambda: model_bus(f)))()
         sprites["van_" + facing] = (lambda f=facing: (lambda: model_van(f)))()
+        for name, hexv, sedan in (("white", 0xE6E4DC, False), ("red", 0xB3261C, False), ("blue", 0x1F4E8C, True), ("grey", 0x8B9196, True)):
+            sprites["traffic_car_%s_%s" % (name, facing)] = (lambda f=facing, h=hexv, d=sedan: (lambda: model_car(f, h, d)))()
+        sprites["traffic_auto_" + facing] = (lambda f=facing: (lambda: model_auto(f)))()
+        sprites["traffic_bike_" + facing] = (lambda f=facing: (lambda: model_bike(f, 0xA8201C)))()
+        sprites["traffic_lorry_" + facing] = (lambda f=facing: (lambda: model_lorry(f)))()
+        sprites["traffic_tempo_" + facing] = (lambda f=facing: (lambda: model_tempo_road(f)))()
     return sprites

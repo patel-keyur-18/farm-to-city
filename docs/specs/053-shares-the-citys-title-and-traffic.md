@@ -4,9 +4,9 @@
 - Author: Claude
 - Reviewer: Keyur Patel
 - GDD sections: Wealth (investments), Town identity, Roads and transport, Era progression (City)
-- Related ADRs: 0369 (traffic as built), 0381 (traffic police), 0371 (shares as built), 0341 (§8 shares, §10 the title, §11 traffic), 0231 (traffic moved to 4B), 0342 (about 2,500 people), 0238 (the six roads), 0241 (the bus company), 0101 (the savings deposit), 0279 (recessions and floods)
+- Related ADRs: 0369 (traffic as built), 0381 (traffic police), 0382 (moving traffic), 0371 (shares as built), 0341 (§8 shares, §10 the title, §11 traffic), 0231 (traffic moved to 4B), 0342 (about 2,500 people), 0238 (the six roads), 0241 (the bus company), 0101 (the savings deposit), 0279 (recessions and floods)
 - Depends on specs: 019 (the savings deposit, the hub), 026 (reputation), 039 (roads, trucks, buses), 040 (bonds), 043 (recession, flood), 049 (the `city` era), 052 (contracts and trust)
-- Stories: US-328 (traffic, 5, S57, Should), US-366 (traffic police, 3, ad hoc after S58, Should), US-357 (shares, 5, S58, Should), US-165 (the City's title, 3, S58, Should)
+- Stories: US-328 (traffic, 5, S57, Should), US-366 (traffic police, 3, ad hoc after S58, Should), US-367 (moving traffic, 8, ad hoc after S58, Should), US-357 (shares, 5, S58, Should), US-165 (the City's title, 3, S58, Should)
 
 ## 1. Goal
 
@@ -121,6 +121,7 @@ load = (people whose nearest named road it is + 10 × lorry loads a day in the s
 | Never sudden | One step a season at most. A road that jams was busy for at least one season first. An avenue that opens clears at once what it has room for (ADR 0369) | |
 | Away | A step to busy or jammed waits, and lands when you next open the game (G9). A step back to clear does not wait | |
 | Shown | The road's page: the word, how full it is out of 60, and who fills it (people, lorries). The bell when a road jams. A **Traffic** layer in the overlays: the six roads in three colours | |
+| On the map (ADR 0382) | Vehicles drive on the roads, as many and as fast as the road's word says, fewer at night and in heavy rain; visitors drive in and out of the mall, the IT firm and the export house while they are open. From the Village a few, all of it from the City. A picture only: no number follows from it | |
 | Traffic police (ADR 0381) | Once the police station is open, two constables on a laid road that is busy or jammed, on two roads at most: it takes a quarter more people (busy from 50, jammed from 75; an avenue 100 and 150). From 6:00 the next morning, and a jam they make enough room for ends then. Not where it would still jam. The town pays from Safety at the close for the days they worked; a close that can't pay them in full sends them back. Stopped at once; the road's word is read again at the close | 0.25; 2 roads; 6,000 a season a road |
 
 Today, by people alone: the village lane is busy in the town of 1,100 (58 an acre), and the main road, the farm road and the village lane are busy in the town of 2,350 (44, 44 and 41).
@@ -231,6 +232,7 @@ Village lane                                  the road's page
 | AC-11 | Save, load and clone; older saves load without them | `MigrationTests.City46`, `City46Roads`, `City47` |
 | AC-12 | Every page at the three text sizes, every number with a *Why?* | `ShareViewTests`, `TitleViewTests`, `TrafficViewTests`, `SheetLayoutCheck` |
 | AC-14 | Traffic police (ADR 0381): when and where they can be posted, the room they make, the start at 6:00, the pay by the day, back to the station when unpaid, save and load, on every page | `TrafficPoliceTests`, `TrafficPoliceViewTests`, `MigrationTests.Police48` |
+| AC-15 | Moving traffic (ADR 0382): it follows the road's word, the hour, the weather and the town's size; nobody is stuck or driven through; visitors come, park and leave; none at a closed business; still with reduced motion | `TrafficModelTests`; the Editor by scripted touch |
 | AC-13 | On 200 seeds: §9's figures; no money loop (buying and selling around the news, the close, the warning); the 20% rule with a bot that holds all six | `GateTests.ShareTargets`, `CityWaysTests.WaysAndTitles`; the roads: `CityGateTests.CityGrowth` |
 
 ## 9. Balancing hooks
