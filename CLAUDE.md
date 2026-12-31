@@ -497,6 +497,7 @@ Build output goes to `/artifacts/` (never committed). CI (GitHub Actions) runs `
 | 0380 | More watchman's posts: up to 4 in all, the others beside any road the player chooses (the map shows the homes each would reach); the first one's price, upkeep and wage; each watches 1,000 m and helps 300 more people; a further one can be taken down; once the police station opens the watchmen go home and the posts are its outposts, 1,000 m around each for the upkeep only; save schema 48 (amends 0270, 0312) |
 | 0381 | Traffic police: from the City, once the police station is open, two constables on a busy or jammed road, on two roads at most; it takes a quarter more people from 6:00 the next morning, and a jam they have room for ends then; 6,000 a season a road from Safety, by the days worked; unpaid, they go back; the avenue stays the lasting answer (amends spec 053 §3.5) |
 | 0382 | Moving traffic, a picture only (no state, no number): vehicles drive as full and as fast as each road's word says, grow with the town (a few from the Village, all from the City), fewer at night and in heavy rain; visitors drive in and out of the mall, the IT firm and the export house while open, with no painted cars; buses and trucks at the road's size; the trader's truck waits on the grass; `TrafficModel` is plain C# with its own tests; still with reduced motion |
+| 0383 | A supervisor looks after 15 people, not 5, as in real industry; the wage and what each star adds are unchanged, so a three-star one pays from about 9 hands (amends spec 028 §3.9) |
 
 ## Current status
 

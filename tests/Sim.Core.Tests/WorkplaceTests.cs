@@ -52,13 +52,13 @@ namespace Sim.Core.Tests
     /// <summary>US-259 (spec 028 §3.9, ADR 0166 gaps 3 to 5): the supervisor's post, span, output and halving.</summary>
     public class SupervisorTests
     {
-        // AC-20: a place needs 3 hands for the post; one covers up to 5; each star adds 1.2% to each covered hand's output.
+        // AC-20: a place needs 3 hands for the post; one covers up to 15 (ADR 0383); each star adds 1.2% to each covered hand's output.
         [Test]
         public void Span_Output()
         {
             Simulation sim = WorkplaceKit.Farm(2);
             Assert.That(sim.Execute(new PostJob(WorkplaceKit.Now(sim), HiringRules.SupervisorPlace, false)).Reason, Is.EqualTo(RejectReason.TooFewWorkers), "2 hands: the post needs 3");
-            sim = WorkplaceKit.Farm(6);
+            sim = WorkplaceKit.Farm(16);
             long cash = sim.State.Ledger.Cash;
             Ok(sim, new PostJob(WorkplaceKit.Now(sim), HiringRules.SupervisorPlace, false));
             for (int i = 0; i < 24 * 8 && P(sim).ApplicantsFor(HiringRules.SupervisorPlace).Count == 0; i++) sim.AdvanceTo(WorkplaceKit.Now(sim) + 3600);
@@ -72,12 +72,12 @@ namespace Sim.Core.Tests
             Supervisor sv = WorkplaceRules.Supervisor(sim);
             Assert.That(sv, Is.Not.Null);
             Assert.That(sim.Execute(new PostJob(WorkplaceKit.Now(sim), HiringRules.SupervisorPlace, false)).Reason, Is.EqualTo(RejectReason.HasSupervisor));
-            Assert.That(WorkplaceRules.CoveredCount(sim), Is.EqualTo(5), "up to 5 of the 6");
+            Assert.That(WorkplaceRules.CoveredCount(sim), Is.EqualTo(15), "up to 15 of the 16");
             var hands = P(sim).Hands;
-            Assert.That(hands.Take(5).All(h => WorkplaceRules.Covered(sim, h)) && !WorkplaceRules.Covered(sim, hands[5]), Is.True);
+            Assert.That(hands.Take(15).All(h => WorkplaceRules.Covered(sim, h)) && !WorkplaceRules.Covered(sim, hands[15]), Is.True);
             Fixed stars = Fixed.FromInt(WorkplaceRules.Stars(sv.Skill));
             Assert.That(WorkplaceRules.OutputFactor(sim, hands[0]), Is.EqualTo(Fixed.One + sim.Config.Game.Workplace.OutputPerStar * stars));
-            Assert.That(WorkplaceRules.OutputFactor(sim, hands[5]), Is.EqualTo(Fixed.One), "the sixth is not covered");
+            Assert.That(WorkplaceRules.OutputFactor(sim, hands[15]), Is.EqualTo(Fixed.One), "the sixteenth is not covered");
             Assert.That(cash - sim.State.Ledger.Cash, Is.GreaterThan(0), "his wage for the rest of the season, upfront");
             Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
             Ok(sim, new DismissSupervisor(WorkplaceKit.Now(sim)));

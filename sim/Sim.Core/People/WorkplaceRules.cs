@@ -45,7 +45,7 @@ namespace Sim.Core.People
         /// <summary>His stars: 1 at skill 0 to 19, one more for each twenty, 5 from 80.</summary>
         public static int Stars(Fixed skill) { return System.Math.Min(5, 1 + (int)(skill.RoundToLong() / 20)); }
 
-        /// <summary>Whether the supervisor covers this worker: one of your first five hands (by id) while he stands.</summary>
+        /// <summary>Whether the supervisor covers this worker: one of your first hands (by id), up to the span, while they are in post.</summary>
         public static bool Covered(Simulation sim, IStaff w)
         {
             Supervisor sv = Supervisor(sim);
