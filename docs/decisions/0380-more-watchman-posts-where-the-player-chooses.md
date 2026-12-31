@@ -1,7 +1,7 @@
 # 0380. More watchman's posts, where the player chooses, and police outposts
 
 - **Date:** 2026-12-30
-- **Status:** Accepted (the owner, 2026-12-30: option A; Preview 97 allowed to follow the finished game)
+- **Status:** Accepted (the owner, 2026-12-30: option A; Preview 97, made from the finished game, approved 2026-12-31)
 - **Related:** spec 023 §3.7, spec 026 §3.2 and §3.5, spec 043 §3.1, spec 046 §3.1 (amended); ADR 0270 and 0312 (amended), 0334 (one hall, one playground: unchanged); US-365
 
 ## Context

@@ -184,6 +184,7 @@ namespace Sim.View.Tests
             int site = WatchPostSheet.Places(ViewKit2.Context(sim))[0].TileId;
             Assert.That(MapView.Build(ViewKit2.Context(sim)).WatchPosts, Is.Empty);
             Ok(sim, new BuildWatchPost(Now(sim), site));
+            Assert.That(MapView.Build(ViewKit2.Context(sim)).HouseSites.Select(h => h.TileId), Has.None.EqualTo(site), "its site stands on the verge only, not on the road");
             Assert.That(MapView.Build(ViewKit2.Context(sim)).WatchPosts, Is.EquivalentTo(new Dictionary<int, int> { { site, 1 } }));
             Until(sim, () => CivicRules.Post(sim, WatchPostRules.At(sim, site)).Built);
             Assert.That(MapView.Build(ViewKit2.Context(sim)).WatchPosts[site], Is.EqualTo(2));

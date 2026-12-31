@@ -1209,7 +1209,7 @@ namespace Sim.View.Views
             if (Sim.Core.Town.ConstructionRules.On(sim)) // a civic building being made shows its site on its plot
                 foreach (Sim.Core.Town.BuildProject bp in sim.State.Township.Projects)
                 {
-                    if (bp.Owner != Sim.Core.Town.BuildProject.Town) continue;
+                    if (bp.Owner != Sim.Core.Town.BuildProject.Town || bp.Road > 0 || Sim.Core.Town.WatchPostRules.At(sim, bp.Tile) >= 0) continue; // never a site on a road: not while it is paved, and a watchman's further post has its own on the verge (ADR 0380)
                     float progress = bp.Working ? 1f - (bp.ReadyAt - ctx.Now) / (float)System.Math.Max(1, bp.ReadyAt - bp.StartedAt) : 0f;
                     map.HouseSites.Add(new ConstructionVm { Id = -bp.Id, TileId = bp.Tile, Progress = progress < 0 ? 0 : progress > 1 ? 1 : progress });
                 }
