@@ -7,10 +7,13 @@
   "profitGoalRise": 1.05,
   "growthGoalRise": 1.10,
   "missedMood": -0.10,
+  "priceSpan": 0.05,
+  "keepDays": 2,
+  "keepsBelow": 0.10,
   "holding": { "span": 4, "minimum": 2, "effect": [1, 0.9, 0.8, 0.7], "baseWage": 24000, "profitShare": 0.03, "discount": [0.01, 0.015, 0.02, 0.025, 0.03] },
   "styles": [
-    { "id": "cost_cutter",   "nameKey": "manager.style.cost_cutter",   "priceFactor": 1.00, "quality": 1, "stockDays": 1 },
-    { "id": "growth_chaser", "nameKey": "manager.style.growth_chaser", "priceFactor": 0.95, "quality": 1, "stockDays": 2 },
-    { "id": "quality_first", "nameKey": "manager.style.quality_first", "priceFactor": 1.05, "quality": 2, "stockDays": 1 }
+    { "id": "cost_cutter",   "nameKey": "manager.style.cost_cutter",   "priceFactor": 1.00, "quality": 1 },
+    { "id": "growth_chaser", "nameKey": "manager.style.growth_chaser", "priceFactor": 0.95, "quality": 1 },
+    { "id": "quality_first", "nameKey": "manager.style.quality_first", "priceFactor": 1.05, "quality": 2 }
   ]
 }

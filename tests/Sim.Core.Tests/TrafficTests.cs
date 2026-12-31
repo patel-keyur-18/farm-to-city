@@ -20,7 +20,7 @@ namespace Sim.Core.Tests
     {
         private const int Main = 0, Lane = 1, Farm = 2;
 
-        private static Simulation City(long treasury = 3_000_000)
+        internal static Simulation City(long treasury = 3_000_000)
         {
             Simulation sim = MillKit.City();
             sim.State.Township.Politics.NextPoll = long.MaxValue / 2;
@@ -32,7 +32,7 @@ namespace Sim.Core.Tests
         }
 
         /// <summary>The next close with the lane this full by lorries alone, over what its people fill.</summary>
-        private static void Close(Simulation sim, int anAcre, bool away = false)
+        internal static void Close(Simulation sim, int anAcre, bool away = false)
         {
             TrafficDef d = TrafficRules.Def(sim);
             RoadWayState w = RoadWayRules.Of(sim, Lane);

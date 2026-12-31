@@ -16,7 +16,7 @@ namespace Sim.View.Views
     {
         public const string Why = "privateClinic";
 
-        public const int Needs = 1, People = 2, Fee = 3, Patients = 4, Fees = 5, Stars = 6, Public = 7, Nobody = 8, Hospital = 9;
+        public const int People = 2, Fee = 3, Patients = 4, Fees = 5, Stars = 6, Public = 7, Nobody = 8, Hospital = 9;
 
         private static long PublicCapacity(Simulation sim) { return ClinicRules.PublicCapacity(sim); }
 
@@ -42,9 +42,6 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             ClinicBusinessDef d = t.Clinic;
             long served = ClinicRules.Served(sim), capacity = PublicCapacity(sim);
-            var needs = Row(ctx, "privateClinic.needs", s.Get("privateClinic.needsValue"), type, Needs);
-            needs.Icon = "field";
-            vm.Lines.Add(needs);
             var people = Row(ctx, "privateClinic.people", ctx.Fmt.Integer(served), type, People);
             people.Icon = "population";
             people.Note = served > capacity ? s.Get(Side(sim, "privateClinic.full"), "capacity", ctx.Fmt.Integer(capacity), "n", ctx.Fmt.Integer(served - capacity)) : s.Get(Side(sim, "privateClinic.notFull"), "capacity", ctx.Fmt.Integer(capacity));
@@ -147,7 +144,6 @@ namespace Sim.View.Views
             string value;
             switch (row)
             {
-                case Needs: value = s.Get("privateClinic.needsValue"); break;
                 case People: value = ctx.Fmt.Integer(ClinicRules.Served(sim)); break;
                 case Fee: value = ctx.Fmt.Coins(PrivateClinicRules.Fee(sim, d, d.Usual)); break;
                 case Patients: value = ctx.Fmt.Integer(PrivateClinicRules.Working(sim) == b ? PrivateClinicRules.DayVisits(sim, b) : 0); break;

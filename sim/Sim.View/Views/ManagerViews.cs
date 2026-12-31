@@ -78,6 +78,7 @@ namespace Sim.View.Views
             vm.Lines.Add(ManagerLine(ctx, b, m, false));
             ManagerTarget now = m.Mgr.Target, next = now == ManagerTarget.Profit ? ManagerTarget.Growth : ManagerTarget.Profit;
             var target = new LineVm(s.Get("manager.target"), ManagerWords.Target(ctx, now), "managerTarget", id);
+            if (ManagerDaySheet.HasChoices(BusinessRules.TypeOf(sim, b))) target.Note = ManagerDaySheet.GoalLine(ctx, PeopleWords.First(ctx, m.Name), now);
             target.Action = ActionVm.Checked(ctx, "target", s.Get("business.change"), ManagerWords.Target(ctx, next), ActionKind.Secondary, at => new SetManagerTarget(at, id, next));
             vm.Lines.Add(target);
             long goal = ManagerRules.Goal(sim, b, m);
@@ -100,24 +101,8 @@ namespace Sim.View.Views
             vm.Lines.Add(go);
         }
 
-        /// <summary>A manager here, or your general manager over the group, sets its price, quality and stock each morning.</summary>
+        /// <summary>A manager here, or your general manager over the group, sets its day each morning (<see cref="ManagerDaySheet"/>).</summary>
         internal static bool Sets(ViewContext ctx, Business b) { return ManagerRules.Of(ctx.Sim, b.Id) != null || HoldingRules.Share(ctx.Sim, b) > Fixed.Zero && HoldingRules.Of(ctx.Sim) != null; }
-
-        /// <summary>A line says a manager sets this each morning: its button goes, so a change you make is not undone at 6:00.</summary>
-        internal static void MarkSet(ViewContext ctx, SheetVm vm, Business b)
-        {
-            Worker m = ManagerRules.Of(ctx.Sim, b.Id);
-            Holding group = HoldingRules.Share(ctx.Sim, b) > Fixed.Zero ? HoldingRules.Of(ctx.Sim) : null; // your general manager sets it too
-            if (m == null && group == null) return;
-            foreach (LineVm l in vm.Lines)
-            {
-                string k = l.WhyKey;
-                if (k != "shopPrice" && k != "shopQuality" && k != "shopPutOut" && k != "businessFee") continue;
-                l.Action = null;
-                l.Note = ctx.Strings.Get("manager.setBy", "name", m != null ? ManagerWords.Name(ctx, m) : PeopleWords.Name(ctx, group.Name));
-                l.NoteTone = Tone.Plain;
-            }
-        }
 
         // ---- the board's manager post ----
 
@@ -204,7 +189,6 @@ namespace Sim.View.Views
             if (b == null || m == null || m.Mgr.ReportPeriod == 0) return new SheetVm { Icon = "chart", Title = s.Get("manager.reportNone") };
             ManagerRecord r = m.Mgr;
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
-            ManagerStyleDef style = ManagerWords.Defs(ctx).Styles[r.Style];
             var vm = new SheetVm
             {
                 Icon = "chart", Title = s.Get("manager.reportTitle", "name", ManagerWords.Name(ctx, m)),
@@ -220,18 +204,7 @@ namespace Sim.View.Views
                 NoteTone = !judged ? Tone.Plain : r.ReportMet ? Tone.Good : Tone.Warn, Badge = judged ? s.Get(r.ReportMet ? "manager.met" : "manager.missed") : null,
             };
             vm.Lines.Add(res);
-            vm.Lines.Add(LineVm.Header(s.Get("manager.changed")));
-            string why = s.Get("manager.why." + style.Id);
-            string price = style.PriceFactor == Fixed.One ? s.Get("manager.priceAt") : style.PriceFactor < Fixed.One
-                ? s.Get("manager.priceUnder", "pct", ctx.Fmt.Percent(Fixed.One - style.PriceFactor)) : s.Get("manager.priceOver", "pct", ctx.Fmt.Percent(style.PriceFactor - Fixed.One));
-            if (t.IsShop || t.IsTuition || (t.Input >= 0 && !t.ByRecipe && !t.IsKiln))
-                vm.Lines.Add(new LineVm(s.Get(t.IsShop || t.IsTuition ? "manager.didPrice" : "manager.didFee", "price", price), why, "managerStyle", b.Id));
-            if (t.IsShop)
-                vm.Lines.Add(new LineVm(s.Get(style.Quality == 2 ? "manager.didGood" : "manager.didStandard"), why, "managerStyle", b.Id));
-            if (ShopRules.Stocked(t))
-                vm.Lines.Add(new LineVm(s.Get("manager.didStock", "n", ctx.Fmt.Integer(style.StockDays)), s.Get(style.StockDays > 1 ? "manager.whyMoreStock" : "manager.whyOneStock"), "managerStyle", b.Id));
-            else if (t.ByRecipe && !t.TakesMilk && b.BuyFromMarket)
-                vm.Lines.Add(new LineVm(s.Get("manager.didAhead", "n", ctx.Fmt.Integer(style.StockDays)), s.Get(style.StockDays > 1 ? "manager.whyMoreStock" : "manager.whyOneStock"), "managerStyle", b.Id));
+            ManagerDaySheet.AddChanges(ctx, vm, b, r);
             vm.Lines.Add(LineVm.Header(s.Get("manager.howWent")));
             vm.Lines.Add(new LineVm(s.Get("manager.misDays"), s.Get("manager.misDaysValue", "n", ctx.Fmt.Integer(r.ReportMisDays), "of", ctx.Fmt.Integer(r.ReportDays)), "managerMiss", b.Id) { Note = s.Get("manager.misDaysNote") });
             vm.Lines.Add(new LineVm(s.Get("manager.payThen"), ctx.Fmt.Coins(m.Wage + r.ReportShare), "managerWage", b.Id) { Note = s.Get("manager.payThenNote") });

@@ -131,7 +131,9 @@ namespace Sim.View.Tests
                 Assert.That(l.Note, Does.StartWith("Set each morning by"), l.Label);
                 Assert.That(l.Value, Is.Not.Empty, l.Label);
             }
-            Assert.That(lines.First(l => l.WhyKey == "businessHours").Tabs, Is.Not.Null, "the hours stay yours");
+            LineVm hours = lines.First(l => l.WhyKey == "businessHours");
+            Assert.That(hours.Tabs, Is.Null);
+            Assert.That(hours.Note, Does.StartWith("Set each morning by"), "the hours too (ADR 0378)");
         }
     }
 }

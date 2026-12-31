@@ -18,7 +18,7 @@ namespace Sim.View.Views
     {
         public const string Why = "dairyFarm", AddKind = "AddShed";
 
-        public const int Needs = 1, Milk = 2, Dung = 3, Herd = 4, Shed = 5, Add = 6, Went = 7, MilkSold = 8, DungSold = 9, Feed = 10, Workers = 11, Nobody = 12, Option = 13, Cash = 14, Size = 20;
+        public const int Milk = 2, Dung = 3, Herd = 4, Shed = 5, Add = 6, Went = 7, MilkSold = 8, DungSold = 9, Feed = 10, Workers = 11, Nobody = 12, Option = 13, Cash = 14, Size = 20;
 
         private static string Animal(ViewContext ctx, int kind) { return ctx.Strings.Get(ctx.Sim.Config.Game.Livestock.Animals[kind].NameKey).ToLowerInvariant(); }
 
@@ -34,7 +34,6 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             long id = type * 100L;
-            vm.Lines.Add(new LineVm(s.Get("dairyFarm.needs"), s.Get("dairyFarm.needsValue"), Why, id + Needs) { Icon = "field" });
             var prices = new System.Collections.Generic.List<string>();
             for (int k = 0; k < sim.Config.Game.Livestock.Animals.Count; k++)
                 if (DairyFarmRules.MilkAnimal(sim, k)) prices.Add(s.Get("dairyFarm.price", "kind", Animal(ctx, k), "price", ctx.Fmt.PricePerLitre(LivestockRules.MilkPrice(sim, k))));
@@ -202,7 +201,6 @@ namespace Sim.View.Views
             string value;
             switch (row)
             {
-                case Needs: value = s.Get("dairyFarm.needsValue"); break;
                 case Milk: value = b != null ? ctx.Fmt.Litres(b.Dairy.MilkMl) : ctx.Fmt.PricePerLitre(LivestockRules.MilkPrice(sim, shown)); break;
                 case Dung: value = ctx.Fmt.PricePerKg(MarketRules.RegionalPrice(sim, sim.Config.Game.Livestock.Compost)); break;
                 case Shed: value = ctx.Fmt.Litres(t.DairyFarm.AnimalsPerShed * DairyFarmRules.MilkPerAnimal(sim, shown, season)); break;

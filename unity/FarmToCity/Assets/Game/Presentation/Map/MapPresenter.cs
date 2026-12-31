@@ -1076,6 +1076,24 @@ namespace Game.Presentation.Map
             }
         }
 
+        /// <summary>While placing a watchman's post (ADR 0380): the home acres it would newly reach in blue, those another post already reaches in a fainter one.</summary>
+        public void ShowReach(IEnumerable<int> more, IEnumerable<int> already)
+        {
+            foreach (SpriteRenderer r in _smoke) Destroy(r.gameObject);
+            _smoke.Clear();
+            void Tint(IEnumerable<int> tiles, float alpha)
+            {
+                foreach (int t in tiles)
+                {
+                    SpriteRenderer r = NewRenderer("reach" + t, SpriteBank.TileFill, TileCentre(t), 9099);
+                    r.color = new Color(0.35f, 0.65f, 1f, alpha);
+                    _smoke.Add(r);
+                }
+            }
+            Tint(more, 0.85f);
+            Tint(already, 0.3f);
+        }
+
         public void HideGhost()
         {
             ClearLit();
@@ -1210,6 +1228,7 @@ namespace Game.Presentation.Map
             float best = 0.24f;
             foreach (KeyValuePair<int, SpriteRenderer> kv in _places)
             {
+                if (_watchStage.ContainsKey(kv.Key)) continue; // a watchman's post on the verge is small: only its picture and its own road acre are its (ADR 0380)
                 float d = Vector2.Distance(w, (Vector2)kv.Value.transform.position + new Vector2(0, 0.12f)); // where it stands (ADR 0061)
                 if (d < best) { best = d; place = kv.Key; }
             }

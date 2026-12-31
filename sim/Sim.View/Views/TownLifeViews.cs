@@ -154,10 +154,11 @@ namespace Sim.View.Views
             int civic = topic == PetitionDef.Hall ? CivicDef.Hall : topic == PetitionDef.Watchman ? CivicDef.Watchman : topic == PetitionDef.Playground ? CivicDef.Playground : -1;
             bool water = topic == PetitionDef.Water;
             if (civic < 0 && !water) return null;
-            if (water ? !UtilityRules.On(sim) : !CivicRules.On(sim) || (civic == CivicDef.Watchman && CivicRules.StoodDown(sim, civic))) return null; // the police station answers for safety then
+            if (water ? !UtilityRules.On(sim) : !CivicRules.On(sim)) return null;
             var yours = TownLifeRules.Yours(sim);
             var asking = yours.FindAll(x => PetitionRules.Needs(sim, d, topic, x));
             if (asking.Count < PetitionRules.Needed(sim, d, yours.Count)) return null; // too few now: it ends by itself at the close
+            if (civic == CivicDef.Watchman && WatchPostSheet.ForPetition(ctx, asking, PetitionRules.Needed(sim, d, yours.Count), out keeps) is string another) return another; // the first stands: another beside a road (ADR 0380)
             if (water ? UtilityRules.Built(sim, UtilityDef.Tower) : CivicRules.Staffed(sim, civic))
                 // Standing but underfunded serves nobody, near or far: say so instead of "outside its reach".
                 return ctx.Strings.Get((water ? UtilityRules.Working(sim, UtilityDef.Tower) : CivicRules.Condition(sim) > Sim.Core.Maths.Fixed.Zero) ? "petition.reach.stands" : "petition.reach.idle");
@@ -178,9 +179,11 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
-            int civic = topic == PetitionDef.Hall ? CivicDef.Hall : topic == PetitionDef.Watchman && !StationRules.IsOpen(sim, StationRules.Police) ? CivicDef.Watchman : topic == PetitionDef.Playground ? CivicDef.Playground : -1;
+            int civic = topic == PetitionDef.Hall ? CivicDef.Hall : topic == PetitionDef.Watchman ? CivicDef.Watchman : topic == PetitionDef.Playground ? CivicDef.Playground : -1;
             int tile;
             string price = null;
+            if (civic == CivicDef.Watchman && WatchPostRules.CanBuild(sim) == RejectReason.None) // the first stands, or the police station is open: another beside a road (ADR 0380)
+                return new LineVm(s.Get("petition.answer"), s.Get(StationRules.IsOpen(sim, StationRules.Police) ? "watch.anotherOutpost" : "watch.another")) { Note = s.Get("petition.answerCost", "cost", ctx.Fmt.Coins(WatchPostRules.Cost(sim))), Action = WatchPostSheet.Place(ctx, s.Get("watch.choose")) };
             if (civic >= 0 && CivicRules.On(sim)) { tile = CivicRules.Def(sim, civic).Tile; if (!CivicRules.Built(sim, civic)) price = ctx.Fmt.Coins(CivicRules.Cost(sim, civic)); }
             else if (topic == PetitionDef.Water && UtilityRules.On(sim)) { tile = UtilityRules.Def(sim, UtilityDef.Tower).Tile; if (!UtilityRules.Built(sim, UtilityDef.Tower)) price = ctx.Fmt.Coins(UtilityRules.Cost(sim, UtilityDef.Tower)); }
             else if (topic == PetitionDef.Clinic && ClinicRules.On(sim)) { tile = ClinicRules.Def(sim).Tile; if (ClinicRules.State(sim).Status == ClinicStatus.None) price = ctx.Fmt.Coins(ClinicRules.Price(sim)); }

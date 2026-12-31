@@ -32,7 +32,7 @@ namespace Sim.View.Tests
         {
             Simulation sim = Situations.Township();
             ViewContext ctx = ViewKit2.Context(sim);
-            Assert.That(BusinessesSheet.Build(ctx).Lines.Where(l => l.Buttons != null).SelectMany(l => l.Buttons).Single(a => a.Id == "start:kirana").Label, Is.EqualTo("Start a kirana"));
+            Assert.That(BusinessesSheet.Build(ctx).Lines.Where(l => l.Buttons != null).SelectMany(l => l.Buttons).Single(a => a.Id == "start:kirana").Label, Is.EqualTo("Kirana"));
             int type = sim.Config.Game.Businesses.IndexOfType("kirana");
             SheetVm research = BusinessResearchSheet.Build(ctx, type);
             Assert.That(research.Lines.Select(l => l.Label), Does.Contain("Groceries they buy a day").And.Contain("The village grocer's staples").And.Contain("A shopkeeper's wage"));

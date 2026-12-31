@@ -68,7 +68,7 @@ namespace Sim.Core.Town
         /// <summary>
         /// Why a parcel can't take this use, or None: from the Township, yours, not the inherited acres, not listed or leased, nothing growing, and
         /// nothing standing of another use; with the town's plan (spec 036) also inside the plan for homes and shops, and the buffer between homes
-        /// and industry. An estate plot is always industrial.
+        /// and industry. An estate plot is always industrial, and from the Town no other land becomes so (ADR 0379).
         /// </summary>
         public static RejectReason CanZone(Simulation sim, int parcelId, Zone zone = Zone.Residential)
         {
@@ -79,6 +79,7 @@ namespace Sim.Core.Town
             if (p.Locked) return p.LockReason;
             if (sim.Config.Game.Map.Parcels[parcelId].Estate) return RejectReason.WrongUse;
             if (zone != Zone.Agricultural && !LandUseRules.On(sim) && zone != Zone.Residential) return RejectReason.WrongUse;
+            if (zone == Zone.Industrial && LandUseRules.EstateOnly(sim)) return RejectReason.EstateOnly;
             if (zone != Zone.Agricultural && HomeTiles(sim, parcelId).Count == 0) return RejectReason.NotFarmTile;
             if (LandUseRules.Growing(sim, parcelId) && zone != Zone.Agricultural) return RejectReason.ParcelInUse;
             if (LandUseRules.StandsOfAnotherUse(sim, parcelId, zone)) return RejectReason.Built;

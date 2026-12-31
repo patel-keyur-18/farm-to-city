@@ -21,7 +21,7 @@ namespace Sim.View.Views
         internal static string Pct(ViewContext ctx, Fixed f) { return ctx.Fmt.Percent(f).Replace(".0%", "%"); }
 
         /// <summary>"a quarter", "half", or the percentage.</summary>
-        private static string Part(ViewContext ctx, Fixed f) { return f == Fixed.FromRatio(1, 4) ? ctx.Strings.Get("traffic.quarter") : f == Fixed.FromRatio(1, 2) ? ctx.Strings.Get("traffic.half") : Pct(ctx, f); }
+        internal static string Part(ViewContext ctx, Fixed f) { return f == Fixed.FromRatio(1, 4) ? ctx.Strings.Get("traffic.quarter") : f == Fixed.FromRatio(1, 2) ? ctx.Strings.Get("traffic.half") : Pct(ctx, f); }
 
         private static string AnAcre(ViewContext ctx, int n) { return ctx.Strings.Get("traffic.anAcre", "n", Int(ctx, n)); }
 
@@ -29,7 +29,7 @@ namespace Sim.View.Views
         public static string Word(ViewContext ctx, int step) { return ctx.Strings.Get("traffic.step." + step); }
 
         /// <summary>The road's name in a sentence: "the village lane".</summary>
-        private static string The(ViewContext ctx, int road) { return ctx.Strings.Get("traffic.the", "road", RoadWayViews.Name(ctx, road).ToLowerInvariant()); }
+        internal static string The(ViewContext ctx, int road) { return ctx.Strings.Get("traffic.the", "road", RoadWayViews.Name(ctx, road).ToLowerInvariant()); }
 
         // "Busy · 58 people an acre, and it jams at 60".
         private static string FullValue(ViewContext ctx, int road, TrafficRules.Load now)
@@ -71,6 +71,7 @@ namespace Sim.View.Views
             vm.Lines.Add(LineVm.Header(s.Get("traffic.header")));
             vm.Lines.Add(new LineVm(s.Get("traffic.howFull"), FullValue(ctx, road, now), Why, id + Full) { Icon = "road", Note = FullNote(ctx, road, now, out bool warn), NoteTone = warn ? Tone.Warn : Tone.Plain });
             vm.Lines.Add(new LineVm(s.Get("traffic.who"), s.Get("traffic.whoValue", "n", s.Plural("traffic.people", now.People), "lorries", Lorries(ctx, now)), Why, id + Who) { Icon = "population", Note = s.Get(now.LorryPeople > 0 ? "traffic.whoLorry" : "traffic.whoNote", "n", Int(ctx, d.LoadPeople)) });
+            TrafficPoliceViews.Fill(ctx, vm, road, now); // ADR 0381: quick help on a full road
             BusRow(ctx, vm, road, now, id);
             if (w.Avenue) return;
             if (w.Widening != 0)
@@ -169,7 +170,7 @@ namespace Sim.View.Views
             }
         }
 
-        private static string Capital(string t) { return t.Length == 0 ? t : char.ToUpperInvariant(t[0]) + t.Substring(1); }
+        internal static string Capital(string t) { return t.Length == 0 ? t : char.ToUpperInvariant(t[0]) + t.Substring(1); }
 
         /// <summary>One line of the away card or a toast, or null.</summary>
         public static string News(ViewContext ctx, SimEvent e)
@@ -221,6 +222,7 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             int road = (int)(id / 10), row = (int)(id % 10);
+            if (row == TrafficPoliceViews.Row) return TrafficPoliceViews.WhyOf(ctx, road);
             TrafficDef d = TrafficRules.Def(sim);
             AvenueDef a = TrafficRules.Avenue(sim);
             TrafficRules.Load now = TrafficRules.Today(sim, road);

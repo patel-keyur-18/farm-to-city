@@ -27,10 +27,10 @@ namespace Sim.View.Views
 
         private static LineVm Row(ViewContext ctx, int i, string key, string value, int row) { return new LineVm(ctx.Strings.Get(key), value, Why, i * 100 + row); }
 
-        /// <summary>What the watchman's post costs a season, when one stands: the police station saves it.</summary>
+        /// <summary>The wages of the watchmen in post, or of one when a post stands empty: the police station saves them (the posts stay as its outposts, ADR 0380).</summary>
         internal static long WatchmanSaved(Simulation sim)
         {
-            return CivicRules.Built(sim, CivicDef.Watchman) ? CivicRules.Upkeep(sim, CivicDef.Watchman) + CivicRules.Wage(sim, CivicDef.Watchman) : 0;
+            return CivicRules.Built(sim, CivicDef.Watchman) ? CivicRules.Wage(sim, CivicDef.Watchman) * System.Math.Max(1, WatchPostRules.Staffed(sim)) : 0;
         }
 
         /// <summary>A share of book value as a per cent, "7.5%".</summary>
@@ -92,6 +92,7 @@ namespace Sim.View.Views
                 vm.Lines.Add(Row(ctx, i, "station.reach", s.Get(K(i, "reachPlan"), "m", ctx.Fmt.Integer(d.Reach), "cap", ctx.Fmt.Integer(StationRules.Capacity(sim, i))), Reach));
                 long saved = WatchmanSaved(sim);
                 vm.Lines.Add(Row(ctx, i, "station.watchman", saved > 0 ? s.Get("station.watchmanSaves", "amount", ctx.Fmt.Coins(saved)) : s.Get("station.watchmanNone"), Watchman));
+                if (saved > 0) vm.Lines[vm.Lines.Count - 1].Note = s.Get("station.watchmanOutposts");
             }
             else
             {
@@ -155,7 +156,8 @@ namespace Sim.View.Views
             vm.Lines.Add(up);
             if (i == StationRules.Police)
             {
-                vm.Lines.Add(Row(ctx, i, "station.reach", s.Get("civic.reachValue", "m", ctx.Fmt.Integer(d.Reach), "in", ctx.Fmt.Integer(HomesInReach(sim)), "of", ctx.Fmt.Integer(sim.State.Citizens.Households.Count)), Reach));
+                int posts = WatchPostRules.Built(sim);
+                vm.Lines.Add(Row(ctx, i, "station.reach", s.Get(posts == 0 ? "civic.reachValue" : "watch.stationReach", "posts", s.Plural("watch.outposts", posts), "r", ctx.Fmt.Integer(CivicRules.Def(sim, CivicDef.Watchman).Reach), "m", ctx.Fmt.Integer(d.Reach), "in", ctx.Fmt.Integer(HomesInReach(sim)), "of", ctx.Fmt.Integer(sim.State.Citizens.Households.Count)), Reach));
                 vm.Lines.Add(Row(ctx, i, "station.serves", s.Get("station.servesValue", "n", ctx.Fmt.Integer(ClinicRules.Served(sim)), "cap", ctx.Fmt.Integer(StationRules.Capacity(sim, i))), Serves));
                 vm.Lines.Add(LineVm.Header(s.Get("station.hdrDoes")));
                 if (TownLifeRules.Known(sim))
@@ -163,7 +165,8 @@ namespace Sim.View.Views
                     vm.Lines.Add(Row(ctx, i, "station.crime", s.Get("station.crimeValue", "now", ctx.Fmt.Integer(TownLifeRules.CrimeTown(sim).RoundToLong()), "without", ctx.Fmt.Integer(TownLifeRules.State(sim).Crime.RoundToLong())), Crime));
                     vm.Lines.Add(Row(ctx, i, "station.safety", ctx.Fmt.Percent(CivicRules.SafetyTown(sim)), Safety));
                 }
-                if (CivicRules.Built(sim, CivicDef.Watchman)) vm.Lines.Add(Row(ctx, i, "station.watchmanPost", s.Get("station.watchmanStood", "amount", ctx.Fmt.Coins(WatchmanSaved(sim))), Watchman));
+                WatchPostSheet.Section(ctx, vm, -1);
+                TrafficPoliceViews.Station(ctx, vm);
             }
             else
             {

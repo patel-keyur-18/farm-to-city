@@ -66,7 +66,7 @@ namespace Sim.View.Tests
             ctx = ViewKit2.Context(sim);
             vm = HiringBoard.Build(ctx, HiringRules.SupervisorPlace);
             Assert.That(HiringBoard.OpenJobs(ctx).Lines.Any(l => l.Label == "Supervisor"), Is.True);
-            Assert.That(vm.Lines[0].Note, Does.Contain("Covers up to 5"));
+            Assert.That(vm.Lines[0].Note, Does.Contain("Covers up to 15"));
             LineVm pays = vm.Lines.First(l => l.WhyKey == "supervisorPays");
             Assert.That(pays.Value, Does.StartWith("Not in coins"), "honest: not in coins at this team size");
             WhyWorks(ctx, vm);

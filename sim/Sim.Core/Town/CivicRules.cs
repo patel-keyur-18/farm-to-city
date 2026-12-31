@@ -22,11 +22,23 @@ namespace Sim.Core.Town
 
         public static System.Collections.Generic.IReadOnlyList<CivicDef> Defs(Simulation sim) { return sim.Config.Game?.Township?.Civic; }
 
-        public static CivicDef Def(Simulation sim, int i) { return sim.Config.Game.Township.Civic[i]; }
+        /// <summary>The kind of building <paramref name="i"/> is: the watchman's further posts (ADR 0380) are numbered from <c>CivicDef.Count</c>.</summary>
+        public static int KindOf(int i) { return WatchPostRules.IsExtra(i) ? CivicDef.Watchman : i; }
+
+        public static CivicDef Def(Simulation sim, int i) { return sim.Config.Game.Township.Civic[KindOf(i)]; }
+
+        /// <summary>Where it stands: its plot, or the road acre a further post stands beside.</summary>
+        public static int TileOf(Simulation sim, int i) { return WatchPostRules.IsExtra(i) ? sim.State.Township.Posts[i - CivicDef.Count].Tile : Def(sim, i).Tile; }
+
+        /// <summary>One past the last building's number, the watchman's further posts with them.</summary>
+        public static int End(Simulation sim) { return CivicDef.Count + sim.State.Township.Posts.Count; }
+
+        /// <summary>There is a building with this number: one of the three, or a further post that stands or is being built.</summary>
+        public static bool Known(Simulation sim, int i) { return i >= 0 && i < End(sim) && (!WatchPostRules.IsExtra(i) || TileOf(sim, i) >= 0); }
 
         public static bool On(Simulation sim) { return Defs(sim) != null && Defs(sim).Count == CivicDef.Count && sim.State.Township != null && sim.State.Citizens != null; }
 
-        public static CivicPost Post(Simulation sim, int i) { return sim.State.Township.Civic[i]; }
+        public static CivicPost Post(Simulation sim, int i) { return WatchPostRules.IsExtra(i) ? sim.State.Township.Posts[i - CivicDef.Count].Post : sim.State.Township.Civic[i]; }
 
         public static bool Built(Simulation sim, int i) { return On(sim) && Post(sim, i).Built; }
 
@@ -36,8 +48,8 @@ namespace Sim.Core.Town
             return Built(sim, i) && !StoodDown(sim, i) && (!Def(sim, i).HasPost || Post(sim, i).Status == PostStatus.InPost);
         }
 
-        /// <summary>The watchman's post while the police station stands open (ADR 0270): not paid and not counted.</summary>
-        public static bool StoodDown(Simulation sim, int i) { return i == CivicDef.Watchman && StationRules.IsOpen(sim, StationRules.Police); }
+        /// <summary>A watchman's post while the police station stands open (ADR 0270): nobody in it and no wage. It serves as an outpost of the station (ADR 0380).</summary>
+        public static bool StoodDown(Simulation sim, int i) { return KindOf(i) == CivicDef.Watchman && StationRules.IsOpen(sim, StationRules.Police); }
 
         /// <summary>The building commissioned as this work, or -1.</summary>
         public static int OfWork(Simulation sim, string workId)
@@ -54,11 +66,12 @@ namespace Sim.Core.Town
             return 0;
         }
 
-        public static long Upkeep(Simulation sim, int i) { return TreasuryRules.LineAmount(sim, TreasuryRules.Def(sim).Lines[Def(sim, i).UpkeepLine]); }
+        /// <summary>One building's upkeep a season.</summary>
+        public static long Upkeep(Simulation sim, int i) { return TreasuryRules.OneAmount(sim, TreasuryRules.Def(sim).Lines[Def(sim, i).UpkeepLine]); }
 
         public static long Wage(Simulation sim, int i)
         {
-            return Def(sim, i).HasPost ? TreasuryRules.LineAmount(sim, TreasuryRules.Def(sim).Lines[Def(sim, i).WageLine]) : 0;
+            return Def(sim, i).HasPost ? TreasuryRules.OneAmount(sim, TreasuryRules.Def(sim).Lines[Def(sim, i).WageLine]) : 0;
         }
 
         // ---- reach, capacity and the effect (spec 023 §3.6, §3.7) ----
@@ -83,8 +96,12 @@ namespace Sim.Core.Town
             return i == CivicDef.Playground ? Children(sim) : ClinicRules.Served(sim);
         }
 
-        /// <summary>The people it serves at full strength, with its steps (spec 047 §3.5).</summary>
-        public static int Capacity(Simulation sim, int i) { return EnlargeRules.Places(sim, RepairRules.OfCivic(i), Def(sim, i).Capacity); }
+        /// <summary>The people it serves at full strength, with its steps (spec 047 §3.5); the watchmen's posts serve together, each staffed one bringing its own (ADR 0380).</summary>
+        public static int Capacity(Simulation sim, int i)
+        {
+            int one = EnlargeRules.Places(sim, RepairRules.OfCivic(KindOf(i)), Def(sim, i).Capacity);
+            return KindOf(i) == CivicDef.Watchman ? one * Math.Max(1, WatchPostRules.Staffed(sim)) : one;
+        }
 
         /// <summary><c>min(1, capacity ÷ people served)</c> (spec 023 §3.6).</summary>
         public static Fixed Scale(Simulation sim, int i)
@@ -93,22 +110,25 @@ namespace Sim.Core.Town
             return served <= capacity ? Fixed.One : Fixed.FromRatio(capacity, served);
         }
 
-        public static bool Covered(Simulation sim, int i, int homeTile) { return CoverageRules.Within(sim, homeTile, Def(sim, i).Tile, Def(sim, i).Reach); }
+        public static bool Covered(Simulation sim, int i, int homeTile) { return CoverageRules.Within(sim, homeTile, TileOf(sim, i), Def(sim, i).Reach); }
+
+        /// <summary>The building answers for this acre: staffed and within reach, any one of the watchman's posts for his (ADR 0380).</summary>
+        public static bool Serves(Simulation sim, int i, int tile) { return KindOf(i) == CivicDef.Watchman ? !StoodDown(sim, i) && WatchPostRules.Covers(sim, tile) : Staffed(sim, i) && Covered(sim, i, tile); }
 
         /// <summary>A household's effect of building <paramref name="i"/>: <c>condition × covered × scale</c> when it is staffed, else 0.</summary>
         public static Fixed Effect(Simulation sim, int i, Household x)
         {
-            if (!Staffed(sim, i) || x == null) return Fixed.Zero;
+            if (x == null || !On(sim)) return Fixed.Zero;
             Land.Building b = sim.State.Land.FindBuilding(x.HomeId);
-            if (b != null && !Covered(sim, i, b.TileId)) return Fixed.Zero;
+            if (!Serves(sim, i, b != null ? b.TileId : Def(sim, i).Tile)) return Fixed.Zero;
             return Condition(sim) * Scale(sim, i) * Worn(sim, i);
         }
 
         /// <summary>What the building gives for its wear (spec 046 §3.4).</summary>
-        public static Fixed Worn(Simulation sim, int i) { return RepairRules.Strength(sim, RepairRules.OfCivic(i)); }
+        public static Fixed Worn(Simulation sim, int i) { return RepairRules.Strength(sim, RepairRules.OfCivic(KindOf(i))); }
 
-        /// <summary>The effect for the old village and the founder's side of town (the centre lies inside every reach).</summary>
-        public static Fixed EffectTown(Simulation sim, int i) { return Staffed(sim, i) ? Condition(sim) * Scale(sim, i) * Worn(sim, i) : Fixed.Zero; }
+        /// <summary>The effect for the old village and the founder's side of town (the centre, where the first post's plot is).</summary>
+        public static Fixed EffectTown(Simulation sim, int i) { return On(sim) && Serves(sim, i, Def(sim, i).Tile) ? Condition(sim) * Scale(sim, i) * Worn(sim, i) : Fixed.Zero; }
 
         private static Fixed Cap(Fixed v) { return v > Fixed.One ? Fixed.One : v; }
 
@@ -160,10 +180,11 @@ namespace Sim.Core.Town
             return i >= 0 && (Post(sim, i).Built || ConstructionRules.Pending(sim, workId) || StoodDown(sim, i)) ? Commands.RejectReason.PlotTaken : Commands.RejectReason.None;
         }
 
-        internal static void OnCommissioned(Simulation sim, string workId, long cost)
+        internal static void OnCommissioned(Simulation sim, string workId, long cost, int tile = -1)
         {
             int i = OfWork(sim, workId);
             if (i < 0) return;
+            if (i == CivicDef.Watchman && WatchPostRules.At(sim, tile) >= 0) i = WatchPostRules.At(sim, tile); // one of his further posts (ADR 0380)
             CivicPost p = Post(sim, i);
             p.Built = true;
             p.BuiltAt = sim.State.Clock.SimTime;
@@ -187,7 +208,7 @@ namespace Sim.Core.Town
         /// <summary>Why a post can't be advertised now, or None.</summary>
         public static Commands.RejectReason CanPost(Simulation sim, int i)
         {
-            if (!On(sim) || i < 0 || i >= CivicDef.Count || !Def(sim, i).HasPost) return Commands.RejectReason.NoBuilding;
+            if (!On(sim) || !Known(sim, i) || !Def(sim, i).HasPost) return Commands.RejectReason.NoBuilding;
             CivicPost p = Post(sim, i);
             if (!p.Built) return Commands.RejectReason.NoBuilding;
             return p.Status != PostStatus.Vacant || StoodDown(sim, i) ? Commands.RejectReason.AlreadyFilled : Commands.RejectReason.None;
@@ -208,7 +229,7 @@ namespace Sim.Core.Town
 
         internal static Commands.RejectReason Dismiss(Simulation sim, int i)
         {
-            if (!On(sim) || i < 0 || i >= CivicDef.Count) return Commands.RejectReason.NoBuilding;
+            if (!On(sim) || !Known(sim, i)) return Commands.RejectReason.NoBuilding;
             CivicPost p = Post(sim, i);
             if (p.Status != PostStatus.InPost) return Commands.RejectReason.NoStaff;
             Vacate(sim, i, false);
@@ -259,8 +280,9 @@ namespace Sim.Core.Town
         internal static void NotePaid(Simulation sim, long[] amounts, long[] paid)
         {
             if (!On(sim)) return;
-            TreasuryDef td = TreasuryRules.Def(sim);
-            for (int i = 0; i < CivicDef.Count; i++)
+            long watch = 0; // what the watchmen before this one took of their line
+            int posts = Math.Max(1, WatchPostRules.Staffed(sim));
+            for (int i = 0; i < End(sim); i++)
             {
                 CivicDef d = Def(sim, i);
                 CivicPost p = Post(sim, i);
@@ -268,10 +290,11 @@ namespace Sim.Core.Town
                 p.WageBefore = p.WageLast;
                 p.WageLast = 0;
                 if (p.Status != PostStatus.InPost) continue;
-                long got = paid[d.WageLine];
+                long due = amounts[d.WageLine], got = paid[d.WageLine];
+                if (KindOf(i) == CivicDef.Watchman) { due /= posts; got = Math.Min(due, paid[d.WageLine] - watch); watch += got; } // one line pays them all: the first post first (ADR 0380)
                 p.WageLast = got;
                 if (got > 0) CohortRules.Earn(sim, got);
-                if (got >= amounts[d.WageLine]) { p.UnpaidCloses = 0; continue; }
+                if (got >= due) { p.UnpaidCloses = 0; continue; }
                 p.UnpaidCloses++;
                 if (p.UnpaidCloses >= d.LeaveCloses) Vacate(sim, i, true);
                 else sim.Emit(new PostUnpaid(sim.State.Clock.SimTime, i, p.UnpaidCloses, d.LeaveCloses));

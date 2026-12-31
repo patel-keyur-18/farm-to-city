@@ -34,6 +34,16 @@ namespace Sim.View.Tests
             for (int i = 0; i < 300 && RoadWayRules.Of(sim, road).Status != WayStatus.Paved; i++) sim.AdvanceTo(sim.State.Clock.SimTime + 6 * 3600);
         }
 
+        // A road being paved never has a house's building site standing on it.
+        [Test]
+        public void NoSiteOnTheRoad()
+        {
+            Simulation sim = Start();
+            Situations.Ok(sim, new PaveRoad(sim.State.Clock.SimTime, Village, true));
+            BuildProject paving = sim.State.Township.Projects.Single(p => p.Road > 0);
+            Assert.That(MapView.Build(ViewKit2.Context(sim)).HouseSites.Select(h => h.TileId), Has.None.EqualTo(paving.Tile));
+        }
+
         // Preview 13, screen 2: an unpaved road names itself and offers the two petitions as rows with their own buttons; no tap spends anything.
         [Test]
         public void UnpavedSheet()

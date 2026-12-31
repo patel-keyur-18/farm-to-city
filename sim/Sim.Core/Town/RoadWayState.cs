@@ -64,9 +64,23 @@ namespace Sim.Core.Town
         public long WidenJob { get; internal set; }
         public long WidenAt { get; internal set; }
 
+        // ---- traffic police (ADR 0381; save schema 48, hashed once a road has had any) ----
+
+        /// <summary>From when they stand on the road (0 none): 6:00 on the morning after they were posted; and the job that brings them.</summary>
+        public long PoliceAt { get; internal set; }
+        public long PoliceJob { get; internal set; }
+
+        /// <summary>The days they worked this season before they were last stopped: the close still pays them.</summary>
+        public int PoliceDays { get; internal set; }
+
+        /// <summary>When they went back to the station because the town couldn't pay them, for the bell; 0 once posted again.</summary>
+        public long PoliceLeft { get; internal set; }
+
+        private bool Unpoliced { get { return PoliceAt == 0 && PoliceJob == 0 && PoliceDays == 0 && PoliceLeft == 0; } }
+
         private bool Quiet { get { return Traffic == 0 && !TrafficHeld && Hauled == 0 && HauledLast == 0 && !Avenue && Widening == 0; } }
 
-        internal bool IsDefault { get { return Quiet && TenderPay == 0 && Status == WayStatus.Unpaved && Condition == 0 && RenewalDue == 0 && JobId == 0 && ProjectId == 0 && Paid == 0 && !Shared && !Held && HeldWhy == 0 && WornAt == 0; } }
+        internal bool IsDefault { get { return Quiet && Unpoliced && TenderPay == 0 && Status == WayStatus.Unpaved && Condition == 0 && RenewalDue == 0 && JobId == 0 && ProjectId == 0 && Paid == 0 && !Shared && !Held && HeldWhy == 0 && WornAt == 0; } }
 
         internal RoadWayState Clone() { return (RoadWayState)MemberwiseClone(); }
 
@@ -83,8 +97,11 @@ namespace Sim.Core.Town
             h.WriteInt(HeldWhy);
             h.WriteLong(WornAt);
             if (h.Hashing ? TenderPay != 0 : !(h is SaveWriter w && w.Schema < PoliticsState.ConflictSchema)) h.WriteLong(TenderPay);
-            if (h.Hashing ? Quiet : h is SaveWriter t46 && t46.Schema < SaveCodec.ItFirmSchema) return;
-            h.WriteInt(Traffic); h.WriteBool(TrafficHeld); h.WriteLong(Hauled); h.WriteLong(HauledLast); h.WriteBool(Avenue); h.WriteInt(Widening); h.WriteLong(WidenJob); h.WriteLong(WidenAt);
+            if (h.Hashing ? !Quiet : !(h is SaveWriter t46 && t46.Schema < SaveCodec.ItFirmSchema))
+            {
+                h.WriteInt(Traffic); h.WriteBool(TrafficHeld); h.WriteLong(Hauled); h.WriteLong(HauledLast); h.WriteBool(Avenue); h.WriteInt(Widening); h.WriteLong(WidenJob); h.WriteLong(WidenAt);
+            }
+            if (h.Hashing ? !Unpoliced : !(h is SaveWriter p48 && p48.Schema < SaveCodec.ManagerDaySchema)) { h.WriteLong(PoliceAt); h.WriteLong(PoliceJob); h.WriteInt(PoliceDays); h.WriteLong(PoliceLeft); }
         }
 
         internal static RoadWayState ReadFrom(SaveReader r)
@@ -96,6 +113,7 @@ namespace Sim.Core.Town
                 w.Traffic = r.ReadInt(); w.TrafficHeld = r.ReadBool(); w.Hauled = r.ReadLong(); w.HauledLast = r.ReadLong(); w.Avenue = r.ReadBool();
                 w.Widening = r.ReadInt(); w.WidenJob = r.ReadLong(); w.WidenAt = r.ReadLong();
             }
+            if (r.Schema >= SaveCodec.ManagerDaySchema) { w.PoliceAt = r.ReadLong(); w.PoliceJob = r.ReadLong(); w.PoliceDays = r.ReadInt(); w.PoliceLeft = r.ReadLong(); }
             return w;
         }
     }

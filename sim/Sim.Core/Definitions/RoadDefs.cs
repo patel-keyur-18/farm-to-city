@@ -115,6 +115,17 @@ namespace Sim.Core.Definitions
         /// <summary>What a jam adds to haulage, and what it takes from a bus's trips.</summary>
         public Fixed JamHaulage { get; internal set; }
         public Fixed JamBus { get; internal set; }
+
+        /// <summary>Traffic police (ADR 0381), or null.</summary>
+        public TrafficPoliceDef Police { get; internal set; }
+    }
+
+    /// <summary>Traffic police (ADR 0381): the share more people a road takes with them, the roads they cover at once, and the hour they start.</summary>
+    public sealed class TrafficPoliceDef
+    {
+        public Fixed Room { get; internal set; }
+        public int Roads { get; internal set; }
+        public int Hour { get; internal set; }
     }
 
     /// <summary>An avenue (spec 053 §3.6): its price an acre, how many times a road's room and upkeep, and how long it takes.</summary>

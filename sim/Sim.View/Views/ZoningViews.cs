@@ -103,7 +103,13 @@ namespace Sim.View.Views
             foreach (Zone use in new[] { Zone.Residential, Zone.Commercial, Zone.Industrial, Zone.Agricultural })
             {
                 if (use == Zone.Agricultural && now == Zone.Agricultural) continue;
-                var line = new LineVm(UseName(ctx, use), s.Get("use.note." + (int)use));
+                bool estate = use == Zone.Industrial && LandUseRules.EstateOnly(sim); // new industry goes on the estate only (ADR 0379)
+                if (estate && use != now)
+                {
+                    vm.Lines.Add(new LineVm(UseName(ctx, use), s.Get("use.estate")) { Note = s.Get("use.estateStays"), Action = BusinessWhere.SeeEstate(ctx) });
+                    continue;
+                }
+                var line = new LineVm(UseName(ctx, use), s.Get(estate ? "use.estateNow" : "use.note." + (int)use));
                 if (use == now) line.Badge = s.Get("use.now");
                 else
                 {

@@ -81,13 +81,16 @@ namespace Sim.Core.Business
         }
 
         /// <summary>The stars it is heading for: from the head's skill (yours as a middling head's), the rate and a full house.</summary>
-        public static Fixed Target(Simulation sim, Business b)
+        public static Fixed Target(Simulation sim, Business b) { return Target(sim, b, Preset(b)); }
+
+        /// <summary>The same at another rate; a full house is told by its stars today.</summary>
+        internal static Fixed Target(Simulation sim, Business b, int preset)
         {
             HotelDef d = Def(sim, b);
             Worker w = BusinessRules.HiredWorker(sim, b);
             Fixed skill = w == null ? Fixed.FromInt(50) : w.Skill;
-            Fixed full = Occupancy(sim, b) >= d.FullOccupancy ? Fixed.One : Fixed.Zero;
-            return Clamp(Fixed.One + skill * Fixed.FromRatio(4, 100) + d.RateStars[Preset(b)] - full, Fixed.FromInt(5));
+            Fixed full = OccupancyAt(sim, d, preset, b.Stars) >= d.FullOccupancy ? Fixed.One : Fixed.Zero;
+            return Clamp(Fixed.One + skill * Fixed.FromRatio(4, 100) + d.RateStars[preset] - full, Fixed.FromInt(5));
         }
 
         /// <summary>A season as planned: the nights at the usual rate and a new hotel's stars with today's travellers, against wages, linen, repairs, wear and interest.</summary>

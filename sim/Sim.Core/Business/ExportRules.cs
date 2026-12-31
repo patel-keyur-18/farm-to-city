@@ -404,7 +404,10 @@ namespace Sim.Core.Business
 
         // ---- falling behind (§3.5) ----
 
-        private const int WarnHour = 19, SettleHour = 18;
+        private const int WarnHour = 19;
+
+        /// <summary>The hour the mills settle and a contract is served.</summary>
+        internal const int SettleHour = 18;
 
         /// <summary>
         /// What a contract would be short of at the season's end at the pace of the last days (§3.5): every evening left sends what the last one did. One evening with nothing (a festival,

@@ -64,7 +64,7 @@ namespace Game.Presentation
 
         // Placing a hand's hut (ADR 0039 §2): the ghost's acre and the bar with Build here / Cancel.
         private int _ghostTile = -1;
-        private enum PlaceKind { Hut, House, Business, Shed }
+        private enum PlaceKind { Hut, House, Business, Shed, WatchPost }
 
         private PlaceKind _placing; // a hand's hut, a family house (spec 014 §3.13) or a business (spec 016 §3.3)
         private int _placeType;     // the business type being placed, and its plan ("hire" or "self", ":loan" when it borrows)
@@ -345,6 +345,7 @@ namespace Game.Presentation
                         _popUps.Add(PopUp.Card, () => { if (ExportSheets.Short(_ctx, shortGood) == null) return false; OpenSheet(new SheetRequest(ExportSheets.ShortKind, shortGood)); return true; });
                         break;
                     case SharePriceNews _: case CompanyInTrouble _: case CompanyFailed _: case CompanyRecovered _: case DividendPaid _: if (!away && ShareSheets.News(_ctx, e) is string shares) Toast(shares); break; // spec 053 §5
+                    case TrafficPoliceChanged tp: if (!away && TrafficPoliceViews.News(_ctx, tp) is string wave) Toast(wave); break; // ADR 0381
                     case TrafficChanged _: case AvenueOpened _: if (!away) Toast(TrafficViews.News(_ctx, e)); break; // spec 053 §3.5
                     case ContractsOffered _: case ContractBehind _: case ContractEnded _: if (!away && ExportSheets.News(_ctx, e) is string trade) Toast(trade); break;
                     case TenantMovedIn _: case TenantLeft _: if (!card) Toast(MallSheets.Away(_ctx, e)); break; // spec 051 §5
@@ -592,6 +593,7 @@ namespace Game.Presentation
                 case ShopPlaceSheet.Kind: _sheet.Show(ShopPlaceSheet.Build(_ctx, (int)r.Id, r.Arg), refreshOnly); break; // a pitch in the square or your acre (spec 017 §3.4)
                 case "ShedPlacement": if (!refreshOnly) StartPlacing(PlaceKind.Shed); break;
                 case "Businesses": _sheet.Show(BusinessesSheet.Build(_ctx), refreshOnly); break;
+                case BusinessWhere.EstateKind: _sheet.Show(EstateViews.Build(_ctx), refreshOnly); break; // the industrial estate: what can open there, and its plots (ADR 0379)
                 case BusinessHub.Kind: _sheet.Show(BusinessHub.Build(_ctx, r.Arg), refreshOnly); break;
                 case SupplySheet.CapKind: _sheet.Show(SupplySheet.Cap(_ctx, r.Id, r.Arg), refreshOnly); break;
                 case DairyFarmSheets.AddKind: _sheet.Show(DairyFarmSheets.AddShed(_ctx, r.Id), refreshOnly); break; // a shed to add to the dairy farm (Preview 47)
@@ -631,6 +633,8 @@ namespace Game.Presentation
                     break;
                 case "Citizen": _sheet.Show(CitizenSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "Departed": _sheet.Show(CitizenSheet.Departed(_ctx, r.Id), refreshOnly); break;
+                case WatchPostSheet.Placement: if (!refreshOnly) StartPlacing(PlaceKind.WatchPost); break; // ADR 0380
+                case "Tile" when r.Arg == WatchPostSheet.RoadArg: _sheet.Show(FieldSheets.Road(_ctx, (int)r.Id), refreshOnly); break; // the road beside a watchman's post
                 case "Tile": _ctx.PayLots = YourBondSheet.LotsIn(r.Arg); _ctx.StudentsShown = CollegeSheet.ShownIn(r.Arg); _sheet.Show(FieldSheets.ForTile(_ctx, (int)r.Id), refreshOnly); break; // lots:N chosen on a bond's issue row (spec 040 §3.7)
                 case ElectionSheet.Kind: _sheet.Show(ElectionSheet.Count(_ctx), refreshOnly); break; // spec 041 §3.3: the count of a poll
                 case ConflictSheet.Kind: _sheet.Show(ConflictSheet.Scandal(_ctx), refreshOnly); break; // spec 041 §3.9: the newspaper
@@ -724,12 +728,12 @@ namespace Game.Presentation
                     _safeRoot.schedule.Execute(() => ShowLetter(id, reading: true));
                     return;
                 }
-                if (action.Opens.Value.Kind == "HutPlacement" || action.Opens.Value.Kind == "HousePlacement" || action.Opens.Value.Kind == "BusinessPlacement" || action.Opens.Value.Kind == "ShedPlacement")
+                if (action.Opens.Value.Kind == "HutPlacement" || action.Opens.Value.Kind == "HousePlacement" || action.Opens.Value.Kind == "BusinessPlacement" || action.Opens.Value.Kind == "ShedPlacement" || action.Opens.Value.Kind == WatchPostSheet.Placement)
                 {
                     // Start on the next UI tick, outside this click: a bar built inside the handler never got its own clicks on touch.
                     SheetRequest place = action.Opens.Value;
                     PlaceKind kind = place.Kind == "HousePlacement" ? PlaceKind.House : place.Kind == "BusinessPlacement" ? PlaceKind.Business
-                        : place.Kind == "ShedPlacement" ? PlaceKind.Shed : PlaceKind.Hut;
+                        : place.Kind == "ShedPlacement" ? PlaceKind.Shed : place.Kind == WatchPostSheet.Placement ? PlaceKind.WatchPost : PlaceKind.Hut;
                     _sheet.Close();
                     _safeRoot.schedule.Execute(() => StartPlacing(kind, (int)place.Id, place.Arg));
                     return;
@@ -795,19 +799,20 @@ namespace Game.Presentation
             _placeType = type;
             _placeArg = arg;
             List<HutPlaceVm> places = kind == PlaceKind.House ? HousePlacement.Places(_ctx) : kind == PlaceKind.Business ? BusinessPlacement.Places(_ctx, _placeType)
-                : kind == PlaceKind.Shed ? ShedPlacement.Places(_ctx) : HutPlacement.Places(_ctx);
+                : kind == PlaceKind.Shed ? ShedPlacement.Places(_ctx) : kind == PlaceKind.WatchPost ? WatchPostSheet.Places(_ctx) : HutPlacement.Places(_ctx);
             HutPlaceVm first = places.Find(p => p.Allowed) ?? (places.Count > 0 ? places[0] : null);
             if (first == null) return;
             if (kind != PlaceKind.Hut) _map.LightPlaces(places.FindAll(p => p.Allowed).ConvertAll(p => p.TileId));
             _input.Placing = w => { int tile = _map.TileOfCell(_map.Grid.Pick(w.x, w.y)); if (tile >= 0) MoveGhost(tile); };
             MoveGhost(first.TileId);
+            if (kind == PlaceKind.WatchPost) _input.ZoomOut(); // a kilometre each way
             _input.Reveal(_map.WorldOf(new Hit(HitKind.Tile, first.TileId)));
         }
 
         private void MoveGhost(int tile)
         {
             string reason = _placingHouse ? HousePlacement.ReasonFor(_ctx, tile) : _placing == PlaceKind.Business ? BusinessPlacement.ReasonFor(_ctx, tile, _placeType)
-                : _placing == PlaceKind.Shed ? ShedPlacement.ReasonFor(_ctx, tile) : HutPlacement.ReasonFor(_ctx, tile);
+                : _placing == PlaceKind.Shed ? ShedPlacement.ReasonFor(_ctx, tile) : _placing == PlaceKind.WatchPost ? WatchPostSheet.ReasonFor(_ctx, tile) : HutPlacement.ReasonFor(_ctx, tile);
             if (tile == _ghostTile && _placeBar != null) return;
             _ghostTile = tile;
             if (_placing == PlaceKind.Business)
@@ -817,6 +822,12 @@ namespace Game.Presentation
                 _map.ShowSmoke(BusinessPlacement.SmokeTiles(_ctx, _placeType, tile)); // a kiln's red footprint (US-243); none for the others
             }
             else if (_placing == PlaceKind.Shed) _map.ShowShedGhost(tile, reason == null);
+            else if (_placing == PlaceKind.WatchPost)
+            {
+                _map.ShowWatchPostGhost(_mapVm, tile, reason == null);
+                WatchPostSheet.Reach(_ctx, tile, out List<int> more, out List<int> already);
+                _map.ShowReach(more, already);
+            }
             else if (_placingHouse)
                 _map.ShowHouseGhost(tile, reason == null, global::Sim.Core.People.HouseRules.HousesOn(Sim, tile), Sim.State.Land.Tiles[tile].Terrain == global::Sim.Core.Definitions.Terrain.Quarters);
             else _map.ShowGhost(tile, reason == null);
@@ -825,7 +836,7 @@ namespace Game.Presentation
             _placeBar.name = "SheetActions"; // its buttons stay on one line (ADR 0233)
             _placeBar.style.position = Position.Absolute;
             _placeBar.style.bottom = 24;
-            int side = _placingHouse ? 3 : 18; // the house's bar has a third button (a home loan, ADR 0071)
+            int side = _placingHouse || _placing == PlaceKind.WatchPost ? 3 : 18; // the house's bar has a third button (a home loan, ADR 0071), a watchman's post more to say
             _placeBar.style.left = Length.Percent(side); _placeBar.style.right = Length.Percent(side);
             _placeBar.style.flexDirection = FlexDirection.Row;
             _placeBar.style.alignItems = Align.Center;
@@ -834,15 +845,16 @@ namespace Game.Presentation
             text.style.flexGrow = 1;
             text.style.flexShrink = 1;
             string what = _placingHouse ? "place.house" : _placing == PlaceKind.Business ? "place.business" : _placing == PlaceKind.Shed ? "place.shed" : "place.";
+            if (_placing == PlaceKind.WatchPost) what = global::Sim.Core.Town.StationRules.IsOpen(Sim, global::Sim.Core.Town.StationRules.Police) ? "watch.placeOutpost" : "watch.place";
             Label heading = UiKit.Heading1(_strings.Get(what + (what == "place." ? "title" : "Title"), "name",
                 _placing == PlaceKind.Business ? BusinessWords.InSentence(_ctx, Sim.Config.Game.Businesses.Types[_placeType]) : ""), 40);
             heading.style.whiteSpace = WhiteSpace.Normal;
             text.Add(heading);
-            string hint = reason ?? _strings.Get(_placing == PlaceKind.Business && Sim.Config.Game.Businesses.Types[_placeType].Acres == 2 ? "place.twoAcresHint" : what + (what == "place." ? "hint" : "Hint"));
+            string hint = reason ?? (_placing == PlaceKind.WatchPost ? WatchPostSheet.Hint(_ctx, tile) + " " + _strings.Get("watch.placeHint") : _placing == PlaceKind.Business ? BusinessWhere.Hint(_ctx, _placeType) : _strings.Get(what + (what == "place." ? "hint" : "Hint")));
             if (reason == null && _placing == PlaceKind.Business && BusinessPlacement.SmokeTiles(_ctx, _placeType, tile).Count > 0) hint += " " + _strings.Get("place.kilnSmoke"); // the red acres (US-243)
             text.Add(UiKit.Text(hint, 28, reason == null ? UiKit.Wood : UiKit.Warn, UiKit.Body));
             _placeBar.Add(text);
-            ActionVm build = _placingHouse ? HousePlacement.Confirm(_ctx, tile) : _placing == PlaceKind.Shed ? ShedPlacement.Confirm(_ctx, tile)
+            ActionVm build = _placingHouse ? HousePlacement.Confirm(_ctx, tile) : _placing == PlaceKind.Shed ? ShedPlacement.Confirm(_ctx, tile) : _placing == PlaceKind.WatchPost ? WatchPostSheet.Confirm(_ctx, tile)
                 : _placing == PlaceKind.Business ? BusinessPlacement.Confirm(_ctx, tile, _placeType, BusinessWords.Self(_placeArg), BusinessWords.Loan(_placeArg), BusinessWords.Size(_placeArg), BusinessWords.Animal(_placeArg)) : HutPlacement.Confirm(_ctx, tile);
             void Build()
             {

@@ -196,6 +196,17 @@ namespace Sim.Core.Events
         protected override string Describe() { return "CivicBuilt " + Civic; }
     }
 
+    /// <summary>One of the watchman's further posts was taken down (ADR 0380).</summary>
+    public sealed class WatchPostTakenDown : SimEvent
+    {
+        public int Civic { get; }
+        public int TileId { get; }
+
+        public WatchPostTakenDown(long simTime, int civic, int tileId) : base(simTime) { Civic = civic; TileId = tileId; }
+
+        protected override string Describe() { return "WatchPostTakenDown " + Civic + " at " + TileId; }
+    }
+
     /// <summary>A utility now stands (spec 025 §3.1, US-144): <see cref="Utility"/> is an index of <c>UtilityDef</c>.</summary>
     public sealed class UtilityBuilt : SimEvent
     {
@@ -474,6 +485,19 @@ namespace Sim.Core.Events
         public TrafficChanged(long simTime, int road, int step, bool worse) : base(simTime) { Road = road; Step = step; Worse = worse; }
 
         protected override string Describe() { return "TrafficChanged(" + Road + "," + Step + ")"; }
+    }
+
+    public enum TrafficPoliceChange { Posted, Started, Stopped, Unpaid }
+
+    /// <summary>Traffic police were posted on a road, took their places, were stopped, or left because the town couldn't pay them (ADR 0381).</summary>
+    public sealed class TrafficPoliceChanged : SimEvent
+    {
+        public int Road { get; }
+        public TrafficPoliceChange How { get; }
+
+        public TrafficPoliceChanged(long simTime, int road, TrafficPoliceChange how) : base(simTime) { Road = road; How = how; }
+
+        protected override string Describe() { return "TrafficPoliceChanged(" + Road + " " + How + ")"; }
     }
 
     /// <summary>One of the six roads is an avenue now (spec 053 §3.6).</summary>

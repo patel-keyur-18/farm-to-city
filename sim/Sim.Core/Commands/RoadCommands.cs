@@ -43,6 +43,34 @@ namespace Sim.Core.Commands
         }
     }
 
+    /// <summary>Posts traffic police on a busy or jammed road from 6:00 the next morning (ADR 0381); the town pays them at the season's close, for the days they worked.</summary>
+    public sealed class PostTrafficPolice : TimedCommand
+    {
+        public int Road { get; }
+
+        public PostTrafficPolice(long at, int road) : base(at) { Road = road; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.TrafficPoliceRules.Post(sim, Road);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
+    /// <summary>Sends a road's traffic police back to the station (ADR 0381).</summary>
+    public sealed class StopTrafficPolice : TimedCommand
+    {
+        public int Road { get; }
+
+        public StopTrafficPolice(long at, int road) : base(at) { Road = road; }
+
+        protected override CommandResult ApplyAt(Simulation sim)
+        {
+            RejectReason r = Town.TrafficPoliceRules.Stop(sim, Road);
+            return r == RejectReason.None ? CommandResult.Ok : CommandResult.Reject(r);
+        }
+    }
+
     /// <summary><i>Repair now</i> of a town building (spec 046 §3.5): its big repair, from the town's cash or as your gift; 24 hours later it is in good order and its clock starts again.</summary>
     public sealed class RepairBuilding : TimedCommand
     {

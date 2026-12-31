@@ -329,6 +329,8 @@ namespace Sim.View.Views
                     Action = ActionVm.Open("budget", s.Get("action.open"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.BudgetTab)),
                 });
             RepairViews.Alerts(ctx, list); // spec 046 §7
+            TrafficPoliceViews.Alerts(ctx, list); // ADR 0381: they left because the town couldn't pay them
+            WatchPostSheet.Alerts(ctx, list); // ADR 0380: a watchman's post waiting for its job to be posted
             PetitionNotes.Alerts(ctx, list); // spec 026 §3.2, ADR 0336
             PlantSheets.Alerts(ctx, list); // spec 042 §3.2: a plant idle for want of the grid
             TitleSheet.Alerts(ctx, list); // spec 053 §3.4: a choice of titles, or a Winter that gave none
@@ -749,6 +751,7 @@ namespace Sim.View.Views
                         if (ShareSheets.News(ctx, e) is string told) rows.Add(Row(s.Get("share.title"), told, ShareSheets.Icon));
                         break;
                     case TitleGiven _: case TitleLost _: case TitleToChoose _: rows.Add(Row(s.Get("title.page"), TitleSheet.News(ctx, e), TitleSheet.NewsIcon(e))); break; // spec 053 §3.4
+                    case TrafficPoliceChanged tp when tp.How == TrafficPoliceChange.Unpaid: rows.Add(Row(s.Get("away.town"), TrafficPoliceViews.News(ctx, tp), TrafficPoliceViews.Icon)); break; // ADR 0381
                     case TrafficChanged _: case AvenueOpened _: rows.Add(Row(s.Get("away.town"), TrafficViews.News(ctx, e), e is AvenueOpened ? TrafficViews.Icon : "road")); break; // spec 053 §5
                     case ContractsOffered _: case ContractSeason _: case ContractEnded _: // spec 052 §5
                         if (ExportSheets.News(ctx, e) is string trade) rows.Add(Row(s.Get("business.export_house"), trade, "export_house"));
@@ -770,10 +773,10 @@ namespace Sim.View.Views
                     case DisasterPassed dp: rows.Add(Row(EventSheet.Title(ctx, dp.Def), s.Get("away.disasterPassed", "name", s.Get("event." + EventSheet.IdOf(ctx, dp.Def) + ".risk")), EventSheet.Icon(ctx, dp.Def))); eventLines = true; break;
                     case EpidemicEnded _: rows.Add(Row(s.Get("event.epidemic.title"), s.Get("away.epidemicOver"), "health")); break;
                     case RegionalGrantPaid rg: rows.Add(Row(s.Get("event.regional_grant.title"), rg.Amount > 0 ? s.Get("away.grantPaid", "amount", ctx.Fmt.Coins(rg.Amount)) : s.Get("away.grantRefused"), "deed")); break;
-                    case CivicBuilt cb: rows.Add(Row(s.Get("away.town"), s.Get("away.civicBuilt"), "place_" + CivicSheet.Ids[cb.Civic] + "_plot")); break; // spec 023 §3.7
-                    case PostFilled pf: rows.Add(Row(s.Get("away.town"), s.Get("away.postFilled"), "place_" + CivicSheet.Ids[pf.Civic] + "_plot")); break;
-                    case PostUnpaid pu: rows.Add(Row(s.Get("away.town"), s.Get("away.postUnpaid"), "place_" + CivicSheet.Ids[pu.Civic] + "_plot")); break;
-                    case PostVacated pv: rows.Add(Row(s.Get("away.town"), s.Get("away.postVacated"), "place_" + CivicSheet.Ids[pv.Civic] + "_plot")); break;
+                    case CivicBuilt cb: rows.Add(Row(s.Get("away.town"), WatchPostSheet.Away(ctx, "civicBuilt", cb.Civic), "place_" + CivicSheet.Id(cb.Civic) + "_plot")); break; // spec 023 §3.7
+                    case PostFilled pf: rows.Add(Row(s.Get("away.town"), WatchPostSheet.Away(ctx, "postFilled", pf.Civic), "place_" + CivicSheet.Id(pf.Civic) + "_plot")); break;
+                    case PostUnpaid pu: rows.Add(Row(s.Get("away.town"), WatchPostSheet.Away(ctx, "postUnpaid", pu.Civic), "place_" + CivicSheet.Id(pu.Civic) + "_plot")); break;
+                    case PostVacated pv: rows.Add(Row(s.Get("away.town"), WatchPostSheet.Away(ctx, "postVacated", pv.Civic), "place_" + CivicSheet.Id(pv.Civic) + "_plot")); break;
                     case DoctorLeft _: rows.Add(Row(s.Get("away.town"), s.Get("away.doctorLeft"), "place_clinic_plot")); break;
                     case StoryStepped ss: rows.Add(Row(s.Get("away.town"), StoryWords.Line(ctx, ss.CitizenId, Sim.Core.History.StoriesRules.Code((Sim.Core.Definitions.StoryArc)ss.Arc, ss.Step, ss.N), ss.Kind), "scroll")); break; // spec 029 §5: a story step while you were away, a worker who left to start a stall among them
                     case HrEventDefaulted hd: rows.Add(Row(s.Get("away.town"), WorkplaceSheet.Defaulted(ctx, hd), "person_hand_m")); break; // spec 028 §3.9: a card nobody answered
@@ -911,7 +914,7 @@ namespace Sim.View.Views
             { "ClinicStarted", Use.Motion }, { "ClinicBuilt", Use.Away }, { "QuartersStarted", Use.Motion }, { "QuartersBuilt", Use.Away }, { "DoctorComing", Use.StateOnly },
             { "GateGoalMet", Use.StateOnly }, { "TownGoalMet", Use.StateOnly }, { "CityGoalMet", Use.StateOnly }, { "CohortJoined", Use.StateOnly }, { "ReputationRead", Use.StateOnly }, { "PetitionRaised", Use.StateOnly }, { "EventRaised", Use.Alert }, { "EventAnswered", Use.StateOnly }, { "EventDefaulted", Use.Away }, { "DisasterWarned", Use.Alert }, { "DisasterPassed", Use.Away }, { "FireStruck", Use.StateOnly }, { "EpidemicBegan", Use.StateOnly }, { "EpidemicEnded", Use.Away }, { "RegionalGrantPaid", Use.Away }, { "InsuranceStarted", Use.StateOnly }, { "InsuranceLapsed", Use.Away }, { "PremiumCharged", Use.StateOnly }, { "ClaimPaid", Use.Away }, { "CropNotInsured", Use.Away }, { "ContractOffered", Use.Away }, { "ContractAccepted", Use.StateOnly }, { "ContractFilled", Use.StateOnly }, { "ContractSettled", Use.Away }, { "PetitionEnded", Use.Away }, { "PetitionDue", Use.Alert }, { "BillsCollected", Use.StateOnly }, { "RepairPaid", Use.Away }, { "RepairMissed", Use.Away }, { "RepairDone", Use.StateOnly }, { "ApprovalMoved", Use.StateOnly }, { "FestivalScheduled", Use.StateOnly }, { "FestivalHeld", Use.Away }, { "CohortHouseholdLeft", Use.Away },
             { "DoctorArrived", Use.Away }, { "DoctorUnpaid", Use.Away }, { "DoctorLeft", Use.Away },
-            { "HouseUpgradeStarted", Use.Motion }, { "BigBuildingDone", Use.Away }, { "BuildingEnlarged", Use.Away }, { "SolarParkOpened", Use.Away }, { "CollegeOpened", Use.Away }, { "ChildGraduated", Use.Away }, { "ChildCameHome", Use.Away }, { "HospitalOpened", Use.Away }, { "HouseLayoutSet", Use.Away }, { "HouseholdMovedOut", Use.Away }, { "HouseholdMovedBack", Use.Away }, { "HouseUpgraded", Use.Away }, { "HomeUpgradeStarted", Use.Motion }, { "FounderMarried", Use.Motion }, { "MatchOffered", Use.Away }, { "HomeUpgraded", Use.Away }, { "CivicBuilt", Use.Away }, { "UtilityBuilt", Use.Away }, { "GridConnected", Use.Away }, { "BuildStarted", Use.StateOnly }, { "BuildHeld", Use.Away }, { "BuildFinished", Use.StateOnly }, { "LaneBuilt", Use.StateOnly }, { "RingOpened", Use.StateOnly }, { "PostAdvertised", Use.StateOnly }, { "PostFilled", Use.Away }, { "PostUnpaid", Use.Away }, { "PostVacated", Use.Away },
+            { "HouseUpgradeStarted", Use.Motion }, { "WatchPostTakenDown", Use.Motion }, { "TrafficPoliceChanged", Use.Away }, { "BigBuildingDone", Use.Away }, { "BuildingEnlarged", Use.Away }, { "SolarParkOpened", Use.Away }, { "CollegeOpened", Use.Away }, { "ChildGraduated", Use.Away }, { "ChildCameHome", Use.Away }, { "HospitalOpened", Use.Away }, { "HouseLayoutSet", Use.Away }, { "HouseholdMovedOut", Use.Away }, { "HouseholdMovedBack", Use.Away }, { "HouseUpgraded", Use.Away }, { "HomeUpgradeStarted", Use.Motion }, { "FounderMarried", Use.Motion }, { "MatchOffered", Use.Away }, { "HomeUpgraded", Use.Away }, { "CivicBuilt", Use.Away }, { "UtilityBuilt", Use.Away }, { "GridConnected", Use.Away }, { "BuildStarted", Use.StateOnly }, { "BuildHeld", Use.Away }, { "BuildFinished", Use.StateOnly }, { "LaneBuilt", Use.StateOnly }, { "RingOpened", Use.StateOnly }, { "PostAdvertised", Use.StateOnly }, { "PostFilled", Use.Away }, { "PostUnpaid", Use.Away }, { "PostVacated", Use.Away },
             // Spec 021 (the town treasury).
             { "TreasuryOpened", Use.Away }, { "GrantPaid", Use.StateOnly }, { "DepartmentPaid", Use.StateOnly }, { "DepartmentUnpaid", Use.Away }, { "ConditionChanged", Use.StateOnly },
             { "GiftGiven", Use.Motion }, { "WorksCommissioned", Use.Motion },

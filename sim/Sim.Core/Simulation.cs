@@ -93,6 +93,7 @@ namespace Sim.Core
                 handlers.Add(new Town.RoadWayRules.Repaired());
                 handlers.Add(new Town.TrafficRules.Sanction());
                 handlers.Add(new Town.TrafficRules.Widened());
+                handlers.Add(new Town.TrafficPoliceRules.Begin());
             }
             handlers.AddRange(config.JobHandlers);
             foreach (IJobHandler h in handlers)

@@ -37,7 +37,7 @@ namespace Sim.Content
             if (d.HandOutput <= 0) throw new ContentException(Join(root, "handOutput"), "not above 0");
             if (d.SupervisorWage <= 0) throw new ContentException(Join(root, "supervisorWage"), "not above 0");
             Range(d.SupervisorMinWorkers, 2, 10, Join(root, "supervisorMinWorkers"));
-            Range(d.SupervisorSpan, d.SupervisorMinWorkers, 12, Join(root, "supervisorSpan"));
+            Range(d.SupervisorSpan, d.SupervisorMinWorkers, 30, Join(root, "supervisorSpan"));
             Range(d.OutputPerStar, Fixed.Zero, Fixed.FromRatio(1, 10), Join(root, "outputPerStar"));
             Range(d.RiskHalf, Fixed.Zero, Fixed.One, Join(root, "riskHalf"));
             Range(d.ExpiryHours, 1, 72, Join(root, "expiryHours"));

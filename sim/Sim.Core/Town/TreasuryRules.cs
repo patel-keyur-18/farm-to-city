@@ -182,8 +182,18 @@ namespace Sim.Core.Town
 
         // ---- what the departments need ----
 
-        /// <summary>A line's amount a season at today's prices (spec 021 §3.4).</summary>
+        /// <summary>A line's amount a season at today's prices (spec 021 §3.4); the watchman's lines pay for every post that stands and every watchman in one (ADR 0380).</summary>
         public static long LineAmount(Simulation sim, LineDef line)
+        {
+            long one = OneAmount(sim, line);
+            if (line.Requires == LineRequires.TrafficPolice) return TrafficPoliceRules.For(sim, TrafficPoliceRules.DaysDue(sim));
+            if (line.Civic != CivicDef.Watchman) return one;
+            int n = line.Requires == LineRequires.CivicBuilt ? WatchPostRules.Built(sim) : line.Requires == LineRequires.CivicStaffed ? WatchPostRules.Staffed(sim) : 1;
+            return one * Math.Max(1, n);
+        }
+
+        /// <summary>The line's amount for one building or one person.</summary>
+        internal static long OneAmount(Simulation sim, LineDef line)
         {
             TreasuryDef d = Def(sim);
             long baseAmount;
@@ -216,13 +226,14 @@ namespace Sim.Core.Town
                 case LineRequires.SolarPark: return SolarRules.IsOpen(sim);
                 case LineRequires.College: return CollegeRules.IsOpen(sim);
                 case LineRequires.Hospital: return HospitalRules.IsOpen(sim);
+                case LineRequires.TrafficPolice: return TrafficPoliceRules.DaysDue(sim) > 0;
                 case LineRequires.Clinic: return ClinicStaffed(sim);
                 case LineRequires.ClinicOpen: return ClinicRules.IsOpen(sim);
                 case LineRequires.Road: return RoadRules.IsBuilt(sim);
                 case LineRequires.Policy: return PolicyRules.LineActive(sim, line.Policy);
-                case LineRequires.CivicBuilt: return CivicRules.Built(sim, line.Civic) && !CivicRules.StoodDown(sim, line.Civic);
+                case LineRequires.CivicBuilt: return line.Civic == CivicDef.Watchman ? WatchPostRules.Built(sim) > 0 : CivicRules.Built(sim, line.Civic);
                 case LineRequires.UtilityBuilt: return UtilityRules.LineOn(sim, line.Utility);
-                case LineRequires.CivicStaffed: return CivicRules.Staffed(sim, line.Civic) && CivicRules.Post(sim, line.Civic).Status == PostStatus.InPost;
+                case LineRequires.CivicStaffed: return line.Civic == CivicDef.Watchman ? WatchPostRules.Staffed(sim) > 0 : CivicRules.Staffed(sim, line.Civic) && CivicRules.Post(sim, line.Civic).Status == PostStatus.InPost;
                 case LineRequires.RoadPaved: return RoadWayRules.UpkeepOn(sim, RoadWayRules.WayOf(sim, line));
                 case LineRequires.RoadRenewal: return RoadWayRules.RenewalOn(sim, RoadWayRules.WayOf(sim, line));
                 default: return true;
@@ -336,14 +347,14 @@ namespace Sim.Core.Town
         }
 
         /// <summary>Capital works (spec 021 §3.7): paid from the town's cash to a supplier, kept at cost at 1600 and depreciated at each close.</summary>
-        internal static Commands.RejectReason Commission(Simulation sim, string workId, long gift = 0, bool bond = false, long borrow = 0, int seasons = 0, int lots = 0, int tender = 0)
+        internal static Commands.RejectReason Commission(Simulation sim, string workId, long gift = 0, bool bond = false, long borrow = 0, int seasons = 0, int lots = 0, int tender = 0, int site = -1)
         {
             if (!IsOpen(sim)) return Commands.RejectReason.NoTreasury;
             TownWorkDef work = null;
             foreach (TownWorkDef w in Def(sim).Works) if (w.Id == workId) work = w;
             if (work == null) return Commands.RejectReason.UnknownWork;
             int lane = LaneRules.OfWork(sim, workId);
-            Commands.RejectReason structural = CanCommission(sim, workId);
+            Commands.RejectReason structural = site >= 0 ? Commands.RejectReason.None : CanCommission(sim, workId); // a watchman's further post has its own rules and its own place (ADR 0380)
             if (structural != Commands.RejectReason.None) return structural;
             int utility = UtilityRules.OfWork(sim, workId), enlarging = EnlargeRules.OfWork(sim, workId, out _);
             BuildKindDef made = lane < 0 && ConstructionRules.On(sim) ? ConstructionRules.Def(sim).KindOfWork(workId) : null; // from the Township a civic building takes materials and masons (spec 025 §3.2)
@@ -397,7 +408,7 @@ namespace Sim.Core.Town
             ConflictRules.Add(sim, conflict, workId);
             if (tendered != null) TenderRules.Announce(sim, workId, tendered);
             if (lane >= 0) LaneRules.OnCommissioned(sim, lane);
-            else if (quote != null) ConstructionRules.Start(sim, made.Id, BuildProject.Town, enlarging >= 0 ? EnlargeRules.Tile(sim, enlarging) : utility >= 0 ? UtilityRules.Def(sim, utility).Tile : CivicRules.Def(sim, CivicRules.OfWork(sim, workId)).Tile, 1, -1, quote, cost, 0);
+            else if (quote != null) ConstructionRules.Start(sim, made.Id, BuildProject.Town, site >= 0 ? site : enlarging >= 0 ? EnlargeRules.Tile(sim, enlarging) : utility >= 0 ? UtilityRules.Def(sim, utility).Tile : CivicRules.Def(sim, CivicRules.OfWork(sim, workId)).Tile, 1, -1, quote, cost, 0);
             else if (enlarging >= 0) EnlargeRules.OnCommissioned(sim, enlarging);
             else if (utility >= 0) UtilityRules.OnBuilt(sim, workId);
             else if (HighwayRules.IsWork(sim, workId)) HighwayRules.OnCommissioned(sim, cost);
@@ -664,6 +675,7 @@ namespace Sim.Core.Town
 
             CivicRules.NotePaid(sim, amounts, paid); // spec 023 §3.7: the wages reach the old village; an unpaid post falls vacant
             UtilityRules.NotePaid(sim, paid); // spec 025 §3.1: the collector's wage
+            TrafficPoliceRules.NotePaid(sim, amounts, paid); // ADR 0381: unpaid, they go back to the station before the roads are read
             TrafficRules.AtClose(sim); // spec 053 §3.5: how full each road was, a step at most
             RoadWayRules.AtClose(sim, amounts, paid); // spec 039 §3.2: a road whose upkeep or renewal went unpaid wears a step; a paid renewal resurfaces it
 

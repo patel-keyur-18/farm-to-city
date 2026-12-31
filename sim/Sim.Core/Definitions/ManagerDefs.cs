@@ -3,7 +3,7 @@ using Sim.Core.Maths;
 
 namespace Sim.Core.Definitions
 {
-    /// <summary>One style of manager (spec 028 §3.2): the price, quality and days of stock he sets.</summary>
+    /// <summary>One style of manager (spec 028 §3.2): the price he starts from and the quality he sells.</summary>
     public sealed class ManagerStyleDef
     {
         public string Id { get; internal set; }
@@ -14,9 +14,6 @@ namespace Sim.Core.Definitions
 
         /// <summary>1 standard, 2 good (shops only).</summary>
         public int Quality { get; internal set; }
-
-        /// <summary>Days of stock he puts out (a stall) or of inputs he buys ahead (a maker).</summary>
-        public int StockDays { get; internal set; }
     }
 
     /// <summary>A holding's numbers (<c>managers.json</c> <c>holding</c>): the span, his pay and what buying together saves.</summary>
@@ -61,6 +58,13 @@ namespace Sim.Core.Definitions
 
         /// <summary>Added to his motivation for the season after two misses in a row (spec 015 §3.4: a mood lasts a season).</summary>
         public Fixed MissedMood { get; internal set; }
+
+        /// <summary>How far from his style's price he may go, either way (a share of the reference).</summary>
+        public Fixed PriceSpan { get; internal set; }
+
+        /// <summary>Days of stock put out of a good that keeps: one that loses no more than <see cref="KeepsBelow"/> of itself a day. The rest, one day.</summary>
+        public int KeepDays { get; internal set; }
+        public Fixed KeepsBelow { get; internal set; }
 
         public IReadOnlyList<ManagerStyleDef> Styles { get; internal set; }
 

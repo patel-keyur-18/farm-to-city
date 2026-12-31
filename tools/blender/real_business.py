@@ -1482,26 +1482,6 @@ def mall_shop(o, x0, x1, fy, z, high, sign, stripe, kind, seed):
     o.append(cyl("mallSignMark", 0.0062, 0.0062, 0.0126, (cx - min(w * 0.33, 0.09), fy - 0.0045, zs), paint("sign%x" % sign, sign), segs=20, rot=lie("y")))
 
 
-def small_car(o, x, y, hexv, turn=math.pi / 2):
-    """A parked hatchback: one body, a glasshouse with a painted roof, four wheels, lamps."""
-    n0 = len(o)
-    body, dark = mat("car%x" % hexv, hexv, rough=0.3, grain=0.04), mat("carGlass", 0x26343D, rough=0.1, metal=0.3)
-    o.append(box("carBody", (0.112, 0.050, 0.021), (0, 0, 0.0225), body, bevel=0.0065))
-    o.append(box("carNose", (0.030, 0.047, 0.006), (0.036, 0, 0.0345), body, bevel=0.0028))
-    o.append(box("carGlasshouse", (0.064, 0.0445, 0.020), (-0.014, 0, 0.0405), dark, bevel=0.006))
-    o.append(box("carRoof", (0.046, 0.040, 0.0035), (-0.016, 0, 0.0512), body, bevel=0.0016))
-    for sy in (-1, 1):
-        o.append(box("carPillar", (0.0045, 0.0015, 0.018), (-0.014, sy * 0.0226, 0.0405), body))
-        o.append(ball("carLamp", 0.0046, (0.0545, sy * 0.0175, 0.0265), paint("lampCream", 0xF4ECC8), scale=(0.6, 1.1, 0.8)))
-        o.append(box("carTail", (0.003, 0.009, 0.006), (-0.0555, sy * 0.0185, 0.027), paint("carTail", 0xA82A20)))
-        for dx in (-0.034, 0.034):
-            o.append(cyl("carTyre", 0.0125, 0.0125, 0.009, (dx, sy * 0.0225, 0.0125), rubber(), segs=20, rot=lie("y")))
-            o.append(cyl("carHub", 0.0066, 0.0066, 0.0098, (dx, sy * 0.0225, 0.0125), steel(), segs=14, rot=lie("y")))
-    m = Matrix.Translation((x, y, 0.006)) @ Matrix.Rotation(turn, 4, "Z")
-    for p in o[n0:]:
-        p.matrix_world = m @ p.matrix_world
-
-
 def scooter(o, x, y, hexv):
     """A scooter on its stand, nose to the building."""
     m = mat("scoot%x" % hexv, hexv, rough=0.35, grain=0.05)
@@ -1612,10 +1592,7 @@ def mall_forecourt(o, rnd, stage):
         o.append(box("zebra", (0.013, 0.070, 0.0006), (-0.0625 + i * 0.025, lane_y, z), white))
     for i in range(5):                                         # the bays start past the way in: nothing stands in front of a gate
         o.append(box("bayLine", (0.003, 0.118, 0.0006), (-0.475 + i * 0.076, -0.135, 0.0068), white))
-    for i, c in enumerate((0xB0352B, 0xE9E5DA, None, 0x2F5D8C)):
-        if c is not None:
-            small_car(o, -0.437 + i * 0.076, -0.133, c, turn=math.pi / 2 if i % 2 else -math.pi / 2)
-    small_car(o, 0.27, lane_y, 0xD9A02E, turn=0.0)             # one on its way out
+    # no cars: they drive in, park and leave on the map (US-367; TrafficModel's Forecourt has these bays and gates)
     for i, c in enumerate((0x2F8A57, 0xE6B422, 0x3565A8)):
         scooter(o, -0.155 + i * 0.019, -0.105, c)
 
@@ -1777,9 +1754,9 @@ def model_mall(size, stage):
 
 # ---------------------------------------------------------------- the IT firm (US-355, spec 051 §3.5)
 IT_SIZES = (                                                    # 10, 20 and 40 desks: the office grows wider, then higher, then gains a second block (spec 051 §3.5)
-    dict(w=0.40, floors=2, bays=5, coolers=3, cars=2, scooters=4, wing=0),
-    dict(w=0.54, floors=3, bays=7, coolers=5, cars=3, scooters=6, wing=0),
-    dict(w=0.54, floors=4, bays=7, coolers=6, cars=4, scooters=8, wing=3),
+    dict(w=0.40, floors=2, bays=5, coolers=3, scooters=4, wing=0),
+    dict(w=0.54, floors=3, bays=7, coolers=5, scooters=6, wing=0),
+    dict(w=0.54, floors=4, bays=7, coolers=6, scooters=8, wing=3),
 )
 IT_BASE, IT_STOREY, IT_BACK, IT_D = 0.024, 0.100, 0.262, 0.215
 IT_END, IT_TOWER = 0.062, 0.0                                   # the main block's right end, and the stair tower over the door in line with the gate
@@ -2058,8 +2035,6 @@ def model_it_office(size, stage):
     o.append(box("itPark", (0.312, 0.116, 0.0010), (-0.324, -0.143, 0.0058), tar))
     for i in range(5):
         o.append(box("bayLine", (0.0028, 0.100, 0.0006), (-0.476 + i * 0.076, -0.138, 0.0067), white))
-    for i, c in enumerate((0xE9E5DA, 0xB0352B, 0x2F5D8C, 0xD9A02E)[:z["cars"]]):
-        small_car(o, -0.438 + i * 0.076, -0.136, c, turn=math.pi / 2 if i % 2 else -math.pi / 2)
     sx0, sy0 = -0.110, -0.128
     o.append(box("itStand", (0.104, 0.112, 0.0012), (sx0, sy0, 0.0060), tar))
     for dx in (-0.046, 0.046):
@@ -2113,30 +2088,6 @@ EXPORT_HALL = (-0.500, 0.215)                                   # the goods hall
 EXPORT_OFFICE = (0.255, 0.560)
 EXPORT_FRONT, EXPORT_BACK, EXPORT_H = 0.045, 0.262, 0.150
 EXPORT_DOCKS = (-0.415, -0.265, -0.115, 0.035)                  # one door for each kind of goods
-
-
-def goods_lorry(o, x, y, hexv, turn=-math.pi / 2):
-    """A closed goods lorry: a painted cab, a cream box body with a stripe, six wheels. Its nose points along x turned by `turn`."""
-    n0 = len(o)
-    cab, dark = mat("lorry%x" % hexv, hexv, rough=0.35, grain=0.05), mat("carGlass", 0x26343D, rough=0.1, metal=0.3)
-    cream, frame = paint("lorryBox", 0xEDE6D3), F.iron()
-    o.append(box("lorryFrame", (0.172, 0.040, 0.009), (0, 0, 0.0185), frame))
-    o.append(box("lorryBox", (0.116, 0.060, 0.062), (-0.028, 0, 0.0545), cream, bevel=0.0018))
-    o.append(box("lorryStripe", (0.1164, 0.0606, 0.011), (-0.028, 0, 0.0455), cab))
-    for k in range(5):
-        o.append(box("lorryRib", (0.0014, 0.0610, 0.060), (-0.076 + k * 0.024, 0, 0.0545), paint("lorryRib", 0xD5CBB2)))
-    o.append(box("lorryCab", (0.044, 0.056, 0.048), (0.060, 0, 0.0445), cab, bevel=0.006))
-    o.append(box("lorryScreen", (0.004, 0.047, 0.019), (0.0813, 0, 0.0545), dark))
-    o.append(box("lorryBumper", (0.006, 0.056, 0.008), (0.0835, 0, 0.0235), steel()))
-    for sy in (-1, 1):
-        o.append(box("lorryWindow", (0.021, 0.0015, 0.016), (0.064, sy * 0.0282, 0.0555), dark))
-        o.append(ball("lorryLamp", 0.0048, (0.0835, sy * 0.021, 0.0335), paint("lampCream", 0xF4ECC8), scale=(0.6, 1.1, 0.8)))
-        for dx in (-0.066, -0.040, 0.058):
-            o.append(cyl("lorryTyre", 0.0150, 0.0150, 0.0115, (dx, sy * 0.0255, 0.0150), rubber(), segs=22, rot=lie("y")))
-            o.append(cyl("lorryHub", 0.0075, 0.0075, 0.0125, (dx, sy * 0.0255, 0.0150), steel(), segs=14, rot=lie("y")))
-    m = Matrix.Translation((x, y, 0.006)) @ Matrix.Rotation(turn, 4, "Z")
-    for p in o[n0:]:
-        p.matrix_world = m @ p.matrix_world
 
 
 def cloth_bolts(o, x, y, z, rnd):
@@ -2249,9 +2200,7 @@ def model_export_house(stage):
     cloth_bolts(o, -0.190, EXPORT_FRONT - 0.026, base, rnd)
     for i in range(6):
         o.append(box("riceSack", (0.031, 0.022, 0.020), (0.092 + (i % 3) * 0.033, EXPORT_FRONT - 0.026, base + 0.010 + (i // 3) * 0.0205), jute(0xD0B988), bevel=0.007))
-    # two lorries loading, backed up to the dock; their noses stay clear of the drive
-    goods_lorry(o, EXPORT_DOCKS[0], -0.096, 0xC2542E)
-    goods_lorry(o, EXPORT_DOCKS[2], -0.096, 0x2F6B8F)
+    # no lorries: they back up to the docks on the map (US-367)
     for x in (-0.490, -0.340, -0.190, -0.040, 0.110):
         o.append(box("bayLine", (0.0030, 0.170, 0.0006), (x, -0.104, 0.0067), white))
     # the office: two floors, a terrace, a globe on its sign

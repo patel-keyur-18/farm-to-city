@@ -34,7 +34,7 @@ namespace Sim.View.Tests
         {
             Simulation sim = Situations.Township();
             ActionVm start = BusinessesSheet.Build(ViewKit2.Context(sim)).Lines.Where(l => l.Buttons != null).SelectMany(l => l.Buttons).Single(a => a.Id == "start:restaurant");
-            Assert.That(start.Label, Is.EqualTo("Start a restaurant"));
+            Assert.That(start.Label, Is.EqualTo("Restaurant"));
             Assert.That(start.Enabled, Is.True);
         }
 

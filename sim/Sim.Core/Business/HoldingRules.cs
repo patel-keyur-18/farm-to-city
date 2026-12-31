@@ -10,8 +10,8 @@ using Sim.Core.Time;
 namespace Sim.Core.Business
 {
     /// <summary>
-    /// A general manager over two to four of your businesses (spec 043 §3.6, ADR 0294). Each keeps its own worker or crew. He sets what his style
-    /// says each morning and buys for all of them together: at the close each gets back a share of what it bought from outside since it joined
+    /// A general manager over two to four of your businesses (spec 043 §3.6, ADR 0294). Each keeps its own worker or crew. He sets their days
+    /// as a manager does (<see cref="ManagerChoices"/>) and buys for all of them together: at the close each gets back a share of what it bought from outside since it joined
     /// (by his stars, less for the second, third and fourth). You pay him: a base upfront each season and a share of the group's profit.
     /// </summary>
     public static class HoldingRules
@@ -167,7 +167,7 @@ namespace Sim.Core.Business
 
         // ---- the morning and the close ----
 
-        /// <summary>Once a day, before the stalls fill and the makers start: each business in the group is set by his style.</summary>
+        /// <summary>Once a day, before the stalls fill and the makers start: each business in the group is set as a manager of its own would set it, by the goal you gave him.</summary>
         internal static void Morning(Simulation sim)
         {
             if (!On(sim) || Of(sim) == null) return;
@@ -179,7 +179,7 @@ namespace Sim.Core.Business
             if (h.CitizenId != 0 && (c == null || !c.Living || HouseholdRules.IsElder(sim, c))) { Remove(sim, 0); return; }
             List<Business> members = Members(sim);
             if (members.Count < Def(sim).Minimum) return;
-            foreach (Business b in members) ManagerRules.SetByStyle(sim, b, ManagerRules.Defs(sim).Styles[h.Style]);
+            foreach (Business b in members) ManagerChoices.Set(sim, b, ManagerRules.Defs(sim).Styles[h.Style], h.Target);
         }
 
         /// <summary>At the close, before the manager's share and the tax: what this business gets back for having bought with the others.</summary>

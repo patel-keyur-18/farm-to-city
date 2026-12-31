@@ -31,7 +31,7 @@ Two civic buildings from the Town. The treasury pays a **40% share** and the dis
 | Rule | Police station | Fire station |
 | --- | --- | --- |
 | Place | a public plot in the Town's centre, placed in Preview 42 | the public acre east of the village (tile 301, ADR 0271) |
-| Replaces | **the watchman's post** (the next rung of the safety ladder): while the station is open the post is stood down, not paid and not counted | new, replaces nothing |
+| Replaces | **the watchman's post** (the next rung of the safety ladder): while the station is open no watchman is paid or counted. Every post that stands carries the station's protection to homes within 1,000 m of it, for its upkeep only (ADR 0380) | new, replaces nothing |
 | District price, your town's share | 4,00,000; **1,60,000** | 3,00,000; **1,20,000** |
 | Upkeep (the town's) | 6,000 a season | 5,000 a season |
 | Staff, the district's | **4** constables | **3** firefighters |
@@ -256,7 +256,7 @@ Previewed as artifacts that look exactly like the game before any UI code: **Pre
 
 | ID | Given / When / Then | Test |
 | --- | --- | --- |
-| AC-1 | The police station stands down the watchman's post (no wage, no effect) and its gain is 0.8; from the Town crime gets +1 per 10 residents above 350, at most +30 | `PoliceTests.Replaces`, `Gain`, `CrimeBySize` |
+| AC-1 | The police station sends the watchmen home (no wage), its gain is 0.8 and it reaches homes near their posts too (ADR 0380); from the Town crime gets +1 per 10 residents above 350, at most +30 | `PoliceTests.Replaces`, `Gain`, `CrimeBySize`, `WatchPostTests.Outposts` |
 | AC-2 | A fire on a building within the fire station's reach does 15% (the tower's halving on top); outside it, 35% | `FireStationTests.Reach`, `Damage` |
 | AC-3 | The private clinic adds capacity and households choose by fee, stars, distance and wait | `PrivateClinicTests.Capacity_OverflowComes_AndThePublicQueueShortens`, `Choice_HalfAtTheUsualFee` |
 | AC-4 | A flood is rolled only in the Monsoon, warned 48 hours ahead, never while away; its losses and Prepare and the embankment's cut are as §3.3 | `FloodTests.OnlyInTheMonsoon`, `NeverWhileAway`, `GroundFloorFamilies`, `BusinessesShutAndLoseStock`, `SownFields`, `Embankment`, `PlantsStop` |

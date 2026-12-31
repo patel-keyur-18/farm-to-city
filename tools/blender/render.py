@@ -419,6 +419,8 @@ PEOPLE = {
     "elder_f": dict(sex="f", skin=0xA77150, top=0xEFE4CC, bottom=0xEFE4CC, accent=0x8E2A3F, blouse=0xC9B48A, wear="saree", hair=0xBDB6AC, stoop=8),
     # The founder's wife (spec 035, US-295; Preview 49 B): a turmeric-yellow cotton saree with a red border and a red blouse (answering
     # the founder's red gamchha), sindoor along her parting, head uncovered, hair in a bun.
+    # A traffic constable (US-366): a white shirt, khaki trousers, a brown belt and a white peaked cap, on a small painted stand.
+    "constable": dict(sex="m", skin=0xA06A48, top=0xF4F2EC, bottom=0xA88D58, accent=0x26324E, wear="uniform", head="cap"),
     "wife": dict(sex="f", skin=0xAD7450, top=0xE0A526, bottom=0xE0A526, accent=0xB8202A, blouse=0xB8202A, wear="saree", sindoor=True),
     # The advisors (spec 018 §3.4, US-134), card portraits only. Ramdeen Kaka, the old farmer next door: a white kurta and dhoti,
     # a faded saffron pagdi, a white moustache, a brown shawl over the shoulders.

@@ -19,7 +19,7 @@ namespace Sim.View.Views
         public static readonly string[] Ids = { "watchman", "hall", "playground" };
 
         /// <summary>A row's *Why?* id within a building (<see cref="LineVm.WhyId"/> = building × 100 + this).</summary>
-        public const int Status = 0, Cost = 1, Upkeep = 2, Wage = 3, Who = 4, Reach = 5, Capacity = 6, Effect = 7, Pays = 8, Service = 9, Cash = 10, Keeper = 11, StoodDown = 12;
+        public const int Status = 0, Cost = 1, Upkeep = 2, Wage = 3, Who = 4, Reach = 5, Capacity = 6, Effect = 7, Pays = 8, Service = 9, Cash = 10, Keeper = 11, StoodDown = 12, Posts = 13, Another = 14;
 
         private const string Why = "civic";
 
@@ -34,7 +34,10 @@ namespace Sim.View.Views
             return new LineVm(ctx.Strings.Get(key), value, Why, civic * 100 + row);
         }
 
-        private static string K(int civic, string part) { return "civic." + Ids[civic] + "." + part; }
+        /// <summary>The kind's id ("watchman" for each of his posts).</summary>
+        internal static string Id(int civic) { return Ids[CivicRules.KindOf(civic)]; }
+
+        private static string K(int civic, string part) { return "civic." + Id(civic) + "." + part; }
 
         internal static void Fill(ViewContext ctx, SheetVm vm, int i)
         {
@@ -43,25 +46,38 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             CivicDef d = CivicRules.Def(sim, i);
             CivicPost p = CivicRules.Post(sim, i);
-            if (!p.Built && ConstructionRules.On(sim) && ConstructionRules.OfWork(sim, d.Work) is BuildProject site) // being built (spec 025 §3.2)
+            bool watch = CivicRules.KindOf(i) == CivicDef.Watchman;
+            if (!p.Built && ConstructionRules.On(sim) && ConstructionRules.OnTile(sim, CivicRules.TileOf(sim, i)) is BuildProject site) // being built (spec 025 §3.2)
             {
-                vm.Icon = "place_" + Ids[i] + "_plot";
+                vm.Icon = "place_" + Id(i) + "_plot";
                 vm.Title = s.Get(K(i, "title"));
                 vm.Subtitle = s.Get("build.civicSub");
                 BuildingSheet.Site(ctx, vm, site);
+                if (watch) WatchPostSheet.Section(ctx, vm, i);
                 return;
             }
-            if (p.Built && CivicRules.StoodDown(sim, i)) // the police station covers the town (spec 043 §3.1)
+            if (CivicRules.StoodDown(sim, i) && !p.Built) // the police station came first: its outposts stand beside the roads (ADR 0380)
+            {
+                vm.Title = s.Get(K(i, "title"));
+                vm.Subtitle = s.Get("civic.watchman.noNeed");
+                WatchPostSheet.Section(ctx, vm, i);
+                return;
+            }
+            if (p.Built && CivicRules.StoodDown(sim, i)) // an outpost of the police station (ADR 0380)
             {
                 vm.Icon = "watchman_post";
                 vm.Title = s.Get(K(i, "title"));
                 vm.Subtitle = s.Get("civic.watchman.stoodDown");
                 vm.Lines.Add(Row(ctx, i, "civic.status", s.Get("civic.watchman.stoodStatus"), StoodDown));
-                vm.Lines.Add(Row(ctx, i, "civic.hisWage", s.Get("civic.watchman.notPaid"), StoodDown));
+                vm.Lines.Add(Row(ctx, i, "civic.pays", s.Get("civic.paysValue", "amount", ctx.Fmt.Coins(CivicRules.Upkeep(sim, i))), Pays));
+                vm.Lines.Add(Row(ctx, i, "civic.reach", InReach(ctx, i, d), Reach));
+                WatchPostSheet.Section(ctx, vm, i);
+                if (WatchPostRules.IsExtra(i)) TakeDown(ctx, vm, i);
+                vm.Actions.Add(ActionVm.Open("station", s.Get("civic.watchman.seeStation"), new SheetRequest("Tile", StationRules.Def(sim, StationRules.Police).Tile)));
                 return;
             }
             if (!p.Built) { Plot(ctx, vm, i, d); return; }
-            vm.Icon = Ids[i] == "watchman" ? "watchman_post" : Ids[i] == "hall" ? "community_hall" : "playground";
+            vm.Icon = watch ? "watchman_post" : Id(i) == "hall" ? "community_hall" : "playground";
             vm.Title = s.Get(K(i, "title"));
             bool post = d.HasPost, inPost = p.Status == PostStatus.InPost;
             bool leftUnpaid = p.Hired > 0 && p.LeftUnpaid && p.Status == PostStatus.Vacant;
@@ -100,12 +116,24 @@ namespace Sim.View.Views
             if (i == CivicDef.Hall) FestivalSheet.Section(ctx, vm, FestivalRules.VenueReady(sim, FestivalDef.Hall) ? FestivalDef.Hall : FestivalDef.Square); // spec 026 §3.1: the hall holds festivals
             vm.Lines.Add(LineVm.Header(s.Get("civic.hdrDoes")));
             vm.Lines.Add(Row(ctx, i, K(i, "effect"), EffectText(ctx, i, d, CivicRules.Staffed(sim, i)), Effect));
+            if (watch) WatchPostSheet.Section(ctx, vm, i);
             if (post)
             {
                 if (p.Status == PostStatus.Vacant) vm.Actions.Add(ActionVm.Checked(ctx, "postJob", s.Get("civic.postJob"), s.Get("civic.postJobDetail"), ActionKind.Primary, at => new PostCivicJob(at, i)));
                 if (unpaid || leftUnpaid) vm.Actions.Add(ActionVm.Open("budget", s.Get("civic.openBudget"), new SheetRequest(TreasurySheet.Kind, 0, TreasurySheet.BudgetTab)));
                 if (inPost) vm.Actions.Add(ActionVm.Checked(ctx, "dismiss", s.Get("civic.letGo"), s.Get(K(i, "letGoDetail")), ActionKind.Secondary, at => new DismissStaff(at, i)));
+                if (WatchPostRules.IsExtra(i)) TakeDown(ctx, vm, i);
             }
+        }
+
+        private static void TakeDown(ViewContext ctx, SheetVm vm, int i)
+        {
+            vm.Actions.Add(ActionVm.Checked(ctx, "takeDown", ctx.Strings.Get("watch.takeDown"), ctx.Strings.Get("watch.takeDownDetail"), ActionKind.Secondary, at => new TakeDownWatchPost(at, i)));
+        }
+
+        private static string InReach(ViewContext ctx, int i, CivicDef d)
+        {
+            return ctx.Strings.Get("civic.reachValue", "m", ctx.Fmt.Integer(d.Reach), "in", ctx.Fmt.Integer(HomesInReach(ctx.Sim, i)), "of", ctx.Fmt.Integer(ctx.Sim.State.Citizens.Households.Count));
         }
 
         private static void ReachAndCapacity(ViewContext ctx, SheetVm vm, int i, CivicDef d, bool working)
@@ -113,9 +141,9 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
             if (working && d.Reach < UtilityDef.Whole)
-                vm.Lines.Add(Row(ctx, i, "civic.reach", s.Get("civic.reachValue", "m", ctx.Fmt.Integer(d.Reach), "in", ctx.Fmt.Integer(HomesInReach(sim, i)), "of", ctx.Fmt.Integer(sim.State.Citizens.Households.Count)), Reach));
+                vm.Lines.Add(Row(ctx, i, "civic.reach", InReach(ctx, i, d), Reach));
             else vm.Lines.Add(Row(ctx, i, "civic.reach", ReachText(ctx, d), Reach));
-            vm.Lines.Add(Row(ctx, i, "civic.capacity", working ? s.Get(K(i, "capacityValue"), "cap", ctx.Fmt.Integer(CivicRules.Capacity(sim, i)), "n", ctx.Fmt.Integer(CivicRules.Served(sim, i))) : s.Get(K(i, "capacityShort"), "cap", ctx.Fmt.Integer(d.Capacity)), Capacity));
+            vm.Lines.Add(Row(ctx, i, "civic.capacity", working ? s.Get(CivicRules.KindOf(i) == CivicDef.Watchman && WatchPostRules.Staffed(sim) > 1 ? "watch.capacityValue" : K(i, "capacityValue"), "posts", ctx.Fmt.Integer(WatchPostRules.Staffed(sim)), "cap", ctx.Fmt.Integer(CivicRules.Capacity(sim, i)), "n", ctx.Fmt.Integer(CivicRules.Served(sim, i))) : s.Get(K(i, "capacityShort"), "cap", ctx.Fmt.Integer(d.Capacity)), Capacity));
         }
 
         internal static string ReachText(ViewContext ctx, CivicDef d)
@@ -149,7 +177,7 @@ namespace Sim.View.Views
         internal static Fixed Without(Simulation sim, int i)
         {
             PopulationDefs p = sim.Config.Game.Population;
-            return i == CivicDef.Watchman ? sim.Config.Game.Township.SafetyBase : i == CivicDef.Hall ? p.Belonging : p.Leisure;
+            return CivicRules.KindOf(i) == CivicDef.Watchman ? sim.Config.Game.Township.SafetyBase : i == CivicDef.Hall ? p.Belonging : p.Leisure;
         }
 
         // ---- the plot, before it is commissioned ----
@@ -220,7 +248,7 @@ namespace Sim.View.Views
             int i = (int)(id / 100), row = (int)(id % 100);
             CivicDef d = CivicRules.Def(sim, i);
             CivicPost p = CivicRules.Post(sim, i);
-            string n = CivicSheet.Ids[i];
+            string n = CivicSheet.Id(i);
             WhyVm vm;
             switch (row)
             {
@@ -259,9 +287,9 @@ namespace Sim.View.Views
                     Text(vm, ctx, "why.civic.keeper.text", "leave", ctx.Fmt.Integer(d.LeaveCloses), "hours", ctx.Fmt.Integer(d.StaffHours));
                     return vm;
                 case CivicSheet.Pays:
-                    vm = New(ctx, "why.civic.pays.title", Money(ctx, CivicRules.Upkeep(sim, i) + (p.Status == PostStatus.InPost ? CivicRules.Wage(sim, i) : 0)));
+                    vm = New(ctx, "why.civic.pays.title", Money(ctx, CivicRules.Upkeep(sim, i) + (p.Status == PostStatus.InPost && !CivicRules.StoodDown(sim, i) ? CivicRules.Wage(sim, i) : 0)));
                     Row(vm, ctx, "why.civic.pays.upkeep", Money(ctx, CivicRules.Upkeep(sim, i)));
-                    if (d.HasPost) Row(vm, ctx, "why.civic.pays.wage", Money(ctx, CivicRules.Wage(sim, i)));
+                    if (d.HasPost && p.Status == PostStatus.InPost && !CivicRules.StoodDown(sim, i)) Row(vm, ctx, "why.civic.pays.wage", Money(ctx, CivicRules.Wage(sim, i)));
                     Text(vm, ctx, "why.civic.pays.text");
                     return vm;
                 case CivicSheet.Service:
@@ -286,6 +314,12 @@ namespace Sim.View.Views
                     Row(vm, ctx, "why.civic.effect.service", Pct(ctx, CivicRules.Condition(sim)));
                     Row(vm, ctx, "why.civic.effect.scale", Pct(ctx, CivicRules.Scale(sim, i)));
                     Text(vm, ctx, "why.civic." + n + ".effect.text");
+                    return vm;
+                case CivicSheet.Posts: return WatchPostSheet.CountWhy(ctx);
+                case CivicSheet.Another: return WatchPostSheet.AnotherWhy(ctx);
+                case CivicSheet.StoodDown:
+                    vm = New(ctx, "why.civic.outpost.title", s.Get("civic.watchman.stoodStatus"));
+                    Text(vm, ctx, "why.civic.outpost.text", "m", ctx.Fmt.Integer(d.Reach));
                     return vm;
                 case CivicSheet.Cash:
                     vm = New(ctx, "why.civic.cash.title", Money(ctx, sim.State.Treasury.Cash));

@@ -60,6 +60,7 @@ namespace Game.Editor
                     + "/" + string.Join(",", sim.State.Land.Buildings.FindAll(b => b.TileId == t.Id).ConvertAll(b => b.Def + ":" + b.Pucca + b.Layout)); // houses by kind and layout (US-303)
                 if (sorts.Add(sort)) Queue.Enqueue(new SheetRequest("Tile", t.Id));
             }
+            if (Sim.Core.Town.CivicRules.On(sim)) foreach (var w in sim.State.Township.Posts) if (w.Tile >= 0) { Queue.Enqueue(new SheetRequest("Tile", w.Tile)); Queue.Enqueue(new SheetRequest("Tile", w.Tile, WatchPostSheet.RoadArg)); } // the watchman's further posts (ADR 0380)
             foreach (var p in sim.Config.Game.Map.Places) if (p.Kind.EndsWith("_plot", System.StringComparison.Ordinal)) Queue.Enqueue(new SheetRequest("Tile", p.Tile)); // every public building's page (US-346)
             _running = true;
             _at = EditorApplication.timeSinceStartup + 0.5;

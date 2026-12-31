@@ -190,19 +190,6 @@ namespace Sim.Core.Business
             return Commands.CommandResult.Ok;
         }
 
-        /// <summary>A manager's style sets the preset nearest to its price factor (spec 028 §3.2, gap 5): what the style says about prices, in a centre's own presets.</summary>
-        internal static void SetNearest(Simulation sim, Business b, Fixed factor)
-        {
-            TuitionDef d = Def(sim, b);
-            Fixed best = d.Presets[0], gap = Fixed.FromInt(100);
-            foreach (Fixed p in d.Presets)
-            {
-                Fixed g = p > factor ? p - factor : factor - p;
-                if (g < gap) { gap = g; best = p; }
-            }
-            b.PriceFactor = best;
-        }
-
         // ---- the evening ----
 
         /// <summary>The last hour of a batch: its pupils pay the day's fee and use the day's books. Called in each open hour; nothing on a day the centre is shut.</summary>
@@ -258,12 +245,13 @@ namespace Sim.Core.Business
         // ---- the plan ----
 
         /// <summary>The pupils a new centre could expect now: your children whose family can pay, and the old village's, at the starting stars' take-up, up to its places.</summary>
-        public static int Expected(Simulation sim, TuitionDef d, Fixed factor)
+        /// <param name="b">A centre that stands: its own pupils may come back, at its stars; or null for a new one.</param>
+        public static int Expected(Simulation sim, TuitionDef d, Fixed factor, Business b = null)
         {
             long fee = FeeAt(sim, d, factor);
             if (fee <= 0 || sim.State.Citizens == null) return 0;
             int yours = 0;
-            HashSet<long> taken = Enrolled(sim, null);
+            HashSet<long> taken = Enrolled(sim, b);
             foreach (Household x in sim.State.Citizens.Households)
             {
                 long left = x.Schooling;
@@ -276,8 +264,8 @@ namespace Sim.Core.Business
                     left -= fee;
                 }
             }
-            int cohort = System.Math.Max(0, CohortAfford(sim, d, fee) - CohortTaken(sim, null));
-            return System.Math.Min(d.Capacity, (int)(Fixed.FromInt(yours + cohort) * TakeUp(d, d.StartStars)).FloorToLong());
+            int cohort = System.Math.Max(0, CohortAfford(sim, d, fee) - CohortTaken(sim, b));
+            return System.Math.Min(d.Capacity, (int)(Fixed.FromInt(yours + cohort) * TakeUp(d, b?.Stars ?? d.StartStars)).FloorToLong());
         }
 
         /// <summary>A season of tuition at the pupils the town would send today (at the reference fee), against the wage, the books, repairs, wear and interest.</summary>

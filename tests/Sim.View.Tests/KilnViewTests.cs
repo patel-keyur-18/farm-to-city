@@ -41,8 +41,8 @@ namespace Sim.View.Tests
             Simulation sim = Situations.Township();
             SheetVm vm = BusinessesSheet.Build(ViewKit2.Context(sim));
             ActionVm start = vm.Lines.Where(l => l.Buttons != null).SelectMany(l => l.Buttons).Single(a => a.Id == "start:brick_kiln");
-            Assert.That(start.Label, Is.EqualTo("Start a brick kiln"));
-            Assert.That(start.Detail, Does.StartWith("Kiln and yard "));
+            Assert.That(start.Label, Is.EqualTo("Brick kiln"));
+            Assert.That(start.Detail, Does.StartWith("From "));
             Assert.That(start.Enabled, Is.True);
         }
 
@@ -55,11 +55,11 @@ namespace Sim.View.Tests
             Assert.That(vm.Title, Is.EqualTo("A brick kiln: the market"));
             Assert.That(vm.Lines.Select(l => l.Label), Is.EqualTo(new[]
             {
-                "Bricks the town's builds wait for", "The trader sells the town a day", "The trader would take your bricks a day", "Kiln fuel", "A kiln hand's wage", "It fires", "Kiln and yard",
+                "Where it goes", "Bricks the town's builds wait for", "The trader sells the town a day", "The trader would take your bricks a day", "Kiln fuel", "A kiln hand's wage", "It fires", "Kiln and yard",
             }));
-            Assert.That(vm.Lines[1].Value, Does.StartWith("2,000 at "));
-            Assert.That(vm.Lines[3].Value, Does.Contain("0.4 kg a brick"));
-            Assert.That(vm.Lines[5].Value, Is.EqualTo("not in the Monsoon"));
+            Assert.That(vm.Lines[2].Value, Does.StartWith("2,000 at "));
+            Assert.That(vm.Lines[4].Value, Does.Contain("0.4 kg a brick"));
+            Assert.That(vm.Lines[6].Value, Is.EqualTo("not in the Monsoon"));
             AssertWhys(sim, vm);
         }
 

@@ -359,10 +359,10 @@ namespace Sim.View.Views
             Simulation sim = ctx.Sim;
             foreach (int civic in new[] { CivicDef.Hall, CivicDef.Watchman })
             {
-                if (!CivicRules.On(sim) || CivicRules.Post(sim, civic).Status != PostStatus.InPost) continue;
+                if (!CivicRules.On(sim) || (civic == CivicDef.Watchman ? WatchPostRules.Staffed(sim) == 0 : CivicRules.Post(sim, civic).Status != PostStatus.InPost)) continue;
                 foreach (LineDef line in TreasuryRules.Def(sim).Lines)
                     if (line.Civic == civic && line.Requires == LineRequires.CivicStaffed && TreasuryRules.LineActive(sim, line))
-                        return " " + ctx.Strings.Get(civic == CivicDef.Hall ? "planner.spareCaretaker" : "planner.spareWatchman", "wage", ctx.Fmt.Coins(TreasuryRules.LineAmount(sim, line)));
+                        return " " + ctx.Strings.Get(civic == CivicDef.Hall ? "planner.spareCaretaker" : WatchPostRules.Staffed(sim) > 1 ? "planner.spareWatchmen" : "planner.spareWatchman", "n", ctx.Fmt.Integer(WatchPostRules.Staffed(sim)), "wage", ctx.Fmt.Coins(TreasuryRules.LineAmount(sim, line)));
             }
             return "";
         }

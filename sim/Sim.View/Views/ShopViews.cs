@@ -471,7 +471,7 @@ namespace Sim.View.Views
             int quality = b.Quality;
             Fixed factor = b.PriceFactor;
             string unit = t.Kind == ShopKind.Sweets ? "Kg" : t.Kind == ShopKind.Chai ? "Cup" : BazaarRules.Is(t.Kind) ? "Piece" : null;
-            var price = new LineVm(s.Get(set ? "shop.price" : "shop.price" + (unit ?? "s")), ShopWords.Price(ctx, t.Kind, factor), "shopPrice", id) { Icon = "coin" };
+            var price = new LineVm(s.Get(set ? "shop.price" : "shop.price" + (unit ?? "s")), set ? Capital(ShopWords.Price(ctx, t.Kind, factor)) : ShopWords.Price(ctx, t.Kind, factor), "shopPrice", id) { Icon = "coin" };
             if (!set)
             {
                 var levels = new List<Fixed>(ShopRules.Defs(sim).PricePresets);
@@ -482,7 +482,7 @@ namespace Sim.View.Views
                 {
                     Fixed pick = level;
                     string off = PriceOff(ctx, level);
-                    price.Tabs.Add(Pick("price:" + level.Raw, unit == null ? char.ToUpperInvariant(off[0]) + off.Substring(1) : PriceNumber(ctx, t.Kind, level), unit == null ? null : off, at => new SetShop(at, id, pick, quality)));
+                    price.Tabs.Add(Pick("price:" + level.Raw, unit == null ? Capital(off) : PriceNumber(ctx, t.Kind, level), unit == null ? null : off, at => new SetShop(at, id, pick, quality)));
                 }
                 price.TabOn = "price:" + factor.Raw;
             }
@@ -511,7 +511,7 @@ namespace Sim.View.Views
                 foreach (int g in t.Products)
                 {
                     string good = sim.Config.Game.Market.Goods[g].Id;
-                    vm.Lines.Add(KgADay(ctx, g, b.Mix[g], BusinessSheet.MixPresets(sim, t, g, b.TileId), "recipeMix", id, false, v => at => new SetMix(at, id, good, v)));
+                    vm.Lines.Add(KgADay(ctx, g, b.Mix[g], BusinessSheet.MixPresets(sim, t, g, b.TileId), "recipeMix", id, set, v => at => new SetMix(at, id, good, v)));
                 }
             if (ShopRules.Stocked(t))
             {
@@ -523,6 +523,8 @@ namespace Sim.View.Views
                 }
             }
         }
+
+        private static string Capital(string words) { return char.ToUpperInvariant(words[0]) + words.Substring(1); }
 
         /// <summary>One choice on a row of them; the one in use is the row's <see cref="LineVm.TabOn"/>.</summary>
         internal static ActionVm Pick(string id, string label, string detail, Func<long, Command> make) { return new ActionVm(id, label, detail, ActionKind.Secondary, true, null, make); }

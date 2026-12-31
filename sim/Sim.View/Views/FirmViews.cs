@@ -15,7 +15,7 @@ namespace Sim.View.Views
         public const string Why = "firm";
 
         public const int Pool = 1, Mine = 2, Theirs = 3, Outside = 4, LastMine = 5, LastTheirs = 6, LastOutside = 7, Crew = 8, Size = 9, Council = 10, LastCouncil = 11,
-            RateOwn = 30, RateBuilders = 31, RateOutside = 32, Speed = 33, Plot = 34, SizeRow = 35;
+            RateOwn = 30, RateBuilders = 31, RateOutside = 32, Speed = 33, SizeRow = 35;
 
         /// <summary>"Small: 6 workers, 240 mason-days a season".</summary>
         public static string SizeText(ViewContext ctx, BusinessTypeDef t, int size)
@@ -36,7 +36,6 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("firm.rateBuilders"), s.Get("firm.perDay", "rate", ctx.Fmt.Coins(MarketRules.Indexed(sim, f.RateBuilders))), Why, type * 100L + RateBuilders) { Icon = "coin" });
             vm.Lines.Add(new LineVm(s.Get("firm.rateOutside"), s.Get("firm.perDay", "rate", ctx.Fmt.Coins(MarketRules.Indexed(sim, f.RateOutside))), Why, type * 100L + RateOutside) { Icon = "coin" });
             vm.Lines.Add(new LineVm(s.Get("firm.speed"), s.Get("firm.speedValue", "n", ctx.Fmt.Integer(f.Speed)), Why, type * 100L + Speed));
-            vm.Lines.Add(new LineVm(s.Get("mill.needsPlot"), s.Get("firm.needsPlotValue"), Why, type * 100L + Plot) { Icon = "field" });
             vm.Lines.Add(LineVm.Header(s.Get("mill.chooseSize")));
             for (int z = 0; z < t.Crew.Sizes.Count; z++)
             {
@@ -177,13 +176,9 @@ namespace Sim.View.Views
                     vm = New(ctx, "why.firm.outside.title", ctx.Fmt.Coins(MarketRules.Indexed(sim, f.RateOutside)));
                     Text(vm, ctx, "why.firm.outside.text", "rate", ctx.Fmt.Coins(MarketRules.Indexed(sim, f.RateOutside)));
                     return vm;
-                case Speed:
+                default: // Speed
                     vm = New(ctx, "why.firm.speed.title", ctx.Fmt.Integer(f.Speed));
                     Text(vm, ctx, "why.firm.speed.text", "n", ctx.Fmt.Integer(f.Speed));
-                    return vm;
-                default:
-                    vm = New(ctx, "why.firm.plot.title", "");
-                    Text(vm, ctx, "why.firm.plot.text");
                     return vm;
             }
         }

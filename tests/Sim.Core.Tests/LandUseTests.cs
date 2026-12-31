@@ -356,6 +356,40 @@ namespace Sim.Core.Tests
     /// <summary>AC-10.</summary>
     public class EstateTests
     {
+        // ADR 0379: from the Town new industry goes on the estate only; before it, on your own industrial land; what stands there stays and grows.
+        [Test]
+        public void Only_The_Estate_From_The_Town()
+        {
+            Simulation sim = Uses.Township();
+            CashTo(sim, 20_000_000 * Coin);
+            string own = Uses.Own(sim, Uses.Clear(sim, i => sim.Config.Game.Map.Parcels[i].Tiles.Count > 1 && LandUseRules.Missing(sim, i, PlotNeed.Road) == PlotNeed.None));
+            Ok(sim, new ZoneParcel(Uses.T(sim), own, Zone.Industrial));
+            sim.State.Land.Buildings.Add(new Building { Id = sim.State.Land.NextBuildingId++, Def = sim.Config.Game.Buildings.ToList().FindIndex(b => b.Id == "borewell"), TileId = Uses.Tile(sim, own) });
+            int[] acres = sim.Config.Game.Map.Parcels[Uses.Id(sim, own)].Tiles.ToArray();
+            Assert.That(LandUseRules.EstateOnly(sim), Is.False);
+            Ok(sim, new FoundBusiness(Uses.T(sim), "construction_firm", acres[acres.Length - 1], 3_000_000 * Coin, false));
+            Business.Business firm = sim.State.Businesses.Businesses.Last();
+            sim.AdvanceTo(firm.ReadyAt + 60);
+
+            sim.State.Era.Current = sim.Config.Game.Onboarding.Eras.ToList().FindIndex(e => e.Id == "town");
+            Assert.That(LandUseRules.EstateOnly(sim), Is.True);
+            var types = Business.BusinessRules.Defs(sim).Types;
+            foreach (var t in types.Where(t => t.Use == (int)Zone.Industrial))
+            {
+                foreach (int tile in acres) Assert.That(LandUseRules.CanFound(sim, t, tile), Is.EqualTo(RejectReason.EstateOnly), t.Id);
+                Assert.That(LandUseRules.CanFound(sim, t, Uses.Tile(sim, "est1")), Is.EqualTo(RejectReason.None).Or.EqualTo(RejectReason.PlotNotReady), t.Id);
+            }
+            string field = Uses.Own(sim, Uses.Clear(sim, i => Uses.Name(sim, i) != own));
+            Assert.That(sim.Execute(new ZoneParcel(Uses.T(sim), field, Zone.Industrial)).Reason, Is.EqualTo(RejectReason.EstateOnly));
+            Assert.That(sim.Execute(new FoundBusiness(Uses.T(sim), "truck_company", Uses.Tile(sim, field), 3_000_000 * Coin, false)).Accepted, Is.False);
+            // What stands there works on and is made larger where it is.
+            Assert.That((firm.Status, LandUseRules.BeforePlan(sim, firm)), Is.EqualTo((Business.BusinessStatus.Open, false)));
+            Ok(sim, new EnlargeBusiness(Uses.T(sim), firm.Id, 1));
+            // And on the estate a leased plot takes it.
+            Ok(sim, new LeaseEstatePlot(Uses.T(sim), "est1"));
+            Ok(sim, new FoundBusiness(Uses.T(sim), "truck_company", Uses.Tile(sim, "est1"), 3_000_000 * Coin, false));
+        }
+
         [Test]
         public void Lease()
         {

@@ -226,6 +226,11 @@ namespace Sim.View.Tests
                     Assert.That(line, Is.EqualTo("It already stands, and these families live outside its reach."), thing);
                     continue;
                 }
+                if (topic == PetitionDef.Watchman && CivicRules.Built(sim, CivicDef.Watchman)) // it stands with nobody in it (ADR 0380)
+                {
+                    Assert.That(line, Is.EqualTo("A post near these families is being built or has nobody in it. Once it has its watchman, they are answered."), thing);
+                    continue;
+                }
                 int near = asking.Count(x =>
                 {
                     Building h = sim.State.Land.Buildings.Find(b => b.Id == x.HomeId);

@@ -400,15 +400,18 @@ namespace Sim.Core.Business
         /// <summary>What a worker of usual skill works in the type's usual day, in grams or millilitres of its inputs: the plan's day.</summary>
         public static long UsualDay(BusinessTypeDef t) { return t.GramsPerHour * (t.CloseHour - t.OpenHour); }
 
-        /// <summary>What the dairy can work in a day as it stands: its worker's rate over its hours, and the night shift's over the night's. A manager's mis-set day is not counted: that milk is the cost of the mistake.</summary>
-        public static long DayWork(Simulation sim, Business b)
+        /// <summary>What the dairy can work in a day as it stands: its worker's rate over its hours, and the night shift's over the night's. A manager's mis-set day is not counted here (<see cref="MilkADay"/> takes less that day).</summary>
+        public static long DayWork(Simulation sim, Business b) { return DayWork(sim, b, b.CloseHour - b.OpenHour); }
+
+        /// <summary>The same in a day of <paramref name="hours"/>.</summary>
+        internal static long DayWork(Simulation sim, Business b, int hours)
         {
             Worker night = NightRules.Active(sim, b) ? NightRules.Of(sim, b) : null;
-            return Rate(sim, b, null) * (b.CloseHour - b.OpenHour) + (night == null ? 0 : Rate(sim, b, night) * NightRules.Hours(sim));
+            return Rate(sim, b, null) * hours + (night == null ? 0 : Rate(sim, b, night) * NightRules.Hours(sim));
         }
 
-        /// <summary>The milk a business takes a day, millilitres: what you set, and at a dairy never more than it can work that day, so none is bought to go sour (ADR 0376). A tea stall's is what you set.</summary>
-        public static long MilkADay(Simulation sim, Business b) { return TypeOf(sim, b).IsShop ? b.OwnPerDay : System.Math.Min(b.OwnPerDay, DayWork(sim, b)); }
+        /// <summary>The milk a business takes a day, millilitres: what you set, and at a dairy never more than it can work that day, so none is bought to go sour (ADR 0376): on a day its manager got wrong, half (ADR 0378). A tea stall's is what you set.</summary>
+        public static long MilkADay(Simulation sim, Business b) { return TypeOf(sim, b).IsShop ? b.OwnPerDay : System.Math.Min(b.OwnPerDay, ManagerRules.Scale(sim, b, DayWork(sim, b))); }
 
         /// <summary>What a dairy makes of its mix in a day with the milk it takes: its recipes in order, as far as its worker's time goes.</summary>
         public static long[] MakesADay(Simulation sim, Business b) { return DairyDay(sim, TypeOf(sim, b), b.Mix, b.OwnPerDay, DayWork(sim, b), b.BuyFromMarket, out long _); }
@@ -891,7 +894,7 @@ namespace Sim.Core.Business
             return ManagerRules.Scale(sim, b, Rate(sim, b, by)); // a mis-set day makes only part of it (spec 028 §3.2)
         }
 
-        private static long Rate(Simulation sim, Business b, Worker by)
+        internal static long Rate(Simulation sim, Business b, Worker by)
         {
             BusinessTypeDef t = TypeOf(sim, b);
             Worker w = by ?? HiredWorker(sim, b);
@@ -1379,6 +1382,8 @@ namespace Sim.Core.Business
         {
             var taken = new long[available.Length];
             if (sim.State.Businesses == null) return taken;
+            ManagerRules.Morning(sim); // a manager orders the milk for the day he sets (once a day, whichever comes first)
+            HoldingRules.Morning(sim);
             var kinds = sim.Config.Game.Livestock.Animals;
             // A dairy farm's morning first: its milk goes where your herd's does, after your herd's (ADR 0280).
             Business farm = sim.State.Businesses.Businesses.Find(x => x.Status == BusinessStatus.Open && x.Dairy != null);

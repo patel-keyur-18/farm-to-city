@@ -66,7 +66,7 @@ Everything is Fixed-point (ADR 0018). Money is in 1/100 coin and indexed by the 
 
 *Why these numbers:* three families is about a tenth of a Township's first households, so a few neighbours can be heard; being ignored costs half of what keeping a promise earns, and breaking one costs more than doing nothing, because a broken promise is worse than silence.
 
-**On screen (ADR 0311, Preview 60).** A waiting petition's row says what leaving it unanswered costs. The Promise sheet says how many of the asking families a hall, watchman's post, playground or water tower would reach from its plot.
+**On screen (ADR 0311, Preview 60).** A waiting petition's row says what leaving it unanswered costs. The Promise sheet says how many of the asking families a hall, watchman's post, playground or water tower would reach from its plot. Once the first watchman's post stands, it says instead how many the best place for another would reach, and its button starts choosing one (ADR 0380).
 
 **Warnings and news (ADR 0336).** Two days and one day before a close that would break a promise, or end an unanswered petition, a short message and a phone note say so. The bell shows a promise through its last season with the time left, what missing it costs (and, from the Town, that it costs votes) and the way to the plot. How a petition ended (answered, kept, broken, unanswered) is a short message at once, a row on the away card, a phone note, and a line in the bell for a day. Under a rival chair none of these show: they answer petitions.
 
@@ -109,7 +109,7 @@ Five scores, each 0–100, read at every close from named parts (a part is 0–1
 | Rule | Behaviour | Bounds |
 | --- | --- | --- |
 | **The Safety part** | The Township's Safety part (spec 023 §3.7) becomes `1 − crimeAt(home) ÷ 100`, where `crimeAt(home) = crime − watchmanGain × 100 × effect(home)` (floor 0). With crime 50 this is today's 0.5, rising to 1.0 in reach of a staffed watchman, so a town of no change plays as before. Before the watchman's post is built the part is not counted (as today). | 0–1 |
-| **Jobs and fair wages are cheaper** | Each working-age adult put into work lowers `unemployed%`; a rising floor wage (policy) lowers the ratio. The watchman reaches only his reach and his capacity. | |
+| **Jobs and fair wages are cheaper** | Each working-age adult put into work lowers `unemployed%`; a rising floor wage (policy) lowers the ratio. Each watchman reaches only his post's reach and adds only his capacity; the town may have 4 posts (ADR 0380). | |
 | **Land value** | A term is added to an acre's land value: +0.02 for every 10 points of `crimeAt` under 50, −0.02 for every 10 over 50, at most ±0.10 (spec 024's list; "no crime yet" ends). | ±0.10 |
 | **Overlay** | The crime overlay (spec 024 §3.8) lights up: one hue, five steps by `crimeAt`; a tap shows the acre's number with a *Why?*. | |
 | **Events** | A season's crime is read, never rolled: no theft is simulated, no loss to anyone's cash (Phase 3 keeps crime as a pressure on happiness and land value, not a random loss). | |

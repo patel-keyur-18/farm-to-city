@@ -114,25 +114,7 @@ namespace Sim.View.Views
             var vm = new SheetVm { Icon = "business", Title = s.Get("businesses.title"), Subtitle = s.Get("businesses.subtitle") };
             BusinessDefs d = BusinessRules.Defs(sim);
             if (d == null || sim.State.Businesses == null) return vm;
-            var buttons = new List<ActionVm>();
-            // By era, so a kind added later sits with its era's (types are saved by index: new ones go last in content).
-            var order = new List<int>();
-            for (int era = 0; order.Count < d.Types.Count; era++)
-                for (int i = 0; i < d.Types.Count; i++) if (d.Types[i].Era == era) order.Add(i);
-            foreach (int i in order)
-            {
-                BusinessTypeDef t = d.Types[i];
-                bool open = BusinessRules.Unlocked(sim, t);
-                string locked = s.Get("businesses.locked." + sim.Config.Game.Onboarding.Eras[t.Era].Id);
-                var a = new ActionVm("start:" + t.Id, s.Get(BusinessWords.Key(ctx, "businesses.start", t), "name", BusinessWords.InSentence(ctx, t)),
-                    s.Get(BusinessWords.Key(ctx, "businesses.startDetail", t), "cost", ctx.Fmt.Coins(BusinessRules.Cost(sim, t, t.IsShop ? 0 : -1))), ActionKind.Open, open, open ? null : locked, null,
-                    new SheetRequest("BusinessResearch", i)) { Icon = t.Id };
-                if (open && ExitSheet.Again(ctx, t) is string again) a = new ActionVm(a.Id, a.Label, again, ActionKind.Open, true, null, null, a.Opens) { Icon = t.Id, LooksLocked = true }; // its page still opens and says why
-                buttons.Add(a);
-            }
-            // Three to a row: six in one row left each a letter wide (Sprint 16, the shops).
-            for (int i = 0; i < buttons.Count; i += 3)
-                vm.Lines.Add(new LineVm(null, null) { Buttons = buttons.GetRange(i, System.Math.Min(3, buttons.Count - i)) });
+            BusinessWhere.AddList(ctx, vm);
             vm.Lines.Add(LineVm.Header(s.Get("businesses.yours")));
             int n = 0;
             foreach (Business b in sim.State.Businesses.Businesses)
@@ -153,7 +135,14 @@ namespace Sim.View.Views
     public static class BusinessResearchSheet
     {
         /// <summary>The kind's market page; with a line on top and its plans waiting for a year after you sold one (ADR 0373).</summary>
-        public static SheetVm Build(ViewContext ctx, int type) { return ExitSheet.Waiting(ctx, Market(ctx, type), BusinessRules.Defs(ctx.Sim).Types[type]); }
+        public static SheetVm Build(ViewContext ctx, int type)
+        {
+            BusinessTypeDef t = BusinessRules.Defs(ctx.Sim).Types[type];
+            SheetVm vm = Market(ctx, type);
+            LineVm where = BusinessWhere.Row(ctx, t, type); // first the land it needs (ADR 0379)
+            if (where != null) vm.Lines.Insert(0, where);
+            return ExitSheet.Waiting(ctx, vm, t);
+        }
 
         private static SheetVm Market(ViewContext ctx, int type)
         {
@@ -363,18 +352,19 @@ namespace Sim.View.Views
         }
     }
 
-    /// <summary>Where a business may stand (spec 016 §3.3 step 4): every owned farm acre, lit where it may, the reason where not.</summary>
+    /// <summary>Where a business may stand (spec 016 §3.3 step 4): every owned farm acre (for industry from the Town, the estate's plots), lit where it may, the reason where not.</summary>
     public static class BusinessPlacement
     {
         public static List<HutPlaceVm> Places(ViewContext ctx, int type)
         {
             var list = new List<HutPlaceVm>();
             Simulation sim = ctx.Sim;
+            bool estate = Sim.Core.Town.LandUseRules.EstateOnly(sim) && BusinessWhere.Of(BusinessRules.Defs(sim).Types[type]) == BusinessWhere.Ground.Industry; // then only the estate's plots are asked
             foreach (Tile t in sim.State.Land.Tiles)
             {
                 Parcel p = sim.State.Land.Parcels[t.ParcelId];
-                bool plot = t.Terrain == Terrain.Estate && (p.Owned || p.EstateLease != 0);
-                if (!plot && (t.Terrain != Terrain.Farm || !p.Owned)) continue;
+                bool plot = t.Terrain == Terrain.Estate && (estate || p.Owned || p.EstateLease != 0);
+                if (!plot && (estate || t.Terrain != Terrain.Farm || !p.Owned)) continue;
                 string reason = ReasonFor(ctx, t.Id, type);
                 list.Add(new HutPlaceVm { TileId = t.Id, Allowed = reason == null, Reason = reason });
             }
@@ -398,6 +388,7 @@ namespace Sim.View.Views
             if (r == RejectReason.None) return t.Acres == 2 && BusinessRules.Beside(sim, tileId) < 0 ? ctx.Strings.Get("place.twoAcres") : null;
             int parcel = sim.State.Land.Tiles[tileId].ParcelId;
             var s = ctx.Strings;
+            if (r == RejectReason.EstateOnly) return ctx.Reject(r);
             if (r == RejectReason.PlotNotReady)
             {
                 Sim.Core.Town.PlotNeed missing = Sim.Core.Town.LandUseRules.Missing(sim, parcel, (Sim.Core.Town.PlotNeed)t.Needs);
@@ -486,6 +477,7 @@ namespace Sim.View.Views
             else if (tab == Settings) AddSettings(ctx, vm, b, t);
             else if (tab == Books) BusinessBooksSheet.AddBooks(ctx, vm, b);
             else AddToday(ctx, vm, b, t);
+            if (tab != Settings) ManagerDaySheet.Mark(ctx, vm, b); // the Supply page's milk and buying, the IT firm's desks
             return vm;
         }
 
@@ -661,7 +653,13 @@ namespace Sim.View.Views
             if (!t.Headless) BenefitSheet.AddSection(ctx, vm, b.Id); // spec 028 §3.8: what it gives its workers; a truck company has no head to give them to
             if (!t.IsMall) WorkplaceSheet.AddSection(ctx, vm, b.Id); // spec 028 §3.9: what each rule needs here
             BenefitSheet.AddNight(ctx, vm, b); // and a night shift when the day shift can't keep up
-            ManagerSheet.MarkSet(ctx, vm, b); // what he sets each morning is no longer yours to change
+            // What a manager sets each morning is no longer yours to change: one section under his own, as a shop has (Preview 95).
+            List<LineVm> set = ManagerDaySheet.Mark(ctx, vm, b, true);
+            if (set.Count == 0 || t.IsHotel || t.IsHardware) return;
+            vm.Lines.RemoveAll(set.Contains);
+            int at = System.Math.Max(0, vm.Lines.FindIndex(l => l.IsHeader && l.Label == ctx.Strings.Get("exit.section"))); // no worth shown: the day leads
+            vm.Lines.InsertRange(at, set);
+            vm.Lines.Insert(at, LineVm.Header(ctx.Strings.Get("shop.dayHeader")));
         }
 
         /// <summary>A shop's (Preview 65 A, ADR 0324): the day's choices, marketing, the manager (first once he runs it) and benefits; its cash, worth, selling and closing last.</summary>
@@ -683,7 +681,7 @@ namespace Sim.View.Views
                 vm.Lines.Add(new LineVm(s.Get("shophouse.moveRow"), s.Get("shophouse.moveRowValue"))
                     { Action = ActionVm.Open("moveShop", s.Get("shophouse.move"), new SheetRequest(ShopMoveSheet.Kind, b.Id)) });
             AddClose(ctx, vm, b, t);
-            ManagerSheet.MarkSet(ctx, vm, b);
+            ManagerDaySheet.Mark(ctx, vm, b, true);
         }
 
         private static void AddSettingsCore(ViewContext ctx, SheetVm vm, Business b, BusinessTypeDef t)
@@ -735,7 +733,7 @@ namespace Sim.View.Views
             long ownNow = b.OwnPerDay;
             bool market = b.BuyFromMarket;
             int open = b.OpenHour, close = b.CloseHour;
-            var feeLine = new LineVm(s.Get("business.fee"), ctx.Fmt.PricePerKg(fee * sim.State.Market.PriceIndex), "businessFee", b.Type);
+            var feeLine = new LineVm(s.Get("business.fee"), ctx.Fmt.PricePerKg(fee * sim.State.Market.PriceIndex), "businessFee", 1000 + b.Id);
             feeLine.Action = ActionVm.Checked(ctx, "fee", s.Get("business.change"), ctx.Fmt.PricePerKg(nextFee * sim.State.Market.PriceIndex), ActionKind.Secondary,
                 at => new SetBusiness(at, id, open, close, nextFee, ownNow, market));
             vm.Lines.Add(feeLine);
@@ -784,7 +782,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             long id = b.Id;
             // A dairy in a large town: its mix asks for more than its worker has time for (ADR 0376). A recipe earlier in the list is made first.
-            long[] makes = t.TakesMilk && Milk(sim, b) > BusinessRules.DayWork(sim, b) ? BusinessRules.MakesADay(sim, b) : null;
+            long[] makes = t.TakesMilk && !ManagerSheet.Sets(ctx, b) && Milk(sim, b) > BusinessRules.DayWork(sim, b) ? BusinessRules.MakesADay(sim, b) : null;
             int first = -1;
             foreach (int p in t.Products)
             {

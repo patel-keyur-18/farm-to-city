@@ -552,6 +552,12 @@ namespace Sim.View.Views
         public int[] CivicTile { get; internal set; } = { -1, -1, -1 };
         public int[] CivicStage { get; internal set; } = { 0, 0, 0 };
 
+        /// <summary>The crossings where traffic police stand now (ADR 0381), each with an acre of the road they were posted on: by day, and in weather people go out in.</summary>
+        public System.Collections.Generic.List<(int Tile, int Road)> TrafficPolice { get; } = new System.Collections.Generic.List<(int, int)>();
+
+        /// <summary>The watchman's further posts (ADR 0380) by the road acre each stands beside: 1 being built, 2 standing.</summary>
+        public System.Collections.Generic.Dictionary<int, int> WatchPosts { get; } = new System.Collections.Generic.Dictionary<int, int>();
+
         /// <summary>The utilities' plots (spec 025 §3.1, spec 042 §3.5) and their stage: 0 the plot, 1 being built, 2 standing, 3 switched off (the generator once the grid is in). The recycling yard has no plot of its own: it shows on the post's acre once started.</summary>
         public int[] UtilityTile { get; internal set; } = { -1, -1, -1, -1, -1, -1, -1, -1 };
         public int[] UtilityStage { get; internal set; } = new int[Sim.Core.Definitions.UtilityDef.Count];
@@ -595,8 +601,11 @@ namespace Sim.View.Views
         public bool TruckHere { get; internal set; }
         public bool VanHere { get; internal set; }
 
-        /// <summary>Your buses on the roads they serve (spec 039 §3.6): one a bus while it runs, halfway along its road, as a pair of acres that gives its heading.</summary>
+        /// <summary>Your buses on the roads they serve (spec 039 §3.6): one a bus while it runs, by two acres of its road; it drives up and down there (US-367).</summary>
         public List<(int From, int To)> Buses { get; } = new List<(int From, int To)>();
+
+        /// <summary>What the moving traffic goes by (US-367, ADR 0382): how much of it, each road's word, and whose visitors drive in.</summary>
+        public TrafficVm Traffic { get; } = new TrafficVm();
 
         /// <summary>The cattle acre, or null when the map has none.</summary>
         public CattleAcreVm Cattle { get; internal set; }
@@ -847,6 +856,7 @@ namespace Sim.View.Views
                     if (burningBusiness != null && burningBusiness.TileId >= 0) map.Fires.Add(new FireVm { TileId = burningBusiness.TileId, BusinessId = burningBusiness.Id });
                 }
             map.WeatherKeepsIn = MapIndoors.Rain(map.Weather) || MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, map.Hour);
+            PlaceTrafficPolice(sim, map); // ADR 0381
             AddSchool(ctx, map);
             AddClinic(ctx, map);
             AddEmbankment(ctx, map);
@@ -860,6 +870,7 @@ namespace Sim.View.Views
             // Nobody works on a festival's day, nor in a storm, the heat's midday or a frost morning: the machines stay parked (spec 034 §3.4).
             bool ploughing = AddMachines(sim, map, FestivalHours(ctx, map) || MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, map.Hour));
             map.SecondCattle = SecondCattleAcre(sim, map.SecondOfDay, ploughing, animalsIn);
+            MapTraffic.Fill(sim, map); // ADR 0382: after the businesses, the buses and the crossings
             return map;
         }
 
@@ -1090,6 +1101,40 @@ namespace Sim.View.Views
             return t.Terrain == Terrain.Road || t.Terrain == Terrain.Highway || t.Terrain == Terrain.Lane && Sim.Core.Town.LaneRules.BuiltLane(sim, tile) || sim.Config.Game.Map.Parcels[t.ParcelId].Id == EstateStreet;
         }
 
+        /// <summary>Where a road's traffic police stand: at a crossing with another of the six roads, a different one for each road.</summary>
+        private static void PlaceTrafficPolice(Simulation sim, MapVm map)
+        {
+            if (!Sim.Core.Town.TrafficPoliceRules.On(sim) || map.WeatherKeepsIn || map.SecondOfDay < 7 * 3600 || map.SecondOfDay >= 19 * 3600) return;
+            MapDef def = sim.Config.Game.Map;
+            for (int road = 0; road < Sim.Core.Town.RoadWayRules.Count(sim); road++)
+            {
+                if (!Sim.Core.Town.TrafficPoliceRules.Working(sim, road)) continue;
+                var own = Sim.Core.Town.RoadWayRules.Def(sim).Roads[road].Tiles;
+                int at = -1;
+                foreach (int t in own)
+                    foreach (var (dx, dy) in new[] { (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    {
+                        int c = def.TileAt(def.X(t) + dx, def.Y(t) + dy);
+                        if (at < 0 && c >= 0 && Meets(sim, map, def, c, road) && !map.TrafficPolice.Exists(p => p.Tile == c)) at = c;
+                    }
+                map.TrafficPolice.Add((at >= 0 ? at : own[own.Count / 2], own[0]));
+            }
+        }
+
+        /// <summary>The acre is a crossing where this road and another of the six meet.</summary>
+        private static bool Meets(Simulation sim, MapVm map, MapDef def, int c, int road)
+        {
+            int links = map.Tiles[c].RoadLinks;
+            if ((links & 3) == 0 || (links & 12) == 0) return false;
+            bool mine = false, other = false;
+            foreach (var (dx, dy) in new[] { (0, 0), (1, 0), (-1, 0), (0, 1), (0, -1) })
+            {
+                int n = def.TileAt(def.X(c) + dx, def.Y(c) + dy), r = n < 0 ? -1 : Sim.Core.Town.RoadWayRules.OfTile(sim, n);
+                if (r == road) mine = true; else if (r >= 0) other = true;
+            }
+            return mine && other;
+        }
+
         private const string EstateStreet = "est_street";
 
         /// <summary>A road acre's arms, named as its picture's (tools/blender/render_real.py): 1 = x+1, 2 = x−1, 4 = y−1 (to the upper right on screen), 8 = y+1 (to the lower left). To every road beside it, and on through the map's edge.</summary>
@@ -1136,7 +1181,7 @@ namespace Sim.View.Views
                 if (b.Pitch < 0 && b.House == 0) map.Tiles[b.TileId].Business = true; // a pitch is the village's square, not your acre; a shop-house is the house's
                 // A storm, the heat's midday or a frost morning keeps them inside (spec 034 §3.4); an open shop keeps its people out at night.
                 bool inside = MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, hour);
-                if (working && !inside && !t.IsIt && !t.IsExport) AddWorker(sim, b, map); // an office's people are at their desks: nobody stands on its drive, nor on the export house's
+                if (working && !inside && !t.IsIt && !t.IsExport && !t.IsMall) AddWorker(sim, b, map); // nobody stands on the drive of an office, the export house or the mall: vehicles come and go there (US-367)
                 if (inside) continue;
                 if (working && t.IsShop && b.LastArrivals > 0) // spec 017 §7: customers at the counter while it's serving, under its awning in light rain
                 {
@@ -1206,7 +1251,7 @@ namespace Sim.View.Views
             if (Sim.Core.Town.ConstructionRules.On(sim)) // a civic building being made shows its site on its plot
                 foreach (Sim.Core.Town.BuildProject bp in sim.State.Township.Projects)
                 {
-                    if (bp.Owner != Sim.Core.Town.BuildProject.Town) continue;
+                    if (bp.Owner != Sim.Core.Town.BuildProject.Town || bp.Road > 0 || Sim.Core.Town.WatchPostRules.At(sim, bp.Tile) >= 0) continue; // never a site on a road: not while it is paved, and a watchman's further post has its own on the verge (ADR 0380)
                     float progress = bp.Working ? 1f - (bp.ReadyAt - ctx.Now) / (float)System.Math.Max(1, bp.ReadyAt - bp.StartedAt) : 0f;
                     map.HouseSites.Add(new ConstructionVm { Id = -bp.Id, TileId = bp.Tile, Progress = progress < 0 ? 0 : progress > 1 ? 1 : progress });
                 }
@@ -1519,6 +1564,8 @@ namespace Sim.View.Views
                 map.CivicTile[i] = Sim.Core.Town.CivicRules.Def(sim, i).Tile;
                 map.CivicStage[i] = Sim.Core.Town.CivicRules.Post(sim, i).Built ? 2 : 0;
             }
+            foreach (int i in Sim.Core.Town.WatchPostRules.All(sim))
+                if (Sim.Core.Town.WatchPostRules.IsExtra(i)) map.WatchPosts[Sim.Core.Town.CivicRules.TileOf(sim, i)] = Sim.Core.Town.CivicRules.Post(sim, i).Built ? 2 : 1;
             if (Sim.Core.Town.UtilityRules.Defs(sim) == null) return;
             for (int u = 0; u < Sim.Core.Definitions.UtilityDef.Count; u++)
             {

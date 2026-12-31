@@ -133,7 +133,7 @@ namespace Sim.Core.Town
                 if (PolicyRules.CanEnact(sim, (PolicyId)p) == RejectReason.None && PolicyRules.Enact(sim, (PolicyId)p) == RejectReason.None) added++;
 
             if (CivicRules.On(sim))
-                for (int i = 0; i < CivicDef.Count; i++) if (CivicRules.CanPost(sim, i) == RejectReason.None) CivicRules.PostJob(sim, i); // public posts kept filled
+                for (int i = 0; i < CivicRules.End(sim); i++) if (CivicRules.CanPost(sim, i) == RejectReason.None) CivicRules.PostJob(sim, i); // public posts kept filled
 
             string work = StartDue(sim) ? StartItem(sim, r) : null;
             if (work != null) s.LastStart = now;

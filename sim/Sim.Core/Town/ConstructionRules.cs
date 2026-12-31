@@ -500,7 +500,7 @@ namespace Sim.Core.Town
                 int enlarged = EnlargeRules.OfWork(sim, work, out _);
                 if (enlarged >= 0) EnlargeRules.OnBuilt(sim, enlarged);
                 else if (UtilityRules.OfWork(sim, work) >= 0) UtilityRules.OnBuilt(sim, work);
-                else CivicRules.OnCommissioned(sim, work, p.Paid);
+                else CivicRules.OnCommissioned(sim, work, p.Paid, p.Tile);
             }
             else ZoningRules.FinishHomes(sim, p);
             sim.Emit(new BuildFinished(t, p.Id, p.Kind, p.Owner, p.Tile));

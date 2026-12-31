@@ -42,7 +42,6 @@ namespace Sim.View.Views
             Row(vm, ctx, "why.managerStyle.price", st.PriceFactor == Fixed.One ? ctx.Strings.Get("manager.priceAt") : st.PriceFactor < Fixed.One
                 ? ctx.Strings.Get("manager.priceUnder", "pct", Pct(ctx, Fixed.One - st.PriceFactor)) : ctx.Strings.Get("manager.priceOver", "pct", Pct(ctx, st.PriceFactor - Fixed.One)));
             Row(vm, ctx, "why.managerStyle.quality", ShopWords.Quality(ctx, st.Quality, false));
-            Row(vm, ctx, "why.managerStyle.stock", ctx.Fmt.Integer(st.StockDays));
             vm.Footnote = ctx.Strings.Get("why.managerStyle.foot");
             return vm;
         }
@@ -83,6 +82,8 @@ namespace Sim.View.Views
             Text(vm, ctx, "why.managerTarget.profit", "pct", Pct(ctx, d.ProfitGoalRise - Fixed.One));
             Text(vm, ctx, "why.managerTarget.growth", "pct", Pct(ctx, d.GrowthGoalRise - Fixed.One));
             Text(vm, ctx, "why.managerTarget.first");
+            if (b != null && m != null && ManagerDaySheet.HasChoices(BusinessRules.TypeOf(sim, b))) Text(vm, ctx, m.Mgr.Target == ManagerTarget.Growth ? "why.managed.growth" : "why.managed.profit", "name", ManagerWords.Name(ctx, m));
+            Text(vm, ctx, "why.managerTarget.from");
             Text(vm, ctx, "why.managerTarget.miss");
             vm.Footnote = ctx.Strings.Get("why.managerTarget.foot");
             return vm;

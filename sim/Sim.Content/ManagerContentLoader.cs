@@ -13,7 +13,7 @@ namespace Sim.Content
         {
             const string root = "managers";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "wageOfRole", "wageProfitShare", "starPoints", "missDay", "missOutput", "profitGoalRise", "growthGoalRise", "missedMood", "holding", "styles");
+            OnlyFields(o, root, "wageOfRole", "wageProfitShare", "starPoints", "missDay", "missOutput", "profitGoalRise", "growthGoalRise", "missedMood", "priceSpan", "keepDays", "keepsBelow", "holding", "styles");
             var def = new ManagersDef
             {
                 WageOfRole = Number(Required(o, root, "wageOfRole"), Join(root, "wageOfRole")),
@@ -23,7 +23,13 @@ namespace Sim.Content
                 ProfitGoalRise = Number(Required(o, root, "profitGoalRise"), Join(root, "profitGoalRise")),
                 GrowthGoalRise = Number(Required(o, root, "growthGoalRise"), Join(root, "growthGoalRise")),
                 MissedMood = Number(Required(o, root, "missedMood"), Join(root, "missedMood")),
+                PriceSpan = Number(Required(o, root, "priceSpan"), Join(root, "priceSpan")),
+                KeepDays = Int(Required(o, root, "keepDays"), Join(root, "keepDays")),
+                KeepsBelow = Number(Required(o, root, "keepsBelow"), Join(root, "keepsBelow")),
             };
+            Range(def.PriceSpan, Fixed.Zero, Fixed.FromRatio(1, 4), Join(root, "priceSpan"));
+            Range(def.KeepDays, 1, 7, Join(root, "keepDays"));
+            Range(def.KeepsBelow, Fixed.Zero, Fixed.One, Join(root, "keepsBelow"));
             Range(def.WageOfRole, Fixed.Zero, Fixed.FromInt(2), Join(root, "wageOfRole"));
             Range(def.WageProfitShare, Fixed.Zero, Fixed.One, Join(root, "wageProfitShare"));
             Range(def.StarPoints, 10, 50, Join(root, "starPoints"));
@@ -49,16 +55,14 @@ namespace Sim.Content
             {
                 string at = Index(Join(root, "styles"), i);
                 JObject s = Object(sarr[i], at);
-                OnlyFields(s, at, "id", "nameKey", "priceFactor", "quality", "stockDays");
+                OnlyFields(s, at, "id", "nameKey", "priceFactor", "quality");
                 var style = new ManagerStyleDef
                 {
                     Id = String(Required(s, at, "id"), Join(at, "id")), NameKey = String(Required(s, at, "nameKey"), Join(at, "nameKey")),
                     PriceFactor = Number(Required(s, at, "priceFactor"), Join(at, "priceFactor")), Quality = Int(Required(s, at, "quality"), Join(at, "quality")),
-                    StockDays = Int(Required(s, at, "stockDays"), Join(at, "stockDays")),
                 };
                 Range(style.PriceFactor, Fixed.FromRatio(1, 2), Fixed.FromInt(2), Join(at, "priceFactor"));
                 Range(style.Quality, 1, 2, Join(at, "quality"));
-                Range(style.StockDays, 1, 7, Join(at, "stockDays"));
                 foreach (ManagerStyleDef x in styles) if (x.Id == style.Id) throw new ContentException(Join(at, "id"), "'" + style.Id + "' is listed twice");
                 styles.Add(style);
             }

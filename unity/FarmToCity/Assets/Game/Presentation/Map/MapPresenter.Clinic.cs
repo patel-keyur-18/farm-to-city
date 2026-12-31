@@ -42,6 +42,48 @@ namespace Game.Presentation.Map
             }
         }
 
+        private readonly System.Collections.Generic.Dictionary<int, int> _watchStage = new System.Collections.Generic.Dictionary<int, int>();
+
+        /// <summary>The watchman's further posts (ADR 0380): a small cabin on the road's verge, facing the road, its walls half up while it is built. They are places like the village's, so a tap opens their page.</summary>
+        private void RefreshWatchPosts(MapVm map)
+        {
+            foreach (System.Collections.Generic.KeyValuePair<int, int> p in map.WatchPosts)
+            {
+                if (_watchStage.TryGetValue(p.Key, out int stage) && stage == p.Value) continue;
+                RemoveWatchPost(p.Key);
+                bool rows = AlongRows(map, p.Key);
+                string name = "village_watch_post_" + (p.Value == 2 ? "" : "building_") + (rows ? "s" : "e");
+                _places[p.Key] = NewRenderer(name, SpriteBank.Rendered(name), WatchPostAt(p.Key, rows), AcreOrder(p.Key, rows ? VergeBehind : VergeBeside));
+                _watchStage[p.Key] = p.Value;
+            }
+            foreach (int tile in new System.Collections.Generic.List<int>(_watchStage.Keys)) if (!map.WatchPosts.ContainsKey(tile)) RemoveWatchPost(tile);
+        }
+
+        private void RemoveWatchPost(int tile)
+        {
+            if (!_watchStage.Remove(tile)) return;
+            Destroy(_places[tile].gameObject);
+            _places.Remove(tile);
+        }
+
+        // Near a corner of the acre, so the post is clear of every road that meets there.
+        private static readonly Vector2 VergeBehind = new Vector2(-0.3f, 0.38f), VergeBeside = new Vector2(-0.38f, 0.3f);
+
+        /// <summary>The road here runs along the map's rows (or crosses one that does).</summary>
+        private static bool AlongRows(MapVm map, int tile) { return (map.Tiles[tile].RoadLinks & 3) != 0; }
+
+        private Vector3 WatchPostAt(int tile, bool rows) { return OnAcre(tile, rows ? VergeBehind : VergeBeside); }
+
+        /// <summary>The post's ghost where it will stand beside this road acre; anywhere else in the acre's middle, red.</summary>
+        public void ShowWatchPostGhost(MapVm map, int tile, bool allowed)
+        {
+            bool rows = AlongRows(map, tile);
+            PlaceGhost(SpriteBank.Rendered("village_watch_post_" + (rows ? "s" : "e")), 2.2f, allowed ? WatchPostAt(tile, rows) : TileCentre(tile), tile, allowed); // larger than it will be: the map is far out here
+            if (!allowed) return;
+            _ghost.color = Color.white; // among the lit places: in its own colours, on a gold acre
+            _ghostRing.color = new Color(1f, 0.8f, 0.15f, 1f);
+        }
+
         private void RefreshClinic(MapVm map)
         {
             if (map.ClinicTile >= 0 && map.ClinicStage != _clinicStage && _places.TryGetValue(map.ClinicTile, out SpriteRenderer c))
@@ -136,6 +178,7 @@ namespace Game.Presentation.Map
                     if (_places.TryGetValue(map.UtilityTile[u], out SpriteRenderer w)) w.sprite = SpriteBank.Rendered(name);
                     else _places[map.UtilityTile[u]] = NewRenderer(name, SpriteBank.Rendered(name), TileCentre(map.UtilityTile[u]), Order(map.UtilityTile[u], _width, 45, 0f)); // the plants' plots show from the Town
                 }
+            RefreshWatchPosts(map);
             RefreshEnlarged(map);
         }
 

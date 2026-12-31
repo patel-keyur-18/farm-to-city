@@ -121,7 +121,7 @@ namespace Sim.Core.Town
                 case SolarPark: whole = SolarRules.Share(sim); break;
                 case College: whole = CollegeRules.Share(sim); break;
                 case Hospital: whole = HospitalRules.Share(sim); break;
-                default: whole = CivicRules.Cost(sim, CivicOf(i)); break;
+                default: whole = CivicRules.Cost(sim, CivicOf(i)) * (i == Watchman ? Math.Max(1, WatchPostRules.Built(sim)) : 1); break; // every post at once (ADR 0380)
             }
             return whole;
         }

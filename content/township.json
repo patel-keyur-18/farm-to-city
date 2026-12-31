@@ -81,7 +81,7 @@
   "upgrade": { "puccaMinLandValue": 1.15, "puccaRent": 7000 },
   "zoning": { "familiesPerAcre": 2, "homesPerAcre": 2, "worksPerClose": 2, "permitFee": 0.02, "turnedAwayMax": 16 },
   "civic": {
-    "watchman": { "place": "watchman_plot", "work": "watchman_post", "upkeepLine": "watchmanPost", "wageLine": "watchman", "reach": 1000, "capacity": 300, "gain": 0.5, "staffHours": 24, "leaveCloses": 2 },
+    "watchman": { "place": "watchman_plot", "work": "watchman_post", "upkeepLine": "watchmanPost", "wageLine": "watchman", "reach": 1000, "capacity": 300, "gain": 0.5, "staffHours": 24, "leaveCloses": 2, "posts": 4 },
     "hall": { "place": "hall_plot", "work": "community_hall", "upkeepLine": "hall", "wageLine": "caretaker", "reach": 100000, "capacity": 600, "gain": 0.2, "staffHours": 24, "leaveCloses": 2 },
     "playground": { "place": "playground_plot", "work": "playground", "upkeepLine": "playground", "reach": 100000, "capacity": 150, "gain": 0.3, "staffHours": 0, "leaveCloses": 2 }
   },

@@ -34,8 +34,8 @@ namespace Sim.View.Tests
         {
             Simulation sim = Situations.Township();
             ActionVm start = BusinessesSheet.Build(ViewKit2.Context(sim)).Lines.Where(l => l.Buttons != null).SelectMany(l => l.Buttons).Single(a => a.Id == "start:tuition");
-            Assert.That(start.Label, Is.EqualTo("Start a tuition centre"));
-            Assert.That(start.Detail, Does.StartWith("Classroom and benches "));
+            Assert.That(start.Label, Is.EqualTo("Tuition centre"));
+            Assert.That(start.Detail, Does.StartWith("From "));
             Assert.That(start.Enabled, Is.True);
         }
 
@@ -45,9 +45,9 @@ namespace Sim.View.Tests
         {
             Simulation sim = Situations.Owned();
             SheetVm vm = BusinessResearchSheet.Build(ViewKit2.Context(sim), TypeOf(sim));
-            Assert.That(vm.Lines.Select(l => l.Label), Is.EqualTo(new[] { "Children whose families would pay", "The fee a pupil pays a season", "Places", "A tutor's wage", "Classes run", "Classroom and benches" }));
-            Assert.That(vm.Lines[0].Value, Does.EndWith("aged 7–17"));
-            Assert.That(vm.Lines[2].Value, Does.StartWith("40 · 2 batches of 20"));
+            Assert.That(vm.Lines.Select(l => l.Label), Is.EqualTo(new[] { "Where it goes", "Children whose families would pay", "The fee a pupil pays a season", "Places", "A tutor's wage", "Classes run", "Classroom and benches" }));
+            Assert.That(vm.Lines[1].Value, Does.EndWith("aged 7–17"));
+            Assert.That(vm.Lines[3].Value, Does.StartWith("40 · 2 batches of 20"));
             AssertWhys(sim, vm);
         }
 
