@@ -165,6 +165,15 @@ namespace Sim.Core.Town
             return (HouseRules.IsHouse(sim, b) && !b.Builders) || sim.Config.Game.Buildings[b.Def].Id == HomeBuildingId; // a builder's house is the builder's bill (ADR 0388)
         }
 
+        /// <summary>Every home that pays the house tax: yours with your own, the builders' and the old village's. A flat is a home, and so is a shop-house's shop.</summary>
+        public static int Homes(Simulation sim)
+        {
+            int n = CohortRules.Joined(sim) ? CohortRules.Households(sim) : 0;
+            foreach (Building b in sim.State.Land.Buildings)
+                n += HouseRules.IsHouse(sim, b) ? Bills(b) : sim.Config.Game.Buildings[b.Def].Id == HomeBuildingId ? 1 : 0;
+            return n;
+        }
+
         /// <summary>What the builders are billed for their houses at a rate, by the same rule as yours, and for how many homes (ADR 0388).</summary>
         public static long BuildersBill(Simulation sim, Fixed rate, out int homes)
         {

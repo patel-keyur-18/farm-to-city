@@ -205,6 +205,7 @@ namespace Sim.Core.Town
                 case Definitions.LineAmount.Policy: return PolicyRules.Cost(sim, (PolicyId)line.Policy);
                 case Definitions.LineAmount.RoadUpkeep: return RoadWayRules.Upkeep(sim, RoadWayRules.WayOf(sim, line));
                 case Definitions.LineAmount.RoadRenewal: return RoadWayRules.RenewalCost(sim, RoadWayRules.WayOf(sim, line));
+                case Definitions.LineAmount.PerHome: return MarketRules.Indexed(sim, line.Amount) * TaxRules.Homes(sim);
                 default: baseAmount = line.Amount; break;
             }
             long amount = EnlargeRules.OnLine(sim, line, MarketRules.Indexed(sim, baseAmount));

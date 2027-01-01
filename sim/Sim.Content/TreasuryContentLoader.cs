@@ -58,7 +58,7 @@ namespace Sim.Content
             {
                 string p = Index(Join(root, "lines"), i);
                 JObject l = Object(ls[i], p);
-                OnlyFields(l, p, "id", "department", "kind", "amount", "requires", "civic", "utility", "road");
+                OnlyFields(l, p, "id", "department", "kind", "amount", "perHome", "requires", "civic", "utility", "road");
                 string id = UniqueId(l, p, ids);
                 ids.Add(id);
                 string dep = String(Required(l, p, "department"), Join(p, "department"));
@@ -81,7 +81,7 @@ namespace Sim.Content
                 }
                 else
                 {
-                    source = LineAmount.Fixed;
+                    source = l["perHome"] != null && Bool(l["perHome"], Join(p, "perHome")) ? LineAmount.PerHome : LineAmount.Fixed;
                     amount = Money(a, Join(p, "amount"));
                     if (amount <= 0) throw new ContentException(Join(p, "amount"), "must be above 0");
                 }

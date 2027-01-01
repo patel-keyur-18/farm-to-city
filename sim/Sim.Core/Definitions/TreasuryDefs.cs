@@ -23,6 +23,9 @@ namespace Sim.Core.Definitions
 
         /// <summary>A named road's renewal: its open acres × the renewal an acre.</summary>
         RoadRenewal = 6,
+
+        /// <summary>The line's own <c>amount</c> for every home in the town: streets, their lights and cleaning (ADR 0388).</summary>
+        PerHome = 7,
     }
 
     /// <summary>When a line exists (spec 021 §3.4's "Opens with").</summary>
