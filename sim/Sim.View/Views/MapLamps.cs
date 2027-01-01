@@ -23,8 +23,8 @@ namespace Sim.View.Views
     }
 
     /// <summary>
-    /// The street lamps the town pays for (ADR 0388, Preview 104): along the village lane and every paved road from end to end, by the public buildings, a few among the houses, so that none is far from one and every group of them has its own, and a few in the old village's streets. A picture only, no state: they stand
-    /// from the day the treasury pays for the streets, are lit from 19:00 to 6:00, and as many stay dark as Roads goes short.
+    /// The street lamps the town pays for (ADR 0388, Preview 104): along the village lane, every paved road and the district's highway from end to end, by the public buildings, a few among the houses, so that none is far from one and every group of them has its own, and a few in the old village's streets. A picture only, no state: they stand
+    /// from the day the treasury pays for the streets, are lit from 19:00 to 6:00, and as many of the town's stay dark as Roads goes short.
     /// </summary>
     public static class MapLamps
     {
@@ -62,13 +62,13 @@ namespace Sim.View.Views
             foreach (Building b in sim.State.Land.Buildings)
                 if (b.TileId >= 0 && !home[b.TileId] && HouseRules.IsHouse(sim, b)) { home[b.TileId] = true; houses.Add(b.TileId); }
 
-            // Whether a road's acre has lamps, asked of its road: the town's paved ones and the village lane; not the district's highway, nor a dirt road.
+            // Whether a road's acre has lamps, asked of its road: the town's paved ones and the village lane; not a dirt road. The highway has the district's.
             bool Lights(int tile) { int way = RoadWayRules.OfTile(sim, tile); return way >= 0 && (RoadWayRules.Paved(sim, way) || sim.Config.Game.Roads.Roads[way].Id == MainStreet); }
             bool Road(int x, int y) { int n = m.TileAt(x, y); return n >= 0 && (map.Tiles[n].Kind == TileKind.Road || map.Tiles[n].LaneBuilt); }
 
             bool night = Night(map.Hour);
             long service = TreasuryRules.State(sim).Condition[TreasuryRules.RoadsDepartment].MulRatio(100, 1).RoundToLong();
-            void Put(int tile, float x, float y, string arm) { map.Lamps.Add(new LampVm { TileId = tile, X = x, Y = y, Arm = arm, Lit = night && (tile * 37 + 11) % 100 < service }); }
+            void Put(int tile, float x, float y, string arm, bool district = false) { map.Lamps.Add(new LampVm { TileId = tile, X = x, Y = y, Arm = arm, Lit = night && (district || (tile * 37 + 11) % 100 < service) }); }
 
             var open = new Dictionary<int, string>(); // the public buildings' acres and plots
             foreach (PlaceDef p in m.Places) if (Public(p.Kind)) open[p.Tile] = p.Kind;
@@ -83,6 +83,13 @@ namespace Sim.View.Views
                     if (t.Avenue) { Put(t.Id, 0f, 0f, LampVm.Avenue); continue; }
                     bool far = (t.X + t.Y) % 2 == 0;
                     if (across) Put(t.Id, 0f, far ? 0.28f : -0.28f, far ? "yb" : "y"); else Put(t.Id, far ? 0.28f : -0.28f, 0f, far ? "xb" : "x");
+                }
+                else if (t.Kind == TileKind.Highway)
+                {
+                    // The highway runs along the map's rows: lit by the district, whatever the town can pay; none where a road of the town meets it or its junction stands.
+                    if (Road(t.X, t.Y - 1) || Road(t.X, t.Y + 1) || t.Landmark != null) continue;
+                    bool far = (t.X + t.Y) % 2 == 0;
+                    Put(t.Id, 0f, far ? 0.28f : -0.28f, far ? "yb" : "y", true);
                 }
                 else if (open.TryGetValue(t.Id, out string kind))
                 {

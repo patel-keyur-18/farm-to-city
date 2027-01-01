@@ -87,7 +87,7 @@ namespace Sim.View.Tests
                 Assert.That(map.Lamps.Any(l => map.Tiles[l.TileId].Place == kind), Is.False, kind);
         }
 
-        // The owner's town (2027-01-01): a paved road is lit from end to end, however far the homes are, a dirt road and the highway not at all; and each group of houses has a lamp beside it.
+        // The owner's town (2027-01-01): a paved road is lit from end to end, however far the homes are, a dirt road not at all; the highway as well, by the district; and each group of houses has a lamp beside it.
         [Test]
         public void EveryPavedRoad_AndEachGroupOfHouses()
         {
@@ -102,7 +102,8 @@ namespace Sim.View.Tests
             MapVm map = Map(sim);
             Whole(map, lane, true);
             Whole(map, farm, false);
-            Assert.That(map.Lamps.Any(l => map.Tiles[l.TileId].Kind == TileKind.Highway), Is.False, "the district's");
+            var highway = map.Tiles.Where(t => t.Kind == TileKind.Highway).ToList();
+            Assert.That(highway.Count(t => map.Lamps.Any(l => l.TileId == t.Id)), Is.GreaterThanOrEqualTo(highway.Count - 3), "the highway too, but where a road meets it");
             Assert.That(RoadWayRules.Paved(sim, main), Is.EqualTo(map.Lamps.Any(l => sim.Config.Game.Roads.Roads[main].Tiles.Contains(l.TileId))));
 
             typeof(RoadWayState).GetProperty("Status").SetValue(RoadWayRules.Of(sim, farm), WayStatus.Paved);
@@ -141,10 +142,11 @@ namespace Sim.View.Tests
             Assert.That(night.Lamps.All(l => l.Lit), Is.True);
             Assert.That(sim.State.ComputeHash(), Is.EqualTo(hash));
             sim.State.Treasury.Condition[TreasuryRules.RoadsDepartment] = Sim.Core.Maths.Fixed.FromRatio(1, 2);
-            int n = night.Lamps.Count, lit = Map(sim).Lamps.Count(l => l.Lit);
+            int n = night.Lamps.Count(l => night.Tiles[l.TileId].Kind != TileKind.Highway), lit = Map(sim).Lamps.Count(l => l.Lit && night.Tiles[l.TileId].Kind != TileKind.Highway);
             Assert.That(lit, Is.InRange(n / 4, 3 * n / 4));
             sim.State.Treasury.Condition[TreasuryRules.RoadsDepartment] = Sim.Core.Maths.Fixed.Zero;
-            Assert.That(Map(sim).Lamps.Any(l => l.Lit), Is.False);
+            MapVm poor = Map(sim);
+            Assert.That(poor.Lamps.Where(l => l.Lit).All(l => poor.Tiles[l.TileId].Kind == TileKind.Highway), Is.True, "only the district's highway is lit in a town that pays nothing");
             Assert.That(new[] { 18, 19, 23, 0, 5, 6 }.Select(MapLamps.Night), Is.EqualTo(new[] { false, true, true, true, true, false }));
         }
     }
