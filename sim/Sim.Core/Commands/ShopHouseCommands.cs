@@ -27,13 +27,16 @@ namespace Sim.Core.Commands
         protected override CommandResult ApplyAt(Simulation sim) { return Town.ShopHouseRules.Renew(sim, BuildingId, Choice); }
     }
 
-    /// <summary>Moves a shop of yours to a shop-house or a pitch, the same business (spec 037 §3.5, ADR 0289).</summary>
+    /// <summary>Moves a shop of yours to a shop-house, a pitch or an acre of yours, the same business (spec 037 §3.5, ADR 0289, ADR 0387).</summary>
     public sealed class MoveShop : TimedCommand
     {
         public long BusinessId { get; }
         public long House { get; }
         public int Pitch { get; }
-        public MoveShop(long at, long businessId, long house, int pitch = -1) : base(at) { BusinessId = businessId; House = house; Pitch = pitch; }
-        protected override CommandResult ApplyAt(Simulation sim) { return Business.BusinessRules.Move(sim, BusinessId, House, Pitch); }
+
+        /// <summary>The acre of yours, or −1.</summary>
+        public int Tile { get; }
+        public MoveShop(long at, long businessId, long house, int pitch = -1, int tile = -1) : base(at) { BusinessId = businessId; House = house; Pitch = pitch; Tile = tile; }
+        protected override CommandResult ApplyAt(Simulation sim) { return Business.BusinessRules.Move(sim, BusinessId, House, Pitch, Tile); }
     }
 }

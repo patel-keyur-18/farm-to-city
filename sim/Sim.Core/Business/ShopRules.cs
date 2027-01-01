@@ -272,8 +272,34 @@ namespace Sim.Core.Business
             return Attract(sim, b.PriceFactor, b.Quality, b.Stars, Metres(sim, g, b.TileId), WaitMinutes(b.LastArrivals, b.LastCapacity), b.MarketLift, g == ShopGroup.Town ? b.KhataLiftNow : Fixed.Zero, Front(sim, b));
         }
 
-        // A passing trade: every shop-house fronts a road, so your shop in one draws a little more (spec 037 §3.5).
-        private static Fixed Front(Simulation sim, Business b) { return b.House > 0 ? Town.FlatRules.Def(sim).RoadFrontScore : Fixed.Zero; }
+        // A passing trade: every shop-house fronts a road, so your shop in one draws a little more (spec 037 §3.5); so does any shop of yours on an acre by a road (ADR 0387).
+        private static Fixed Front(Simulation sim, Business b) { return b.Pitch >= 0 ? Fixed.Zero : FrontAt(sim, b.TileId); }
+
+        /// <summary>What a road before its acre adds to a shop's attraction, or 0: a pitch in the square has the square itself.</summary>
+        public static Fixed FrontAt(Simulation sim, int tile)
+        {
+            HomesDef d = Town.FlatRules.Def(sim);
+            return d == null || tile < 0 || tile == Defs(sim).SquareTile || !Town.ShopHouseRules.RoadFront(sim, tile) ? Fixed.Zero : d.RoadFrontScore;
+        }
+
+        // ---- two small shops on an acre (ADR 0387) ----
+
+        /// <summary>The shops that need only half an acre: every shop but the restaurant, which has its tables.</summary>
+        public static bool Small(BusinessTypeDef t) { return t.IsShop && !t.IsMeals; }
+
+        /// <summary>Whether a small shop fits beside the one that stands on this acre alone.</summary>
+        public static bool RoomBeside(Simulation sim, BusinessTypeDef t, int tile)
+        {
+            List<Business> there = sim.State.Businesses.AllOn(tile);
+            return Small(t) && there.Count == 1 && there[0].SecondTile < 0 && Small(BusinessRules.TypeOf(sim, there[0]));
+        }
+
+        /// <summary>The free place on an acre: the first, or the one its other shop leaves.</summary>
+        internal static int FreeSpot(Simulation sim, int tile)
+        {
+            List<Business> there = sim.State.Businesses.AllOn(tile);
+            return there.Count == 0 ? 0 : 1 - there[0].Spot;
+        }
 
         /// <summary>A shop's attraction to a household at a home tile, without khata's own lift (who its regulars are, §3.10).</summary>
         internal static Fixed AttractFrom(Simulation sim, Outlet o, int from)
@@ -294,6 +320,21 @@ namespace Sim.Core.Business
             if (r.Mall) return new Attraction(); // it takes its share of the customers before the others are compared (Share)
             return Attract(sim, r.PriceFactor, RivalQuality(sim, r), r.Stars, RivalMetres(sim, r, g), WaitMinutes(r.LastArrivals, RivalCapacity(sim, r)));
         }
+
+        /// <summary>A rival's attraction on a usual day, nobody waiting: what a plan reckons with, so last hour's queue doesn't swing it (ADR 0387).</summary>
+        private static Fixed Steady(Simulation sim, Rival r, ShopGroup g)
+        {
+            return r.Mall ? Fixed.Zero : Attract(sim, r.PriceFactor, RivalQuality(sim, r), r.Stars, RivalMetres(sim, r, g), Fixed.Zero).Total;
+        }
+
+        /// <summary>A good's price at a stall over the year, as <see cref="Reference"/> has it today: produce at the market's usual price, products at the trader's, × the markup.</summary>
+        private static Fixed YearReference(Simulation sim, ShopKind kind, int good)
+        {
+            if (kind == ShopKind.Veg && VegShare(sim, good) > Fixed.Zero) return MarketRules.YearPrice(sim, good) * Defs(sim).RetailMarkup;
+            return kind == ShopKind.Veg || kind == ShopKind.Grocery ? YearFloor(sim, good) * Defs(sim).RetailMarkup : Reference(sim, kind, good);
+        }
+
+        private static Fixed YearFloor(Simulation sim, int good) { return MarketRules.YearPrice(sim, good) - MarketRules.TransportCost(sim, good); }
 
         public static int RivalQuality(Simulation sim, Rival r) { return r.Mall ? 1 : r.Newcomer ? Defs(sim).NewcomerQuality : Defs(sim).Rivals[r.Def].Quality; }
 
@@ -326,7 +367,7 @@ namespace Sim.Core.Business
         {
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             People.Worker w = BusinessRules.HiredWorker(sim, b);
-            long rate = w == null ? t.CapacityPerHour : People.WorkRules.RelativeOutput(sim, w).MulRatio(t.CapacityPerHour, 1).RoundToLong();
+            long rate = (w == null ? t.CapacityPerHour : People.WorkRules.RelativeOutput(sim, w).MulRatio(t.CapacityPerHour, 1).RoundToLong()) + HelperRules.AtWork(b) * t.CapacityPerHour; // its helpers beside them (ADR 0387)
             return Stocked(t) || t.IsMeals || BazaarRules.Is(t.Kind) ? ManagerRules.Scale(sim, b, rate) : rate; // a stall's or a kitchen's mis-set day is a stock-out (spec 028 §3.2); a maker's is cut where it makes
         }
 
@@ -480,6 +521,7 @@ namespace Sim.Core.Business
             {
                 if (b.Status == BusinessStatus.Open && Rated(BusinessRules.TypeOf(sim, b))) Rate(sim, b);
                 b.OpenToday = false;
+                HelperRules.NewDay(b);
             }
             System.Array.Copy(s.TownToday, s.TownYesterday, s.TownToday.Length);
             System.Array.Clear(s.TownToday, 0, s.TownToday.Length);
@@ -1107,21 +1149,25 @@ namespace Sim.Core.Business
 
         /// <summary>
         /// A new shop's expected share of a group (the plan's): its attraction at the reference, standard, the starting stars and no queue,
-        /// against the rivals of its kind (your other shops aren't counted).
+        /// against the rivals of its kind and your own other shops of it, which share the same customers (ADR 0387).
         /// </summary>
-        public static Fixed ExpectedShare(Simulation sim, ShopKind kind, ShopGroup g, int tile)
+        /// <param name="like">A shop of yours asked about this place: at its own stars, and not its own rival.</param>
+        public static Fixed ExpectedShare(Simulation sim, ShopKind kind, ShopGroup g, int tile, Business like = null)
         {
-            Fixed yours = Attract(sim, Fixed.One, 1, Defs(sim).StartStars, Metres(sim, g, tile), Fixed.Zero).Total, all = yours;
-            foreach (Rival r in sim.State.Shops.All()) if (r.Kind == kind) all += Attract(sim, r, g).Total;
+            Fixed yours = Attract(sim, Fixed.One, 1, like?.Stars ?? Defs(sim).StartStars, Metres(sim, g, tile), Fixed.Zero, default(Fixed), default(Fixed), FrontAt(sim, tile)).Total, all = yours;
+            foreach (Rival r in sim.State.Shops.All()) if (r.Kind == kind) all += Steady(sim, r, g);
+            foreach (Business x in sim.State.Businesses.Businesses)
+                if (x != like && x.Status != BusinessStatus.Closed && BusinessRules.TypeOf(sim, x).Kind == kind)
+                    all += Attract(sim, x.PriceFactor, x.Quality, x.Stars, Metres(sim, g, x.TileId), Fixed.Zero, default(Fixed), default(Fixed), Front(sim, x)).Total;
             return yours / all * (Fixed.One - MallRules.Takes(sim, kind, false));
         }
 
         private static readonly ShopGroup[] Groups = { ShopGroup.Town, ShopGroup.Village };
 
         /// <summary>The share of the town's and of the village's demand: the same for every good of a kind, so a walk over its goods asks once (US-343).</summary>
-        public static Fixed[] ExpectedShares(Simulation sim, ShopKind kind, int tile)
+        public static Fixed[] ExpectedShares(Simulation sim, ShopKind kind, int tile, Business like = null)
         {
-            return new[] { ExpectedShare(sim, kind, ShopGroup.Town, tile), ExpectedShare(sim, kind, ShopGroup.Village, tile) };
+            return new[] { ExpectedShare(sim, kind, ShopGroup.Town, tile, like), ExpectedShare(sim, kind, ShopGroup.Village, tile, like) };
         }
 
         /// <summary>What a shop at <paramref name="tile"/> would sell a day of a good (cups of chai): each group's demand × its expected share.</summary>
@@ -1151,7 +1197,7 @@ namespace Sim.Core.Business
                 foreach (Rival r in sim.State.Shops.All())
                 {
                     if (r.Kind != kind || r.Mall) continue;
-                    Fixed a = Attract(sim, r, g).Total;
+                    Fixed a = Steady(sim, r, g);
                     all += a;
                     weighted += a * r.PriceFactor;
                 }
@@ -1169,13 +1215,57 @@ namespace Sim.Core.Business
             return n;
         }
 
-        /// <summary>The most a shop serves in a day: its rate by its worker over the hours customers come.</summary>
-        internal static long DayCapacity(Simulation sim, Business b, BusinessTypeDef t)
+        /// <summary>The most a shop serves in a day: its rate by its worker and helpers (or <paramref name="helpers"/> of them) over the hours customers come.</summary>
+        internal static long DayCapacity(Simulation sim, Business b, BusinessTypeDef t, int helpers = -1)
         {
             if (t.CapacityPerHour <= 0) return long.MaxValue;
             People.Worker w = BusinessRules.HiredWorker(sim, b);
             long rate = w == null ? t.CapacityPerHour : People.WorkRules.RelativeOutput(sim, w).MulRatio(t.CapacityPerHour, 1).RoundToLong();
-            return rate * (t.IsMeals ? MealsRules.SittingHours(t) : Defs(sim).CloseHour - Defs(sim).OpenHour);
+            return (rate + (helpers < 0 ? HelperRules.Count(b) : helpers) * t.CapacityPerHour) * (t.IsMeals ? MealsRules.SittingHours(t) : Defs(sim).CloseHour - Defs(sim).OpenHour);
+        }
+
+        /// <summary>The most the usual worker serves in a day: what a plan may promise (ADR 0387). 0 capacity: no limit.</summary>
+        public static long UsualDay(Simulation sim, BusinessTypeDef t) { return t.CapacityPerHour <= 0 ? long.MaxValue : t.CapacityPerHour * (t.IsMeals ? MealsRules.SittingHours(t) : Defs(sim).CloseHour - Defs(sim).OpenHour); }
+
+        /// <summary>What a new shop at this place would sell of each good a day: what its customers ask for, cut alike when one worker can't serve them all (ADR 0387).</summary>
+        /// <param name="like">A shop of yours that would stand there, with its stars and its workers; or null for a new one.</param>
+        public static long[] PlanDay(Simulation sim, BusinessTypeDef t, int tile, Business like = null)
+        {
+            var day = new long[sim.Config.Game.Market.Goods.Count];
+            Fixed[] shares = ExpectedShares(sim, t.Kind, tile, like);
+            long asked = 0, most = UsualDay(sim, t);
+            if (most < long.MaxValue && like != null) most *= HelperRules.Team(like);
+            List<int> goods = KindGoods(sim, t.Kind);
+            foreach (int g in goods)
+            {
+                if ((t.Kind == ShopKind.Veg || t.Kind == ShopKind.Grocery) && !t.Sells(g) || t.Kind == ShopKind.Sweets && !t.Makes(g)) continue;
+                asked += day[System.Math.Max(0, g)] = ExpectedPerDay(sim, t.Kind, g, tile, shares);
+            }
+            if (asked > most) for (int i = 0; i < day.Length; i++) day[i] = day[i] * most / asked; // grams and portions a day: far inside a long
+            return day;
+        }
+
+        /// <summary>
+        /// What a shop you run yourself puts out, makes or takes in milk, when its team changes (ADR 0387): with more workers at least what they can expect to sell, and never more
+        /// than those left can serve. A manager sets it every morning.
+        /// </summary>
+        internal static void PutOutFor(Simulation sim, Business b)
+        {
+            BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
+            if (ManagerRules.Of(sim, b.Id) != null || t.IsMeals || BazaarRules.Is(t.Kind)) return;
+            long[] day = PlanDay(sim, t, b.TileId, b);
+            long can = DayCapacity(sim, b, t);
+            if (t.Kind == ShopKind.Chai)
+            {
+                long cup = t.CupMl(b.Quality);
+                b.OwnPerDay = System.Math.Min(System.Math.Max(b.OwnPerDay, day[0] * cup), can * cup);
+                if (t.Goods.Count > 0) b.PutOut[t.Goods[0]] = System.Math.Max(b.PutOut[t.Goods[0]], Defs(sim).Kind(ShopKind.Chai).SnackShare.MulRatio(day[0], 1).FloorToLong() * t.SnackGrams);
+                return;
+            }
+            long[] set = t.Kind == ShopKind.Sweets ? b.Mix : b.PutOut;
+            long all = 0;
+            for (int g = 0; g < set.Length; g++) all += set[g] = System.Math.Max(set[g], day[g]);
+            if (all > can) for (int g = 0; g < set.Length; g++) set[g] = Fixed.FromRatio(can, all).MulRatio(set[g], 1).FloorToLong();
         }
 
         /// <summary>The square's tile for a pitch, or the acre.</summary>
@@ -1185,23 +1275,20 @@ namespace Sim.Core.Business
         public static long[] DefaultPutOut(Simulation sim, BusinessTypeDef t, int tile)
         {
             var put = new long[sim.Config.Game.Market.Goods.Count];
-            if (t.Kind == ShopKind.Veg || t.Kind == ShopKind.Grocery)
-                foreach (int g in t.Goods) put[g] = ExpectedPerDay(sim, t.Kind, g, tile);
+            if (t.Kind == ShopKind.Veg || t.Kind == ShopKind.Grocery) return PlanDay(sim, t, tile);
             if (t.Kind == ShopKind.Chai && t.Goods.Count > 0)
-                put[t.Goods[0]] = Defs(sim).Kind(ShopKind.Chai).SnackShare.MulRatio(ExpectedPerDay(sim, ShopKind.Chai, -1, tile), 1).FloorToLong() * t.SnackGrams;
+                put[t.Goods[0]] = Defs(sim).Kind(ShopKind.Chai).SnackShare.MulRatio(PlanDay(sim, t, tile)[0], 1).FloorToLong() * t.SnackGrams;
             return put;
         }
 
         /// <summary>The sweet shop's day's batches to start with: what it would sell of each sweet.</summary>
         public static long[] DefaultMix(Simulation sim, BusinessTypeDef t, int tile)
         {
-            var mix = new long[sim.Config.Game.Market.Goods.Count];
-            foreach (int p in t.Products) mix[p] = ExpectedPerDay(sim, ShopKind.Sweets, p, tile);
-            return mix;
+            return PlanDay(sim, t, tile);
         }
 
         /// <summary>The tea stall's milk a day to start with: its cups' milk.</summary>
-        public static long DefaultMilk(Simulation sim, BusinessTypeDef t, int tile) { return ExpectedPerDay(sim, ShopKind.Chai, -1, tile) * t.CupMilkMl; }
+        public static long DefaultMilk(Simulation sim, BusinessTypeDef t, int tile) { return PlanDay(sim, t, tile)[0] * t.CupMilkMl; }
 
         /// <summary>The building on its site: on a pitch, the type's pitch building when it has one (the vegetable stall's handcart).</summary>
         /// <summary>A plan's or a cost's pitch for a shop in your shop-house (never a business's own <c>Pitch</c>, which is −1 there).</summary>
@@ -1222,23 +1309,23 @@ namespace Sim.Core.Business
         /// goods at what they'd cost it (produce and products at the trader's price, your milk at the co-op's, a cup's tea and sugar,
         /// the sweets by their recipes), against the wage, the pitch's rent, repairs and wear; the cash a day's stock and the rent need.
         /// </summary>
-        internal static BusinessRules.Projection Projected(Simulation sim, BusinessTypeDef t, bool runYourself, long loan, int pitch, int tile)
+        public static BusinessRules.Projection Projected(Simulation sim, BusinessTypeDef t, bool runYourself, long loan, int pitch, int tile, Business like = null)
         {
             int days = sim.Clock.DaysPerSeason;
             int at = SiteTile(sim, pitch, tile);
             long sales = 0, inputs = 0, fuel = 0;
-            Fixed[] shares = ExpectedShares(sim, t.Kind, at);
+            long[] day = PlanDay(sim, t, at, like);
             foreach (int good in KindGoods(sim, t.Kind))
             {
                 if ((t.Kind == ShopKind.Veg || t.Kind == ShopKind.Grocery) && !t.Sells(good)) continue;
                 if (t.Kind == ShopKind.Sweets && !t.Makes(good)) continue;
                 if (t.Kind == ShopKind.Meals)
                 {
-                    MealsRules.Plan(sim, t, ExpectedPerDay(sim, t.Kind, good, at, shares), out long dishes, out long cooked, out long burned);
+                    MealsRules.Plan(sim, t, day[0], out long dishes, out long cooked, out long burned);
                     sales += dishes; inputs += cooked; fuel += burned;
                     continue;
                 }
-                long q = ExpectedPerDay(sim, t.Kind, good, at, shares) * days;
+                long q = day[System.Math.Max(0, good)] * days;
                 if (BazaarRules.Is(t.Kind))
                 {
                     sales += Money.Value(q, Reference(sim, t.Kind, -1), 1);
@@ -1258,7 +1345,7 @@ namespace Sim.Core.Business
                     }
                     continue;
                 }
-                sales += MarketRules.Value(sim, good, q, Reference(sim, t.Kind, good));
+                sales += MarketRules.Value(sim, good, q, YearReference(sim, t.Kind, good));
                 if (t.Kind == ShopKind.Sweets)
                 {
                     RecipeDef r = BusinessRules.First(t, good);
@@ -1268,16 +1355,16 @@ namespace Sim.Core.Business
                 }
                 else if (VegShare(sim, good) > Fixed.Zero)
                 {
-                    // Your store's produce at the trader's price, the rest bought at the local market's (ADR 0093).
+                    // Your store's produce at the trader's price, the rest bought at the local market's (ADR 0093), both over the year.
                     long held = System.Math.Min(q, System.Math.Max(0, sim.State.Market.Stock[good] - sim.State.Market.Offered[good]));
-                    inputs += MarketRules.Value(sim, good, held, MarketRules.Floor(sim, good)) + MarketRules.Value(sim, good, q - held, MarketRules.Uncut(sim, sim.State.Market.Price[good], good));
+                    inputs += MarketRules.Value(sim, good, held, YearFloor(sim, good)) + MarketRules.Value(sim, good, q - held, MarketRules.YearPrice(sim, good));
                 }
-                else inputs += MarketRules.Value(sim, good, q, MarketRules.Floor(sim, good));
+                else inputs += MarketRules.Value(sim, good, q, YearFloor(sim, good));
             }
             long building = BuildingCost(sim, t, pitch), equipment = MarketRules.Indexed(sim, t.EquipmentValue);
             long repairs = Money.MulRate(equipment, t.RepairsShare);
             long depreciation = building / BuildingLife(t, pitch) + equipment / t.EquipmentLifeSeasons;
-            long wage = runYourself ? 0 : BusinessRules.Wage(sim, t);
+            long wage = (runYourself ? 0 : BusinessRules.Wage(sim, t)) + (like == null ? 0 : HelperRules.Count(like) * HelperRules.Wage(sim, t));
             long rent = pitch >= 0 ? MarketRules.Indexed(sim, Defs(sim).PitchRent) : 0;
             long interest = loan <= 0 || sim.State.Credit == null ? 0
                 : Money.MulRate(loan, CreditRules.Rate(sim.Config.Game.Credit.Lenders[sim.Config.Game.Credit.IndexOfLender(BusinessRules.Defs(sim).LenderId)], sim.State.Credit.Score));

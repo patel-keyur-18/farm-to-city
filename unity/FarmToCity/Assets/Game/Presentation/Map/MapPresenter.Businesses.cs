@@ -19,6 +19,19 @@ namespace Game.Presentation.Map
 
         private readonly HashSet<int> _estateTiles = new HashSet<int>();
 
+        /// <summary>Two small shops on one acre (ADR 0387): side by side, each with its customers before it and its keeper at its counter.</summary>
+        private static readonly Vector2[] PairAt = { new Vector2(-0.20f, 0.16f), new Vector2(0.24f, 0.10f) };
+        private static readonly Vector2[][] PairQueueAt =
+        {
+            new[] { new Vector2(-0.30f, -0.13f), new Vector2(-0.22f, -0.17f) },
+            new[] { new Vector2(0.14f, -0.19f), new Vector2(0.22f, -0.23f) },
+        };
+        private static readonly Vector2[] PairWorkAt = { new Vector2(-0.10f, -0.07f), new Vector2(0.34f, -0.13f) };
+        private const float PairScale = 0.85f;
+
+        /// <summary>The side of a shared acre each of its shops has, by business.</summary>
+        private readonly Dictionary<long, int> _side = new Dictionary<long, int>();
+
         /// <summary>Where a business's picture stands on its acre.</summary>
         private Vector3 BusinessSpot(int tile) { return OnTile(tile, _estateTiles.Contains(tile) ? EstateAt : MillAt); }
 
@@ -47,6 +60,8 @@ namespace Game.Presentation.Map
 
         private readonly Dictionary<long, SpriteRenderer> _businesses = new Dictionary<long, SpriteRenderer>();
         private readonly Dictionary<long, int> _businessTile = new Dictionary<long, int>();
+        /// <summary>The acre and side each one is drawn at.</summary>
+        private readonly Dictionary<long, (int, int)> _businessAt = new Dictionary<long, (int, int)>();
         /// <summary>The smoke over a working chimney (spec 032 §3.11), by business: its picture was modelled at the chimney's own place.</summary>
         private readonly Dictionary<long, SpriteRenderer> _businessSmoke = new Dictionary<long, SpriteRenderer>();
         private readonly Dictionary<long, List<SpriteRenderer>> _businessProps = new Dictionary<long, List<SpriteRenderer>>();
@@ -56,6 +71,7 @@ namespace Game.Presentation.Map
             var seen = new HashSet<long>();
             _businessTiles.Clear();
             _wide.Clear();
+            _side.Clear();
             if (_estateTiles.Count == 0) foreach (TileVm t in map.Tiles) if (t.Kind == TileKind.Estate) _estateTiles.Add(t.Id);
             foreach (BusinessVm b in map.Businesses)
             {
@@ -65,22 +81,26 @@ namespace Game.Presentation.Map
                 _businessTile[b.Id] = b.TileId;
                 _businessTiles.Add(b.TileId);
                 bool wide = b.SecondTile >= 0;
-                Vector3 pos = wide ? (TileCentre(b.TileId) + TileCentre(b.SecondTile)) / 2f : BusinessSpot(b.TileId);
+                Vector3 pos = wide ? (TileCentre(b.TileId) + TileCentre(b.SecondTile)) / 2f : b.Side >= 0 ? OnTile(b.TileId, PairAt[b.Side]) : BusinessSpot(b.TileId);
+                if (b.Side >= 0) _side[b.Id] = b.Side;
+                float scale = b.Side >= 0 ? PairScale : 1f;
                 if (wide)
                 {
                     _businessTiles.Add(b.SecondTile);
                     _wide[b.TileId] = _wide[b.SecondTile] = (pos, b.AlongY);
                 }
                 int order = wide ? Order(Nearer(b.TileId, b.SecondTile), _width, 45, 0f) : Order(b.TileId, _width, 45, pos.y - TileCentre(b.TileId).y);
+                if (_businessAt.TryGetValue(b.Id, out (int, int) was) && was != (b.TileId, b.Side)) Remove(b.Id); // it moved, or a second shop came beside it or went
+                _businessAt[b.Id] = (b.TileId, b.Side);
                 if (!_businesses.TryGetValue(b.Id, out SpriteRenderer r))
                 {
                     _businesses[b.Id] = r = NewRenderer("business" + b.Id, SpriteBank.Rendered(b.Picture) ?? SpriteBank.Hut, pos, order);
                     SpriteRenderer shadow = NewRenderer("business" + b.Id + "Shadow", SpriteBank.ContactShadow, pos, order - 1, r.transform);
                     shadow.transform.localScale = new Vector3(0.6f, 0.6f, 1f);
                     shadow.enabled = !wide; // its yard and plinth stand on the ground themselves
-                    if (animate) Pop(r.transform, 1f);
+                    if (animate) Pop(r.transform, scale); else r.transform.localScale = Vector3.one * scale;
                     var props = new List<SpriteRenderer>();
-                    if (!wide) foreach (VillagePiece piece in MillProps)
+                    if (!wide && b.Side != 1) foreach (VillagePiece piece in MillProps) // one tree to an acre
                     {
                         Vector3 at = OnTile(b.TileId, new Vector2(piece.X, piece.Y));
                         props.Add(NewRenderer("business" + b.Id + piece.Sprite, SpriteBank.Rendered(piece.Sprite), at, Order(b.TileId, _width, 45, at.y - TileCentre(b.TileId).y)));
@@ -95,13 +115,19 @@ namespace Game.Presentation.Map
             foreach (long id in new List<long>(_businesses.Keys))
             {
                 if (seen.Contains(id)) continue;
-                Destroy(_businesses[id].gameObject);
-                foreach (SpriteRenderer p in _businessProps[id]) Destroy(p.gameObject);
-                _businesses.Remove(id);
+                Remove(id);
                 _businessTile.Remove(id);
-                _businessSmoke.Remove(id); // its smoke is a child of the building: destroyed with it
-                _businessProps.Remove(id);
             }
+        }
+
+        private void Remove(long id)
+        {
+            Destroy(_businesses[id].gameObject);
+            foreach (SpriteRenderer p in _businessProps[id]) Destroy(p.gameObject);
+            _businesses.Remove(id);
+            _businessAt.Remove(id);
+            _businessSmoke.Remove(id); // its smoke is a child of the building: destroyed with it
+            _businessProps.Remove(id);
         }
 
         /// <summary>Smoke while the chimney is in use, none otherwise (spec 032 §3.11): a still picture just over its building.</summary>
@@ -122,6 +148,7 @@ namespace Game.Presentation.Map
         {
             Vector3? atPitch = PitchCustomer(businessId, tile, place); // a shop's customers at its counter (spec 017 §7)
             if (atPitch.HasValue) return atPitch.Value;
+            if (_side.TryGetValue(businessId, out int side)) return OnTile(tile, PairQueueAt[side][Mathf.Clamp(place, 0, 1)]);
             if (_wide.TryGetValue(tile, out (Vector3, bool) w)) return WideYard(w, 0.1f * place);
             return OnTile(tile, MillQueueAt[Mathf.Clamp(place, 0, MillQueueAt.Length - 1)]);
         }

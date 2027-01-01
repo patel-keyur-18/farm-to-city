@@ -52,6 +52,21 @@ namespace Sim.Core.Business
             return d.TakeUpLow + (d.TakeUpHigh - d.TakeUpLow) * s / Fixed.FromInt(5);
         }
 
+        /// <summary>The stars' take-up at a centre on this acre: more children are sent to one near your homes, fading to nothing at its reach (ADR 0387); never fewer than the stars say.</summary>
+        public static Fixed TakeUp(Simulation sim, TuitionDef d, Fixed stars, int tile)
+        {
+            Fixed t = TakeUp(d, stars) + Near(sim, d, tile);
+            return t > Fixed.One ? Fixed.One : t;
+        }
+
+        /// <summary>What its place adds: the whole of it in the middle of your homes, nothing from its reach on.</summary>
+        public static Fixed Near(Simulation sim, TuitionDef d, int tile)
+        {
+            if (tile < 0 || d.NearMetres <= 0 || sim.Config.Game.Shops == null) return Fixed.Zero;
+            int metres = ShopRules.Between(sim, ShopRules.TownCentre(sim), tile);
+            return metres >= d.NearMetres ? Fixed.Zero : d.NearShare.MulRatio(d.NearMetres - metres, d.NearMetres);
+        }
+
         public static int Pupils(Business b) { return b.Pupils.Count + b.CohortPupils; }
 
         /// <summary>Pupils in a batch (0-based): the batches fill in turn, yours first.</summary>
@@ -119,7 +134,7 @@ namespace Sim.Core.Business
             b.Fee = b.PriceFactor;
             long fee = FeeAt(sim, d, b.Fee);
             if (fee <= 0 || sim.State.Citizens == null) return;
-            Fixed takeUp = TakeUp(d, b.Stars);
+            Fixed takeUp = TakeUp(sim, d, b.Stars, b.TileId);
             long season = CitizenRules.SeasonOf(sim, sim.State.Clock.SimTime);
             HashSet<long> taken = Enrolled(sim, b);
             var budget = new Dictionary<long, long>();
@@ -246,7 +261,8 @@ namespace Sim.Core.Business
 
         /// <summary>The pupils a new centre could expect now: your children whose family can pay, and the old village's, at the starting stars' take-up, up to its places.</summary>
         /// <param name="b">A centre that stands: its own pupils may come back, at its stars; or null for a new one.</param>
-        public static int Expected(Simulation sim, TuitionDef d, Fixed factor, Business b = null)
+        /// <param name="tile">Where a new one would stand, or −1.</param>
+        public static int Expected(Simulation sim, TuitionDef d, Fixed factor, Business b = null, int tile = -1)
         {
             long fee = FeeAt(sim, d, factor);
             if (fee <= 0 || sim.State.Citizens == null) return 0;
@@ -265,14 +281,14 @@ namespace Sim.Core.Business
                 }
             }
             int cohort = System.Math.Max(0, CohortAfford(sim, d, fee) - CohortTaken(sim, b));
-            return System.Math.Min(d.Capacity, (int)(Fixed.FromInt(yours + cohort) * TakeUp(d, b?.Stars ?? d.StartStars)).FloorToLong());
+            return System.Math.Min(d.Capacity, (int)(Fixed.FromInt(yours + cohort) * TakeUp(sim, d, b?.Stars ?? d.StartStars, b?.TileId ?? tile)).FloorToLong());
         }
 
         /// <summary>A season of tuition at the pupils the town would send today (at the reference fee), against the wage, the books, repairs, wear and interest.</summary>
-        internal static BusinessRules.Projection Projected(Simulation sim, BusinessTypeDef t, bool runYourself, long loan)
+        internal static BusinessRules.Projection Projected(Simulation sim, BusinessTypeDef t, bool runYourself, long loan, int tile = -1)
         {
             TuitionDef d = t.Tuition;
-            int pupils = Expected(sim, d, Fixed.One);
+            int pupils = Expected(sim, d, Fixed.One, null, tile);
             long fee = FeeAt(sim, d, Fixed.One), sales = fee * pupils, supplies = MarketRules.Indexed(sim, d.SuppliesPerPupil) * pupils;
             long repairs = Money.MulRate(MarketRules.Indexed(sim, t.EquipmentValue), t.RepairsShare);
             long depreciation = MarketRules.Indexed(sim, t.BuildingValue) / t.BuildingLifeSeasons + MarketRules.Indexed(sim, t.EquipmentValue) / t.EquipmentLifeSeasons;

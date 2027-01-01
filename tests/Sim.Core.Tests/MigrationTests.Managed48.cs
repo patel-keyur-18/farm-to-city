@@ -14,23 +14,6 @@ namespace Sim.Core.Tests
         /// <summary>Written while schema 48 was current: a bakery whose manager has reported one season, its day at the start and the end kept (FTC_UPDATE_SAVES=1).</summary>
         private static string Managed48Fixture { get { return Path.Combine(Dir, "schema48-managed.ftc"); } }
 
-        private static void WriteManaged48()
-        {
-            Assert.That(SaveCodec.SchemaVersion, Is.EqualTo(48), "this fixture is the schema-48 one");
-            Simulation sim = ManagerTests.Township();
-            Business.Business b = InvoiceTests.Found(sim, "bakery");
-            Ok(sim, new SetMix(sim.State.Clock.SimTime, b.Id, "pav", 1000));
-            ManagerTests.Manage(sim, b);
-            sim.AdvanceTo(BusinessTests.NextClose(sim) + 3600);
-            File.WriteAllBytes(Managed48Fixture, SaveCodec.Write(sim.State.Clone(), sim.Config, Wall0, maxLogEntries: 0));
-            Simulation posts = WatchPostTests.WithSecond();
-            File.WriteAllBytes(Posts48Fixture, SaveCodec.Write(posts.State.Clone(), posts.Config, Wall0, maxLogEntries: 0));
-            Simulation police = TrafficPoliceTests.Jam();
-            Ok(police, new PostTrafficPolice(police.State.Clock.SimTime, 1));
-            police.AdvanceTo(Town.TrafficPoliceRules.Starts(police));
-            File.WriteAllBytes(Police48Fixture, SaveCodec.Write(police.State.Clone(), police.Config, Wall0, maxLogEntries: 0));
-        }
-
         /// <summary>Written with it: a Township with two watchman's posts, each with its watchman (ADR 0380).</summary>
         private static string Posts48Fixture { get { return Path.Combine(Dir, "schema48-posts.ftc"); } }
 

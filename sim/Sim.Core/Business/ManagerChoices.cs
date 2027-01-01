@@ -107,11 +107,11 @@ namespace Sim.Core.Business
         // ---- shops ----
 
         /// <summary>A shop's day at a price: what it would sell of each good, as far as its worker serves, and what that leaves.</summary>
-        internal static Outcome ShopDay(Simulation sim, Business b, BusinessTypeDef t, Fixed factor, int quality, long[] sells, out long cups)
+        internal static Outcome ShopDay(Simulation sim, Business b, BusinessTypeDef t, Fixed factor, int quality, long[] sells, out long cups, int helpers = -1)
         {
             List<int> goods = ShopRules.KindGoods(sim, t.Kind);
             var q = new long[goods.Count];
-            long can = ShopRules.DayCapacity(sim, b, t), all = Expect(sim, b, t, factor, quality, goods, q);
+            long can = ShopRules.DayCapacity(sim, b, t, helpers), all = Expect(sim, b, t, factor, quality, goods, q);
             long sales = 0, left = 0;
             cups = 0;
             for (int i = 0; i < q.Length; i++)
@@ -127,6 +127,13 @@ namespace Sim.Core.Business
                 else sells[g] = q[i];
             }
             return new Outcome(sales, left);
+        }
+
+        /// <summary>What customers ask of a shop in a usual day at its own price, all together.</summary>
+        internal static long Asked(Simulation sim, Business b, BusinessTypeDef t)
+        {
+            List<int> goods = ShopRules.KindGoods(sim, t.Kind);
+            return Expect(sim, b, t, b.PriceFactor, b.Quality, goods, new long[goods.Count]);
         }
 
         /// <summary>What customers would buy of each good in a day; nothing of one that would sell at a loss. Returns them all together.</summary>

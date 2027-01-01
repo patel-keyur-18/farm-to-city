@@ -23,6 +23,14 @@ namespace Sim.Core.Market
         }
 
         /// <summary>The usual price in a season (0 to 3): no event, no day's market. For a plan made for years.</summary>
+        /// <summary>A good's usual price over the year: the mean of the four seasons'. What a shop's plan reckons with (ADR 0318's rule, ADR 0387).</summary>
+        public static Fixed YearPrice(Simulation sim, int good)
+        {
+            Fixed sum = Fixed.Zero;
+            for (int season = 0; season < 4; season++) sum += UsualPrice(sim, good, season);
+            return sum.MulRatio(1, 4);
+        }
+
         public static Fixed UsualPrice(Simulation sim, int good, int season)
         {
             GoodDef g = sim.Config.Game.Market.Goods[good];

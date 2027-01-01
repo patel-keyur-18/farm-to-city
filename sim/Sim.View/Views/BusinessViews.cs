@@ -72,6 +72,23 @@ namespace Sim.View.Views
         /// <summary>A plan's sheet argument: "hire" or "self", then ":s1" for a crewed business's size, then ":loan" when it takes a business loan.</summary>
         public static string PlanArg(bool self, bool loan, int size = 0, int animal = -1, long house = 0) { return (self ? "self" : "hire") + (size > 0 ? ":s" + size : "") + (animal >= 0 ? ":a" + animal : "") + (house > 0 ? ":h" + house.ToString(System.Globalization.CultureInfo.InvariantCulture) : "") + (loan ? ":loan" : ""); }
 
+        /// <summary>A plan for a chosen acre of yours rather than a shop-house (ADR 0387): this much and the acre's tile, where a shop-house has its building's id.</summary>
+        public const long AcreSite = 5_000_000;
+
+        /// <summary>The tile a plan's place stands on, or −1; and the pitch its building is priced as.</summary>
+        internal static int SiteTile(Simulation sim, long house, out int pitch)
+        {
+            pitch = house > 0 && house < AcreSite ? ShopRules.ShopHousePitch : -1;
+            return house >= AcreSite ? (int)(house - AcreSite) : house > 0 ? sim.State.Land.FindBuilding(house)?.TileId ?? -1 : -1;
+        }
+
+        /// <summary>"move:12" on the map's placing: the shop that moves (ADR 0387), or null.</summary>
+        public static string MoveArg(Business b) { return "move:" + b.Id.ToString(System.Globalization.CultureInfo.InvariantCulture); }
+        public static Business Moving(Simulation sim, string arg)
+        {
+            return arg != null && arg.StartsWith("move:", System.StringComparison.Ordinal) ? sim.State.Businesses.Find(long.Parse(arg.Substring(5), System.Globalization.CultureInfo.InvariantCulture)) : null;
+        }
+
         /// <summary>The shop-house a plan's argument names (spec 037 §3.5), or 0.</summary>
         public static long House(string arg)
         {
@@ -255,9 +272,9 @@ namespace Sim.View.Views
             if (t.IsExport) return ExportSheets.Plan(ctx, type, self, loan); // the same
             if (t.IsClinic) self = false; // only a doctor runs a clinic
             long borrow = BusinessWords.LoanFor(sim, t, loan);
-            int tile = house > 0 ? sim.State.Land.FindBuilding(house).TileId : -1; // your shop-house: a third of the building, its own acre (spec 037 §3.5)
+            int tile = BusinessWords.SiteTile(sim, house, out int pitch); // your shop-house: a third of the building, its own acre (spec 037 §3.5); or the acre beside another shop
             BusinessRules.Projection p = t.IsDairyFarm ? DairyFarmRules.Projected(sim, t, self, borrow, size, animal)
-                : BusinessRules.Projected(sim, t, self, BusinessRules.DefaultOwnPerDay(sim, t, tile), t.Fee, borrow, null, house > 0 ? ShopRules.ShopHousePitch : -1, tile, size);
+                : BusinessRules.Projected(sim, t, self, BusinessRules.DefaultOwnPerDay(sim, t, tile), t.Fee, borrow, null, pitch, tile, size);
             long id = BusinessWords.PlanId(type, self, loan, size, animal, house);
             var vm = new SheetVm { Icon = t.Id, Title = s.Get("plan.title", "name", t.Crew != null && !t.IsHotel ? MillSheets.SizeName(ctx, size).ToLowerInvariant() + " " + BusinessWords.InSentence(ctx, t) : BusinessWords.InSentence(ctx, t)), Subtitle = s.Get(BusinessWords.Key(ctx, "plan.subtitle", t)) };
             var who = new LineVm(s.Get("plan.who"), s.Get(self ? "plan.whoYou" : "plan.whoHire", "role", s.Get("business.role." + t.Worker)));
@@ -311,7 +328,8 @@ namespace Sim.View.Views
             vm.Lines.Add(new LineVm(s.Get("plan.payback"), Payback(ctx, p), "planPayback", id));
             if (t.IsMillTrade || t.IsPlant) vm.Lines.Add(new LineVm(s.Get(BusinessWords.Key(ctx, "plan.grainNote", t)), s.Get("plan.grainNoteValue")));
             bool can = sim.State.Ledger.CanAfford(cash);
-            if (house > 0)
+            if (house >= BusinessWords.AcreSite) vm.Actions.Add(BusinessPlacement.Confirm(ctx, tile, type, self, loan)); // the acre is chosen: build there
+            else if (house > 0)
             {
                 // The shop-house is the place: open there.
                 string tid = t.Id, lender = BusinessRules.Defs(sim).LenderId;
@@ -355,7 +373,8 @@ namespace Sim.View.Views
     /// <summary>Where a business may stand (spec 016 §3.3 step 4): every owned farm acre (for industry from the Town, the estate's plots), lit where it may, the reason where not.</summary>
     public static class BusinessPlacement
     {
-        public static List<HutPlaceVm> Places(ViewContext ctx, int type)
+        /// <param name="moving">A shop of yours that would move (ADR 0387), or null for a new business.</param>
+        public static List<HutPlaceVm> Places(ViewContext ctx, int type, Business moving = null)
         {
             var list = new List<HutPlaceVm>();
             Simulation sim = ctx.Sim;
@@ -365,7 +384,7 @@ namespace Sim.View.Views
                 Parcel p = sim.State.Land.Parcels[t.ParcelId];
                 bool plot = t.Terrain == Terrain.Estate && (estate || p.Owned || p.EstateLease != 0);
                 if (!plot && (estate || t.Terrain != Terrain.Farm || !p.Owned)) continue;
-                string reason = ReasonFor(ctx, t.Id, type);
+                string reason = ReasonFor(ctx, t.Id, type, moving);
                 list.Add(new HutPlaceVm { TileId = t.Id, Allowed = reason == null, Reason = reason });
             }
             return list;
@@ -378,12 +397,14 @@ namespace Sim.View.Views
         }
 
         /// <summary>Why this kind can't stand on this acre, in words that say the next step, or null.</summary>
-        public static string ReasonFor(ViewContext ctx, int tileId, int type)
+        public static string ReasonFor(ViewContext ctx, int tileId, int type, Business moving = null)
         {
             Simulation sim = ctx.Sim;
-            RejectReason r = BusinessRules.Place(sim, tileId);
-            if (r != RejectReason.None) return Reason(ctx, tileId, r);
             BusinessTypeDef t = BusinessRules.Defs(sim).Types[type];
+            if (moving != null && moving.Pitch < 0 && moving.House == 0 && moving.TileId == tileId) return ctx.Strings.Get("site.here");
+            RejectReason r = BusinessRules.Place(sim, tileId, t);
+            if (r == RejectReason.NoRoom && ShopAcreSheet.Is(sim, tileId)) return ctx.Strings.Get(ShopRules.Small(t) ? "site.full" : "site.alone", "name", BusinessWords.InSentence(ctx, t));
+            if (r != RejectReason.None) return Reason(ctx, tileId, r);
             r = Sim.Core.Town.LandUseRules.CanFound(sim, t, tileId);
             if (r == RejectReason.None) return t.Acres == 2 && BusinessRules.Beside(sim, tileId) < 0 ? ctx.Strings.Get("place.twoAcres") : null;
             int parcel = sim.State.Land.Tiles[tileId].ParcelId;
@@ -406,6 +427,22 @@ namespace Sim.View.Views
             if (r == RejectReason.NoRoom) return ctx.Strings.Get("business.placeTaken");
             if (r == RejectReason.NotOwned && sim.Config.Game.Map.Parcels[sim.State.Land.Tiles[tileId].ParcelId].Estate) return ctx.Strings.Get("business.placeEstate");
             return ctx.Reject(r);
+        }
+
+        /// <summary>The map's line under "Place the …": for a shop or a tuition centre what this very acre would bring (ADR 0387), else what to tap.</summary>
+        public static string Hint(ViewContext ctx, int tileId, int type, string arg)
+        {
+            BusinessTypeDef t = BusinessRules.Defs(ctx.Sim).Types[type];
+            if (!t.IsShop && !t.IsTuition || ctx.Sim.Config.Game.Shops == null) return BusinessWhere.Hint(ctx, type);
+            ShopSite site = ShopSite.At(ctx, type, -1, tileId, 0, BusinessWords.Moving(ctx.Sim, arg), BusinessWords.Self(arg), BusinessWords.LoanFor(ctx.Sim, t, BusinessWords.Loan(arg)));
+            return site.Value(ctx) + ". " + site.Near(ctx);
+        }
+
+        /// <summary>Move here: the shop goes to this acre of yours (ADR 0387).</summary>
+        public static ActionVm Move(ViewContext ctx, int tileId, Business b)
+        {
+            long id = b.Id;
+            return ActionVm.Checked(ctx, "moveHere", ctx.Strings.Get("site.move"), null, ActionKind.Primary, at => new MoveShop(at, id, 0, -1, tileId));
         }
 
         /// <summary>Build here: founds the business with the plan's cash put in, and its business loan if the plan takes one.</summary>

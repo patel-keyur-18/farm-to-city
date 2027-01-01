@@ -19,8 +19,8 @@ namespace Sim.View.Views
             int size = (int)(id / 4 / 1000 % 1000), animal = (int)(id / 4 / 1_000_000 % 10) - 1;
             long house = id / 4 / 10_000_000;
             if (t.IsDairyFarm) return DairyFarmRules.Projected(ctx.Sim, t, self, BusinessWords.LoanFor(ctx.Sim, t, id % 4 >= 2), size, animal);
-            int tile = house > 0 ? ctx.Sim.State.Land.FindBuilding(house)?.TileId ?? -1 : -1;
-            return BusinessRules.Projected(ctx.Sim, t, self, BusinessRules.DefaultOwnPerDay(ctx.Sim, t, tile), t.Fee, BusinessWords.LoanFor(ctx.Sim, t, id % 4 >= 2), null, house > 0 ? ShopRules.ShopHousePitch : -1, tile, size);
+            int tile = BusinessWords.SiteTile(ctx.Sim, house, out int pitch);
+            return BusinessRules.Projected(ctx.Sim, t, self, BusinessRules.DefaultOwnPerDay(ctx.Sim, t, tile), t.Fee, BusinessWords.LoanFor(ctx.Sim, t, id % 4 >= 2), null, pitch, tile, size);
         }
 
         private static WhyVm BusinessArea(ViewContext ctx, long id)

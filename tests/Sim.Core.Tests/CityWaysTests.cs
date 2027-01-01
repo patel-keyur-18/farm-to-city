@@ -21,7 +21,7 @@ namespace Sim.Core.Tests
         public void WaysAndTitles()
         {
             const int seasons = 8;
-            CityWay[] single = { CityWay.Mill, CityWay.Mall, CityWay.It, CityWay.Trade, CityWay.Shares, CityWay.Green, CityWay.Farm }, all = new[] { CityWay.None }.Concat(single).Concat(new[] { CityWay.All }).ToArray();
+            CityWay[] single = { CityWay.Mill, CityWay.Mall, CityWay.It, CityWay.Trade, CityWay.Shares, CityWay.Green, CityWay.Farm, CityWay.Shops }, all = new[] { CityWay.None }.Concat(single).Concat(new[] { CityWay.All }).ToArray();
             int seeds = Env("FTC_SEEDS", 4);
             List<Gate.WayRow> rows = Gate.Ways(GateTests.LiveTownship(), 1, seeds, seasons, all);
             Assert.That(rows.Count(r => r.Worth.Count == 0), Is.LessThanOrEqualTo(seeds / 20), "nearly every run becomes a City");

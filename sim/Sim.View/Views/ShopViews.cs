@@ -220,38 +220,38 @@ namespace Sim.View.Views
             ShopDefs d = ShopRules.Defs(sim);
             bool self = BusinessWords.Self(arg), loan = BusinessWords.Loan(arg);
             var vm = new SheetVm { Icon = t.Id, Title = s.Get("shopPlace.title", "name", BusinessWords.InSentence(ctx, t)), Subtitle = s.Get("shopPlace.subtitle") };
-            vm.Lines.Add(LineVm.Header(s.Get("shopPlace.square")));
             long borrow = BusinessWords.LoanFor(sim, t, loan);
+            LineVm shares = ShopSite.Shares(ctx, t);
+            if (shares != null) vm.Lines.Add(shares);
+            List<ShopSite> acres = ShopSite.Best(ctx, type, null, self, borrow, out bool _);
+            var pitches = new ShopSite[d.Pitches];
+            ShopSite best = acres.Count > 0 ? acres[0] : null;
             for (int p = 0; p < d.Pitches; p++)
             {
-                Business there = sim.State.Businesses.OnPitch(p);
-                Rival newcomer = sim.State.Shops.OnPitch(p);
-                var line = new LineVm(ShopWords.Pitch(ctx, p), there != null ? s.Get("shopPlace.taken", "name", BusinessWords.InSentence(ctx, BusinessRules.TypeOf(sim, there)))
-                    : newcomer != null ? s.Get("shopPlace.takenNewcomer", "name", s.Get("shop.newcomerKind." + ShopWords.KindKey(newcomer.Kind)))
-                    : s.Get("shopPlace.free", "rent", ctx.Fmt.Coins(MarketRules.Indexed(sim, d.PitchRent))), "pitchRent", type) { Icon = "pitch" };
-                if (there == null && newcomer == null)
-                {
-                    long capital = BusinessRules.Projected(sim, t, self, BusinessRules.DefaultOwnPerDay(sim, t, d.SquareTile), t.Fee, borrow, null, p).CashNeeded - borrow;
-                    int pitch = p;
-                    string id = t.Id, lender = BusinessRules.Defs(sim).LenderId;
-                    int term = BusinessRules.Defs(sim).TermSeasons;
-                    line.Action = ActionVm.Checked(ctx, "pitch:" + p, s.Get("action.buildHere"), ctx.Fmt.Coins(capital), ActionKind.Primary,
-                        at => new FoundBusiness(at, id, 0, capital, self, loan ? new Financing(lender, borrow, term) : null, pitch));
-                    line.Note = s.Get("shopPlace.share", "pct", ctx.Fmt.Percent(ShopRules.ExpectedShare(sim, t.Kind, ShopGroup.Village, d.SquareTile)));
-                }
-                vm.Lines.Add(line);
+                if (sim.State.Businesses.OnPitch(p) != null || sim.State.Shops.OnPitch(p) != null) continue;
+                pitches[p] = ShopSite.At(ctx, type, p, -1, 0, null, self, borrow);
+                if (best == null || pitches[p].Season.Profit > best.Season.Profit) best = pitches[p];
+            }
+            string id = t.Id, lender = BusinessRules.Defs(sim).LenderId;
+            int term = BusinessRules.Defs(sim).TermSeasons;
+            LineVm Free(ShopSite site)
+            {
+                long capital = site.Season.CashNeeded - borrow;
+                int tile = site.Pitch >= 0 ? 0 : site.Tile, pitch = site.Pitch;
+                return site.Row(ctx, ActionVm.Checked(ctx, pitch >= 0 ? "pitch:" + pitch : "build:" + tile, s.Get("action.buildHere"), ctx.Fmt.Coins(capital), site == best ? ActionKind.Primary : ActionKind.Secondary,
+                    at => new FoundBusiness(at, id, tile, capital, self, loan ? new Financing(lender, borrow, term) : null, pitch)), site == best ? s.Get("site.best") : null);
             }
             vm.Lines.Add(LineVm.Header(s.Get("shopPlace.acre")));
-            var acre = new LineVm(s.Get("shopPlace.acreRow"), s.Get("shopPlace.acreValue"))
-                { Icon = "field", Action = ActionVm.Open("acre", s.Get("shopPlace.chooseAcre"), new SheetRequest("BusinessPlacement", type, arg)) };
-            Fixed best = Fixed.Zero; // the share your nearest free acre would get (ADR 0093): far from the square, few pass by
-            foreach (HutPlaceVm place in BusinessPlacement.Places(ctx, sim.Config.Game.Businesses.IndexOfType(t.Id)))
+            foreach (ShopSite site in acres) vm.Lines.Add(Free(site));
+            vm.Lines.Add(new LineVm(s.Get(acres.Count > 0 ? "shopPlace.other" : "shopPlace.none"), s.Get(acres.Count > 0 ? "shopPlace.otherValue" : "shopPlace.noneValue")) { Icon = "field", Action = ShopSite.OnMap(ctx, type, arg) });
+            vm.Lines.Add(LineVm.Header(s.Get("shopPlace.square")));
+            for (int p = 0; p < d.Pitches; p++)
             {
-                Fixed share = place.Allowed ? ShopRules.ExpectedShare(sim, t.Kind, ShopGroup.Village, place.TileId) : Fixed.Zero;
-                if (share > best) best = share;
+                if (pitches[p] != null) { vm.Lines.Add(Free(pitches[p])); continue; }
+                Business there = sim.State.Businesses.OnPitch(p);
+                vm.Lines.Add(new LineVm(ShopWords.Pitch(ctx, p), there != null ? s.Get("shopPlace.taken", "name", BusinessWords.InSentence(ctx, BusinessRules.TypeOf(sim, there)))
+                    : s.Get("shopPlace.takenNewcomer", "name", s.Get("shop.newcomerKind." + ShopWords.KindKey(sim.State.Shops.OnPitch(p).Kind))), "pitchRent", type) { Icon = "pitch" });
             }
-            if (best > Fixed.Zero) acre.Note = s.Get("shopPlace.acreShare", "pct", ctx.Fmt.Percent(best));
-            vm.Lines.Add(acre);
             return vm;
         }
     }
@@ -268,12 +268,14 @@ namespace Sim.View.Views
         {
             Simulation sim = ctx.Sim;
             var s = ctx.Strings;
+            TeamView.AddToday(ctx, vm, b, t); // ADR 0387: how many work there, and what one more would leave
             var sold = new LineVm(s.Get("shop.soldToday"), ShopWords.Amount(ctx, t.Kind, b.ServedToday), "shopToday", b.Id) { Icon = t.Id };
             long missed = b.CustomersToday - b.ServedToday;
             if (missed * 20 > b.CustomersToday) // over 5% left with nothing: say how many, and what would serve them
             {
                 bool milk = t.Kind == ShopKind.Chai && ShopRules.Milk(sim, b) < t.CupMl(b.Quality), empty = t.Kind == ShopKind.Sweets && System.Array.TrueForAll(b.Stock, x => x <= 0), shelf = ShopRules.Stocked(t) && System.Linq.Enumerable.Any(t.Goods, g => b.PutOut[g] > 0 && b.Stock[g] <= 0);
-                sold.Note = s.Get(milk ? "shop.missedMilk" : empty ? "shop.missedStock" : shelf ? "shop.missedShelf" : "shop.missed", "n", ShopWords.Amount(ctx, t.Kind, missed));
+                string n = ShopWords.Amount(ctx, t.Kind, missed);
+                sold.Note = (milk || empty || shelf ? null : TeamView.Missed(ctx, b, t, n)) ?? s.Get(milk ? "shop.missedMilk" : empty ? "shop.missedStock" : shelf ? "shop.missedShelf" : "shop.missed", "n", n);
                 sold.NoteTone = Tone.Warn;
             }
             vm.Lines.Add(sold);

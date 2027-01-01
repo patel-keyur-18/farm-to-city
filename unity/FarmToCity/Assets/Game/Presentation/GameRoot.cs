@@ -600,6 +600,7 @@ namespace Game.Presentation
                 case PlantSheets.LineKind: _sheet.Show(PlantSheets.Line(_ctx, r.Id, r.Arg), refreshOnly); break; // a line of the food plant (spec 042, Preview 37)
                 case "BusinessResearch": _sheet.Show(BusinessResearchSheet.Build(_ctx, (int)r.Id), refreshOnly); break;
                 case "BusinessPlan": _sheet.Show(BusinessPlanSheet.Build(_ctx, (int)r.Id, BusinessWords.Self(r.Arg), BusinessWords.Loan(r.Arg), BusinessWords.Size(r.Arg), BusinessWords.Animal(r.Arg), BusinessWords.House(r.Arg)), refreshOnly); break;
+                case ShopAcreSheet.AddKind: _sheet.Show(ShopAcreSheet.Add(_ctx, (int)r.Id), refreshOnly); break; // a shop beside another (ADR 0387)
                 case ShopHereSheet.Kind: _sheet.Show(ShopHereSheet.Build(_ctx, r.Id), refreshOnly); break; // your shop-house: a new shop or one moved in (spec 037 §3.5)
                 case ShopMoveSheet.Kind: _sheet.Show(ShopMoveSheet.Build(_ctx, r.Id), refreshOnly); break;
                 case "BusinessClose": _sheet.Show(BusinessCloseSheet.Build(_ctx, r.Id), refreshOnly); break;
@@ -798,7 +799,7 @@ namespace Game.Presentation
             _placing = kind;
             _placeType = type;
             _placeArg = arg;
-            List<HutPlaceVm> places = kind == PlaceKind.House ? HousePlacement.Places(_ctx) : kind == PlaceKind.Business ? BusinessPlacement.Places(_ctx, _placeType)
+            List<HutPlaceVm> places = kind == PlaceKind.House ? HousePlacement.Places(_ctx) : kind == PlaceKind.Business ? BusinessPlacement.Places(_ctx, _placeType, BusinessWords.Moving(Sim, arg))
                 : kind == PlaceKind.Shed ? ShedPlacement.Places(_ctx) : kind == PlaceKind.WatchPost ? WatchPostSheet.Places(_ctx) : HutPlacement.Places(_ctx);
             HutPlaceVm first = places.Find(p => p.Allowed) ?? (places.Count > 0 ? places[0] : null);
             if (first == null) return;
@@ -811,14 +812,14 @@ namespace Game.Presentation
 
         private void MoveGhost(int tile)
         {
-            string reason = _placingHouse ? HousePlacement.ReasonFor(_ctx, tile) : _placing == PlaceKind.Business ? BusinessPlacement.ReasonFor(_ctx, tile, _placeType)
+            string reason = _placingHouse ? HousePlacement.ReasonFor(_ctx, tile) : _placing == PlaceKind.Business ? BusinessPlacement.ReasonFor(_ctx, tile, _placeType, BusinessWords.Moving(Sim, _placeArg))
                 : _placing == PlaceKind.Shed ? ShedPlacement.ReasonFor(_ctx, tile) : _placing == PlaceKind.WatchPost ? WatchPostSheet.ReasonFor(_ctx, tile) : HutPlacement.ReasonFor(_ctx, tile);
             if (tile == _ghostTile && _placeBar != null) return;
             _ghostTile = tile;
             if (_placing == PlaceKind.Business)
             {
                 _map.ShowBusinessGhost(tile, reason == null, Sim.Config.Game.Businesses.Types[_placeType].Id + global::Sim.View.Views.MillSheets.PictureSuffix(BusinessWords.Size(_placeArg)),
-                    Sim.Config.Game.Businesses.Types[_placeType].Acres == 2 ? global::Sim.Core.Business.BusinessRules.Beside(Sim, tile) : -1);
+                    Sim.Config.Game.Businesses.Types[_placeType].Acres == 2 ? global::Sim.Core.Business.BusinessRules.Beside(Sim, tile) : -1, reason == null ? ShopSite.SideBeside(Sim, tile) : -1);
                 _map.ShowSmoke(BusinessPlacement.SmokeTiles(_ctx, _placeType, tile)); // a kiln's red footprint (US-243); none for the others
             }
             else if (_placing == PlaceKind.Shed) _map.ShowShedGhost(tile, reason == null);
@@ -850,11 +851,12 @@ namespace Game.Presentation
                 _placing == PlaceKind.Business ? BusinessWords.InSentence(_ctx, Sim.Config.Game.Businesses.Types[_placeType]) : ""), 40);
             heading.style.whiteSpace = WhiteSpace.Normal;
             text.Add(heading);
-            string hint = reason ?? (_placing == PlaceKind.WatchPost ? WatchPostSheet.Hint(_ctx, tile) + " " + _strings.Get("watch.placeHint") : _placing == PlaceKind.Business ? BusinessWhere.Hint(_ctx, _placeType) : _strings.Get(what + (what == "place." ? "hint" : "Hint")));
+            string hint = reason ?? (_placing == PlaceKind.WatchPost ? WatchPostSheet.Hint(_ctx, tile) + " " + _strings.Get("watch.placeHint") : _placing == PlaceKind.Business ? BusinessPlacement.Hint(_ctx, tile, _placeType, _placeArg) : _strings.Get(what + (what == "place." ? "hint" : "Hint")));
             if (reason == null && _placing == PlaceKind.Business && BusinessPlacement.SmokeTiles(_ctx, _placeType, tile).Count > 0) hint += " " + _strings.Get("place.kilnSmoke"); // the red acres (US-243)
             text.Add(UiKit.Text(hint, 28, reason == null ? UiKit.Wood : UiKit.Warn, UiKit.Body));
             _placeBar.Add(text);
             ActionVm build = _placingHouse ? HousePlacement.Confirm(_ctx, tile) : _placing == PlaceKind.Shed ? ShedPlacement.Confirm(_ctx, tile) : _placing == PlaceKind.WatchPost ? WatchPostSheet.Confirm(_ctx, tile)
+                : _placing == PlaceKind.Business && BusinessWords.Moving(Sim, _placeArg) is global::Sim.Core.Business.Business moving ? BusinessPlacement.Move(_ctx, tile, moving)
                 : _placing == PlaceKind.Business ? BusinessPlacement.Confirm(_ctx, tile, _placeType, BusinessWords.Self(_placeArg), BusinessWords.Loan(_placeArg), BusinessWords.Size(_placeArg), BusinessWords.Animal(_placeArg)) : HutPlacement.Confirm(_ctx, tile);
             void Build()
             {

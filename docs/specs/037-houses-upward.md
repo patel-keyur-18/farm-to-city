@@ -99,7 +99,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed` unless marked fi
 | Jobs | A let shop gives `shopJobs` town jobs (spec 036 §3.7) | 2 |
 | Empty | A shop not yet let rolls each close for a tenant (`shopTenantChance`) | 0.6 |
 | Floods | Hit the shop: your stock, or the tenant's repair taken off the next rent | |
-| Moving your shop | The same business moves to a shop-house (or back to a pitch): stars, books, stock, worker and record kept; the old building sold at the closing share; a third of the own-acre building for the fit-out (`shopFitOutShare`, also for founding there); shut for its build hours (ADR 0289) | 0.33 |
+| Moving your shop | The same business moves to a shop-house (or back to a pitch; or to an acre of yours, ADR 0387): stars, books, stock, worker and record kept; the old building sold at the closing share; a third of the own-acre building for the fit-out (`shopFitOutShare`, also for founding there); shut for its build hours (ADR 0289) | 0.33 |
 | House tax | Three thirds of 2,40,000: two flats and the shop, the shop's bill paid by you (ADR 0289) | |
 
 ### 3.6 Farmland that pays (G5, G5b, US-325)
