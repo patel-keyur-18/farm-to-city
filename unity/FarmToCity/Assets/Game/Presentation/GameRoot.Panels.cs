@@ -293,6 +293,7 @@ namespace Game.Presentation
             Command done = commands[commands.Length - 1];
             if (done is MoveShop) { if (_back.Count > 0) Back(); else _sheet.Close(); return; } // moved: back to where you chose (spec 037 §3.5)
             if (done is LetShop || done is EndShopLease || done is RenewShopLease) return; // the house sheet stays: see the shop's row change
+            if (done is FoundBusiness onAcre && r.Kind == "BusinessPlan" && ShopAcreSheet.Is(Sim, onAcre.TileId)) { Return(new SheetRequest("Tile", onAcre.TileId)); return; } // beside another shop: see the two (ADR 0387)
             if (done is FoundBusiness inHouse && inHouse.House > 0)
             {
                 Return(new SheetRequest("Tile", Sim.State.Land.Buildings.Find(x => x.Id == inHouse.House).TileId)); // opened in your shop-house: see it there

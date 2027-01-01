@@ -46,6 +46,7 @@ namespace Sim.View.Views
             if (tile.Terrain == Terrain.Cattle || Sim.Core.Livestock.LivestockRules.SecondShedTile(sim) == tileId) return ShedSheet.Build(ctx); // the second cattle acre too (ADR 0088)
             if (Sim.Core.People.HouseRules.HousesOn(sim, tileId) > 0) return HomesteadSheet.Build(ctx, tile); // a homestead acre is never sown
             Sim.Core.Business.Business business = Sim.Core.Business.BusinessRules.On(sim, tileId);
+            if (ShopAcreSheet.Is(sim, tileId)) return ShopAcreSheet.Build(ctx, tileId); // one small shop or two (ADR 0387)
             if (business != null) return BusinessSheet.Build(ctx, business.Id); // spec 016 §7
 
             var vm = new SheetVm { Icon = "field" };

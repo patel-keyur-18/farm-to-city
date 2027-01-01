@@ -29,6 +29,9 @@ namespace Tools.Balancer
 
         /// <summary>A farmer who goes on farming: fields bought for orchards.</summary>
         Farm = 64,
+
+        /// <summary>A shopkeeper: every small shop, two to an acre of his own by a road near the homes, and the restaurant, each with as many workers as its page advises (ADR 0387).</summary>
+        Shops = 128,
     }
 
     /// <summary>Tricks played over time (US-358 T4), each on top of owning everything: none may leave him richer than playing straight.</summary>
@@ -106,6 +109,7 @@ namespace Tools.Balancer
             bool justClosed = t % sim.Clock.SecondsPerSeason < 7200;
             if (Has(CityWay.Green) && t % 86_400 / 3600 == 9) foreach (string work in new[] { "collection_post", "sewage_plant", "recycling_centre" }) Ok(sim, new CommissionWorks(t, work));
             if (Has(CityWay.Farm)) Orchards(sim, t);
+            if (Has(CityWay.Shops)) Shopkeeper(sim, t);
             if (Trick == CityTrick.Shares && (t + 3600) % sim.Clock.SecondsPerSeason < 3600)
                 foreach (CompanyState c in ShareRules.State(sim).Companies.ToList())
                     if (c.Shares > 0 && c.Status == CompanyStatus.Trading && sim.Config.Game.Shares.Companies[sim.Config.Game.Shares.IndexOf(c.Id)].CanFail && Ok(sim, new SellShares(t, c.Id, c.Shares))) Tricks++;
@@ -113,6 +117,43 @@ namespace Tools.Balancer
                 foreach (SeasonContract c in (ExportRules.State(sim)?.Contracts ?? new List<SeasonContract>()).ToList()) if (c.From < sim.Period && Ok(sim, new EndContract(t, c.Good))) Tricks++;
             if (Trick == CityTrick.Resell) Resell(sim, t);
             if (Has(CityWay.Shares) && t % 86_400 / 3600 == 10) Buy(sim, t);
+        }
+
+        private static readonly string[] ShopKinds = { "restaurant", "tea_stall", "sweet_shop", "veg_stall", "kirana", "tailor", "carpenter" };
+
+        /// <summary>One of each shop, on the free pitch or the acre of his where a season would leave most, one more a day; an empty field nearest the homes is set for shops when none is left.</summary>
+        private void Shopkeeper(Simulation sim, long t)
+        {
+            foreach (string id in ShopKinds) if (!TownKinds.Contains(id) && Standing(sim, id) is Business own) Manage(sim, t, own); // the Town's are managed already
+            if (t % 86_400 / 3600 != 9) return;
+            MapDef map = sim.Config.Game.Map;
+            foreach (string id in ShopKinds)
+            {
+                if (Standing(sim, id) != null) continue;
+                int type = BusinessRules.Defs(sim).IndexOfType(id), best = -1, pitch = ShopRules.FreePitch(sim);
+                BusinessTypeDef d = BusinessRules.Defs(sim).Types[type];
+                long most = pitch < 0 ? long.MinValue : BusinessRules.Project(sim, d, false, 0, d.Fee, 0, pitch).Profit;
+                foreach (Tile x in sim.State.Land.Tiles)
+                {
+                    if (x.Terrain != Terrain.Farm || !sim.State.Land.Parcels[x.ParcelId].Owned || BusinessRules.Place(sim, x.Id, d) != RejectReason.None || LandUseRules.CanFound(sim, d, x.Id) != RejectReason.None) continue;
+                    long profit = BusinessRules.Project(sim, d, false, 0, d.Fee, 0, -1, x.Id).Profit;
+                    if (profit > most) { most = profit; best = x.Id; }
+                }
+                if (best < 0 && pitch < 0) { SetForShops(sim, t, map); return; }
+                long need = BusinessRules.Project(sim, d, false, 0, d.Fee, 0, best >= 0 ? -1 : pitch, best).CashNeeded;
+                if (sim.State.Ledger.Cash >= need + Keep) Ok(sim, new FoundBusiness(t, id, Math.Max(0, best), need, false, null, best >= 0 ? -1 : pitch));
+                return;
+            }
+        }
+
+        private static void SetForShops(Simulation sim, long t, MapDef map)
+        {
+            int centre = ShopRules.TownCentre(sim);
+            foreach (Tile x in sim.State.Land.Tiles.OrderBy(x => ShopRules.Between(sim, centre, x.Id)).ThenBy(x => x.Id))
+            {
+                Parcel p = sim.State.Land.Parcels[x.ParcelId];
+                if (x.Terrain == Terrain.Farm && p.Owned && !p.Protected && BusinessRules.Place(sim, x.Id) == RejectReason.None && Ok(sim, new ZoneParcel(t, map.Parcels[p.Id].Id, Zone.Commercial))) return;
+            }
         }
 
         private readonly List<int> _orchards = new List<int>();

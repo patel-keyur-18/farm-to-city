@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Sim.Core;
 using Sim.Core.Business;
 using Sim.Core.Commands;
@@ -159,11 +160,11 @@ namespace Sim.View.Views
             return b.House > 0 ? TownWords.Home(ctx, b.House) : b.Pitch >= 0 ? ShopWords.Pitch(ctx, b.Pitch) : ctx.Strings.Get("shop.yourAcre");
         }
 
-        /// <summary>Whether a shop can move: one of the four kinds, open.</summary>
+        /// <summary>Whether a shop can move: any kind, open (ADR 0387).</summary>
         internal static bool Moves(Simulation sim, Business b)
         {
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
-            return b.Status == BusinessStatus.Open && t.IsShop && t.Kind != ShopKind.Meals && sim.Config.Game.Shops != null && FlatRules.Def(sim) != null;
+            return b.Status == BusinessStatus.Open && t.IsShop && sim.Config.Game.Shops != null;
         }
 
         public static SheetVm Build(ViewContext ctx, long businessId)
@@ -173,23 +174,40 @@ namespace Sim.View.Views
             Business b = sim.State.Businesses.Find(businessId);
             if (b == null) return new SheetVm { Icon = "business", Title = s.Get("reject.UnknownBusiness") };
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
-            var vm = new SheetVm { Icon = t.Id, Title = s.Get("shophouse.moveTitle"), Subtitle = s.Get("shophouse.from", "name", BusinessWords.Name(ctx, t), "where", Where(ctx, b)) };
+            var vm = new SheetVm { Icon = t.Id, Title = s.Get("shophouse.moveTitle", "name", BusinessWords.InSentence(ctx, t)), Subtitle = s.Get("shophouse.moveSubtitle", "n", ctx.Fmt.Integer(t.BuildHours)) };
             long id = b.Id;
+            ShopSite now = ShopSite.Of(ctx, b), best = now;
+            List<ShopSite> acres = ShopSite.Best(ctx, b.Type, b, false, 0, out bool more);
+            var others = new List<ShopSite>();
             for (int p = 0; p < sim.Config.Game.Shops.Pitches; p++)
+                if (sim.State.Businesses.OnPitch(p) == null && sim.State.Shops?.OnPitch(p) == null) others.Add(ShopSite.At(ctx, b.Type, p, -1, 0, b));
+            var houses = new List<ShopSite>();
+            if (FlatRules.Def(sim) != null)
+                foreach (Building h in sim.State.Land.Buildings)
+                    if (h.Id != b.House && ShopHouseRules.CanHaveShop(sim, h.Id, t) == RejectReason.None) houses.Add(ShopSite.At(ctx, b.Type, -1, -1, h.Id, b));
+            foreach (ShopSite x in acres) if (x.Season.Profit > best.Season.Profit) best = x;
+            foreach (ShopSite x in others) if (x.Season.Profit > best.Season.Profit) best = x;
+            foreach (ShopSite x in houses) if (x.Season.Profit > best.Season.Profit) best = x;
+            LineVm shares = ShopSite.Shares(ctx, t, b);
+            if (shares != null) vm.Lines.Add(shares);
+            vm.Lines.Add(new LineVm(s.Get("shophouse.now", "where", PeopleWords.Mid(now.Pitch < 0 && now.House == 0 ? PeopleWords.Field(ctx, b.TileId) : now.Name(ctx))), now.Value(ctx), ShopSite.Why, now.Id)
+                { Icon = now.Pitch >= 0 ? "pitch" : now.House > 0 ? "family_house" : t.Id, Note = now.Near(ctx), Tag = best == now ? s.Get("site.bestNow") : null });
+            LineVm Row(ShopSite x)
             {
-                if (sim.State.Businesses.OnPitch(p) != null || sim.State.Shops?.OnPitch(p) != null) continue;
-                int pitch = p;
-                vm.Lines.Add(new LineVm(ShopWords.Pitch(ctx, p), s.Get("shophouse.pitchValue", "amount", ctx.Fmt.Coins(ShopRules.BuildingCost(sim, t, p)), "rent", ctx.Fmt.Coins(MarketRules.Indexed(sim, sim.Config.Game.Shops.PitchRent))))
-                    { Icon = "pitch", Action = ActionVm.Checked(ctx, "movePitch:" + p, s.Get("shophouse.move"), null, ActionKind.Secondary, at => new MoveShop(at, id, 0, pitch)) });
+                int tile = x.Tile, pitch = x.Pitch;
+                long house = x.House;
+                LineVm line = x.Row(ctx, ActionVm.Checked(ctx, house > 0 ? "moveHouse:" + house : pitch >= 0 ? "movePitch:" + pitch : "moveAcre:" + tile, s.Get("site.move"), null, x == best ? ActionKind.Primary : ActionKind.Secondary,
+                    at => house > 0 ? new MoveShop(at, id, house) : pitch >= 0 ? new MoveShop(at, id, 0, pitch) : new MoveShop(at, id, 0, -1, tile)), x == best ? s.Get("site.bestNow") : null);
+                if (x.Season.Profit < now.Season.Profit) { line.Note = s.Get(now.Pitch >= 0 ? "shophouse.lessPitch" : "shophouse.less"); line.NoteTone = Tone.Warn; }
+                return line;
             }
-            foreach (Building h in sim.State.Land.Buildings)
-            {
-                if (h.Id == b.House || ShopHouseRules.CanHaveShop(sim, h.Id, t) != RejectReason.None) continue;
-                long house = h.Id;
-                vm.Lines.Add(new LineVm(TownWords.Home(ctx, h.Id), s.Get("shophouse.fitOut", "amount", ctx.Fmt.Coins(ShopRules.BuildingCost(sim, t, ShopRules.ShopHousePitch))))
-                    { Icon = "family_house", Action = ActionVm.Checked(ctx, "moveHouse:" + h.Id, s.Get("shophouse.move"), null, ActionKind.Secondary, at => new MoveShop(at, id, house)) });
-            }
-            if (vm.Lines.Count == 0) vm.Lines.Add(new LineVm(s.Get("shophouse.noPlace"), null));
+            vm.Lines.Add(LineVm.Header(s.Get("shopPlace.acre")));
+            foreach (ShopSite x in acres) vm.Lines.Add(Row(x));
+            if (acres.Count == 0 || more) vm.Lines.Add(new LineVm(s.Get(acres.Count > 0 ? "shopPlace.other" : "shopPlace.none"), s.Get(acres.Count > 0 ? "shopPlace.otherValue" : "shopPlace.noneValue")) { Icon = "field", Action = ShopSite.OnMap(ctx, b.Type, BusinessWords.MoveArg(b)) });
+            if (houses.Count > 0) vm.Lines.Add(LineVm.Header(s.Get("shophouse.houses")));
+            foreach (ShopSite x in houses) vm.Lines.Add(Row(x));
+            if (others.Count > 0) vm.Lines.Add(LineVm.Header(s.Get("shopPlace.square")));
+            foreach (ShopSite x in others) vm.Lines.Add(Row(x));
             return vm;
         }
 
@@ -198,7 +216,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             Business b = sim.State.Businesses.Find(c.BusinessId), moved = after.State.Businesses.Find(c.BusinessId);
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
-            string to = c.House > 0 ? TownWords.Home(ctx, c.House) : ShopWords.Pitch(ctx, c.Pitch);
+            string to = c.House > 0 ? TownWords.Home(ctx, c.House) : c.Pitch >= 0 ? ShopWords.Pitch(ctx, c.Pitch) : ShopSite.At(ctx, b.Type, -1, c.Tile, 0, b).Name(ctx);
             vm.Subtitle = s.Get("shophouse.cardFromTo", "name", BusinessWords.Name(ctx, t), "from", Where(ctx, b), "to", to);
             long got = 0;
             foreach (var e in moved.Ledger.Entries)
@@ -206,6 +224,7 @@ namespace Sim.View.Views
                     foreach (var p in e.Postings) if (p.Account == Sim.Core.Finance.Account.Cash) got = p.Amount;
             vm.Rows.Add(new ConfirmRowVm(s.Get("shophouse.cardFit"), ctx.Fmt.Coins(ShopRules.BuildingCost(sim, t, c.House > 0 ? ShopRules.ShopHousePitch : c.Pitch))));
             vm.Rows.Add(new ConfirmRowVm(s.Get("shophouse.cardSold"), ctx.Fmt.Coins(got)));
+            if (c.Pitch >= 0 && c.House <= 0 && b.Pitch < 0) vm.Rows.Add(new ConfirmRowVm(s.Get("shophouse.cardRent"), ctx.Fmt.Coins(MarketRules.Indexed(sim, sim.Config.Game.Shops.PitchRent))));
             vm.Rows.Add(new ConfirmRowVm(s.Get("shophouse.cardShut"), s.Get("shophouse.cardHours", "n", ctx.Fmt.Integer(t.BuildHours))));
             vm.Rows.Add(new ConfirmRowVm(s.Get("shophouse.cardKeeps"), s.Get("shophouse.cardKeepsValue", "stars", ShopWords.Stars(ctx, b.Stars))));
             vm.Reassure = true;

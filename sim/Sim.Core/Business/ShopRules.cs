@@ -1149,21 +1149,25 @@ namespace Sim.Core.Business
 
         /// <summary>
         /// A new shop's expected share of a group (the plan's): its attraction at the reference, standard, the starting stars and no queue,
-        /// against the rivals of its kind (your other shops aren't counted).
+        /// against the rivals of its kind and your own other shops of it, which share the same customers (ADR 0387).
         /// </summary>
-        public static Fixed ExpectedShare(Simulation sim, ShopKind kind, ShopGroup g, int tile)
+        /// <param name="like">A shop of yours asked about this place: at its own stars, and not its own rival.</param>
+        public static Fixed ExpectedShare(Simulation sim, ShopKind kind, ShopGroup g, int tile, Business like = null)
         {
-            Fixed yours = Attract(sim, Fixed.One, 1, Defs(sim).StartStars, Metres(sim, g, tile), Fixed.Zero, default(Fixed), default(Fixed), FrontAt(sim, tile)).Total, all = yours;
+            Fixed yours = Attract(sim, Fixed.One, 1, like?.Stars ?? Defs(sim).StartStars, Metres(sim, g, tile), Fixed.Zero, default(Fixed), default(Fixed), FrontAt(sim, tile)).Total, all = yours;
             foreach (Rival r in sim.State.Shops.All()) if (r.Kind == kind) all += Steady(sim, r, g);
+            foreach (Business x in sim.State.Businesses.Businesses)
+                if (x != like && x.Status != BusinessStatus.Closed && BusinessRules.TypeOf(sim, x).Kind == kind)
+                    all += Attract(sim, x.PriceFactor, x.Quality, x.Stars, Metres(sim, g, x.TileId), Fixed.Zero, default(Fixed), default(Fixed), Front(sim, x)).Total;
             return yours / all * (Fixed.One - MallRules.Takes(sim, kind, false));
         }
 
         private static readonly ShopGroup[] Groups = { ShopGroup.Town, ShopGroup.Village };
 
         /// <summary>The share of the town's and of the village's demand: the same for every good of a kind, so a walk over its goods asks once (US-343).</summary>
-        public static Fixed[] ExpectedShares(Simulation sim, ShopKind kind, int tile)
+        public static Fixed[] ExpectedShares(Simulation sim, ShopKind kind, int tile, Business like = null)
         {
-            return new[] { ExpectedShare(sim, kind, ShopGroup.Town, tile), ExpectedShare(sim, kind, ShopGroup.Village, tile) };
+            return new[] { ExpectedShare(sim, kind, ShopGroup.Town, tile, like), ExpectedShare(sim, kind, ShopGroup.Village, tile, like) };
         }
 
         /// <summary>What a shop at <paramref name="tile"/> would sell a day of a good (cups of chai): each group's demand × its expected share.</summary>
@@ -1224,12 +1228,13 @@ namespace Sim.Core.Business
         public static long UsualDay(Simulation sim, BusinessTypeDef t) { return t.CapacityPerHour <= 0 ? long.MaxValue : t.CapacityPerHour * (t.IsMeals ? MealsRules.SittingHours(t) : Defs(sim).CloseHour - Defs(sim).OpenHour); }
 
         /// <summary>What a new shop at this place would sell of each good a day: what its customers ask for, cut alike when one worker can't serve them all (ADR 0387).</summary>
-        private static long[] PlanDay(Simulation sim, BusinessTypeDef t, int tile, int team = 1)
+        /// <param name="like">A shop of yours that would stand there, with its stars and its workers; or null for a new one.</param>
+        public static long[] PlanDay(Simulation sim, BusinessTypeDef t, int tile, Business like = null)
         {
             var day = new long[sim.Config.Game.Market.Goods.Count];
-            Fixed[] shares = ExpectedShares(sim, t.Kind, tile);
+            Fixed[] shares = ExpectedShares(sim, t.Kind, tile, like);
             long asked = 0, most = UsualDay(sim, t);
-            if (most < long.MaxValue) most *= team;
+            if (most < long.MaxValue && like != null) most *= HelperRules.Team(like);
             List<int> goods = KindGoods(sim, t.Kind);
             foreach (int g in goods)
             {
@@ -1248,7 +1253,7 @@ namespace Sim.Core.Business
         {
             BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
             if (ManagerRules.Of(sim, b.Id) != null || t.IsMeals || BazaarRules.Is(t.Kind)) return;
-            long[] day = PlanDay(sim, t, b.TileId, HelperRules.Team(b));
+            long[] day = PlanDay(sim, t, b.TileId, b);
             long can = DayCapacity(sim, b, t);
             if (t.Kind == ShopKind.Chai)
             {
@@ -1304,12 +1309,12 @@ namespace Sim.Core.Business
         /// goods at what they'd cost it (produce and products at the trader's price, your milk at the co-op's, a cup's tea and sugar,
         /// the sweets by their recipes), against the wage, the pitch's rent, repairs and wear; the cash a day's stock and the rent need.
         /// </summary>
-        internal static BusinessRules.Projection Projected(Simulation sim, BusinessTypeDef t, bool runYourself, long loan, int pitch, int tile)
+        public static BusinessRules.Projection Projected(Simulation sim, BusinessTypeDef t, bool runYourself, long loan, int pitch, int tile, Business like = null)
         {
             int days = sim.Clock.DaysPerSeason;
             int at = SiteTile(sim, pitch, tile);
             long sales = 0, inputs = 0, fuel = 0;
-            long[] day = PlanDay(sim, t, at);
+            long[] day = PlanDay(sim, t, at, like);
             foreach (int good in KindGoods(sim, t.Kind))
             {
                 if ((t.Kind == ShopKind.Veg || t.Kind == ShopKind.Grocery) && !t.Sells(good)) continue;
@@ -1359,7 +1364,7 @@ namespace Sim.Core.Business
             long building = BuildingCost(sim, t, pitch), equipment = MarketRules.Indexed(sim, t.EquipmentValue);
             long repairs = Money.MulRate(equipment, t.RepairsShare);
             long depreciation = building / BuildingLife(t, pitch) + equipment / t.EquipmentLifeSeasons;
-            long wage = runYourself ? 0 : BusinessRules.Wage(sim, t);
+            long wage = (runYourself ? 0 : BusinessRules.Wage(sim, t)) + (like == null ? 0 : HelperRules.Count(like) * HelperRules.Wage(sim, t));
             long rent = pitch >= 0 ? MarketRules.Indexed(sim, Defs(sim).PitchRent) : 0;
             long interest = loan <= 0 || sim.State.Credit == null ? 0
                 : Money.MulRate(loan, CreditRules.Rate(sim.Config.Game.Credit.Lenders[sim.Config.Game.Credit.IndexOfLender(BusinessRules.Defs(sim).LenderId)], sim.State.Credit.Score));

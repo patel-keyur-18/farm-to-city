@@ -169,6 +169,8 @@ namespace Sim.Core.Saves
                     if (names) People.NameRules.NameTheChronicle(Simulation.Unmended(config, state));
                     // ADR 0378: a manager sets more than an older history's did, so it would replay into other days.
                     bool managed = result.Header.Schema >= Town.TownshipState.GrowthSchema && result.Header.Schema < ManagerDaySchema && config.Game?.Managers != null && state.People != null && state.Businesses != null;
+                    // ADR 0387: a shop puts out what its workers can serve and a road brings custom, so an older history with a shop would replay into other sales.
+                    bool shops = result.Header.Schema >= 15 && result.Header.Schema < SmallShopsSchema && state.Shops != null && state.Businesses != null && state.Businesses.Businesses.Count > 0;
                     // The old history can't replay on the new map or under the truck's rules: the migrated town becomes the
                     // replay base (spec 007 AC-6). Cattle's places change where compost is kept, so a schema-6 history does too (spec 012),
                     // and the cattle acre changes the map (ADR 0064). Citizens' draws would differ from an old history's hires (spec 014).
@@ -180,7 +182,7 @@ namespace Sim.Core.Saves
                     // A literate adult earns more outside (spec 018 §3.2), newcomers and the grocer's cuts change the shops (spec 017
                     // §3.7) and the Village's gate opens by itself (spec 018 §3.6), so a schema-14 town's history would replay into another town.
                     bool literacy = result.Header.Schema < 15 && (state.Citizens != null && config.Game?.School != null || state.Shops != null || state.Businesses != null);
-                    if (r.OldMap || cattleAcre || citizens || (result.Header.Schema < 6 && config.Game?.Market.Truck != null) || (result.Header.Schema < 7 && config.Game?.Livestock != null) || (result.Header.Schema < 10 && config.Game?.Population != null) || workers || sales || ladder || farm || literacy || leases || names || milled || repairs || machines || managed)
+                    if (r.OldMap || cattleAcre || citizens || (result.Header.Schema < 6 && config.Game?.Market.Truck != null) || (result.Header.Schema < 7 && config.Game?.Livestock != null) || (result.Header.Schema < 10 && config.Game?.Population != null) || workers || sales || ladder || farm || literacy || leases || names || milled || repairs || machines || managed || shops)
                         state.CommandLog.Checkpoint(Encode(state, config, result.Header.SavedAtWallUtc, result.Header.ContentFingerprint, SchemaVersion, false));
                     result.State = state;
                 }

@@ -914,6 +914,7 @@ namespace Game.Presentation.Map
         private Vector3 WorkPoint(int tile, long business)
         {
             if (_wide.TryGetValue(tile, out (Vector3, bool) w)) return WideYard(w, Random.Range(-0.45f, 0.45f));
+            if (_side.TryGetValue(business, out int side)) return OnTile(tile, PairWorkAt[side]);
             if (_businessTiles.Contains(tile)) return OnTile(tile, BusinessWorkAt[Random.Range(0, BusinessWorkAt.Length)]);
             Vector3? counter = PitchWork(tile, business);
             if (counter.HasValue) return counter.Value;
@@ -1011,8 +1012,10 @@ namespace Game.Presentation.Map
         }
 
         /// <summary>A business's ghost (spec 016 §3.3) where it will stand on the acre.</summary>
-        public void ShowBusinessGhost(int tile, bool allowed, string typeId, int second = -1)
+        /// <param name="side">Beside a small shop already there (ADR 0387): the free side, or −1.</param>
+        public void ShowBusinessGhost(int tile, bool allowed, string typeId, int second = -1, int side = -1)
         {
+            if (side >= 0) { PlaceGhost(SpriteBank.Rendered(typeId + "_s") ?? SpriteBank.Hut, PairScale, OnTile(tile, PairAt[side]), tile, allowed); return; }
             if (second >= 0) // on two acres (spec 050 G8)
             {
                 PlaceGhost(SpriteBank.Rendered(typeId + (TY(second) != TY(tile) ? "_e" : "_s")) ?? SpriteBank.Hut, 1f, (TileCentre(tile) + TileCentre(second)) / 2f, tile, allowed);

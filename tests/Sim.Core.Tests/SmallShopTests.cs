@@ -44,6 +44,20 @@ namespace Sim.Core.Tests
             return b;
         }
 
+        /// <summary>A tea stall and a vegetable stall on one acre; two helpers at the tea stall, one of them going.</summary>
+        internal static Simulation TwoWithHelpers(bool helpers = true)
+        {
+            Simulation sim = ShopHouseTests.Town();
+            int acre = Acre(sim, true);
+            Business.Business tea = Found(sim, "tea_stall", acre), veg = Found(sim, "veg_stall", acre);
+            sim.AdvanceTo(System.Math.Max(tea.ReadyAt, veg.ReadyAt) + 60);
+            if (!helpers) return sim;
+            Ok(sim, new HireHelper(Now(sim), tea.Id));
+            Ok(sim, new HireHelper(Now(sim), tea.Id));
+            Ok(sim, new LetHelpersGo(Now(sim), tea.Id, 1));
+            return sim;
+        }
+
         private static Simulation Crowd(int people = 1200)
         {
             Simulation sim = ShopHouseTests.Town();

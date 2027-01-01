@@ -1246,6 +1246,7 @@ namespace Tools.Balancer
             }
             if (bt.IsShop && b.Status == Sim.Core.Business.BusinessStatus.Open) Restock(sim, t, b, bt);
             if (!_self) Hire(sim, t, b);
+            if (bt.IsShop && t % 86_400 / 3600 == 9) Staff(sim, t, b);
             // Short, or overdrawn at a season's start: cash in to clear it (and pay a worker again), as an owner would.
             bool seasonStart = t % sim.Clock.SecondsPerSeason < 3600 + 600;
             if (Sim.Core.Business.BusinessBooks.Short(sim, b) || (seasonStart && Sim.Core.Business.BusinessBooks.Overdrawn(b) > 0))
@@ -1262,6 +1263,24 @@ namespace Tools.Balancer
                 long keep = Sim.Core.Business.BusinessRules.Wage(sim, type) + 20_000 * Money.Coin;
                 long spare = (b.Ledger.Cash - keep) / (1000 * Money.Coin) * (1000 * Money.Coin);
                 if (spare > 0) Ok(sim, new TakeCash(t, b.Id, spare));
+            }
+        }
+
+        /// <summary>More workers as the shop's own page advises (ADR 0387): one more a day while customers would leave unserved and they'd pay, those not needed let go.</summary>
+        private void Staff(Simulation sim, long t, Sim.Core.Business.Business b)
+        {
+            int team = Sim.Core.Business.HelperRules.Team(b);
+            long wanted = Sim.Core.Business.HelperRules.Wanted(sim, b);
+            if (Sim.Core.Business.HelperRules.CanHire(sim, b) == RejectReason.None && Sim.Core.Business.HelperRules.Serves(sim, b, team) < wanted && Sim.Core.Business.HelperRules.OneMore(sim, b, out _, out _, out _) > 0)
+            {
+                long cost = Sim.Core.Business.HelperRules.CostNow(sim, Sim.Core.Business.BusinessRules.TypeOf(sim, b));
+                if (sim.State.Ledger.Cash + Math.Max(0, b.Ledger.Cash) >= cost + 20_000 * Money.Coin && Ok(sim, new HireHelper(t, b.Id))) _founded.Remove(b.Id); // it puts out more now
+            }
+            else if (team > 1)
+            {
+                int spare = 0;
+                while (spare < team - 1 && Sim.Core.Business.HelperRules.Serves(sim, b, team - spare - 1) >= wanted) spare++;
+                if (spare != b.Helpers.Leaving) Ok(sim, new LetHelpersGo(t, b.Id, spare));
             }
         }
 
