@@ -151,15 +151,15 @@ namespace Sim.View.Tests
         public void Team_HireAndLetGo()
         {
             Simulation sim = Town();
+            Sim.Core.Tests.BigTown.Fill(sim, 1200);
             Business r = Found(sim, "restaurant", Acre(sim));
             Ok(sim, new RunBusinessYourself(Now(sim), r.Id));
             LineVm Cooks() { return BusinessSheet.Build(Ctx(sim), r.Id).Lines.Single(l => l.WhyKey == TeamView.More); }
             LineVm row = Cooks();
             Assert.That(row.Label, Is.EqualTo("Cooks"));
             Assert.That(row.Value, Does.StartWith("1 of 6 · serving up to 240 portions"));
-            bool enough = HelperRules.Serves(sim, r, 1) >= HelperRules.Wanted(sim, r);
-            Assert.That(row.Action.Enabled, Is.EqualTo(!enough));
-            if (enough) { Assert.That(row.Action.DisabledReason, Is.EqualTo("One is enough now")); Assert.Inconclusive("this town needs one cook"); }
+            Assert.That(row.Action.Enabled, Is.True, row.Note);
+            Assert.That(row.Note, Does.Contain("A second cook would leave about"));
             WhyVm why = WhyView.Build(Ctx(sim), row.WhyKey, row.WhyId);
             long Coins(string v) { return long.Parse(new string(v.Where(char.IsDigit).ToArray())) * (v[0] == '−' ? -1 : 1); }
             Assert.That(why.Rows.Where(x => x.Value.EndsWith("coins")).Sum(x => Coins(x.Value)), Is.EqualTo(Coins(why.Value)).Within(3));
@@ -170,6 +170,8 @@ namespace Sim.View.Tests
             Assert.That(card.Rows.Last().Total, Is.True);
             Ok(sim, row.Action.Create(Now(sim)));
             Assert.That(Cooks().Value, Does.StartWith("2 of 6"));
+            Cooks();
+            Assert.That(r.Helpers.Count, Is.EqualTo(1), "looking at the page hires nobody");
             LineVm Others() { return BusinessSheet.Build(Ctx(sim), r.Id).Lines.Single(l => l.WhyKey == TeamView.Others); }
             Assert.That(Others().Label, Is.EqualTo("One more cook"));
             Assert.That(WhyView.Build(Ctx(sim), TeamView.Others, r.Id).Rows.Count, Is.EqualTo(4));
