@@ -1241,7 +1241,7 @@ namespace Sim.Core.Business
                 if ((t.Kind == ShopKind.Veg || t.Kind == ShopKind.Grocery) && !t.Sells(g) || t.Kind == ShopKind.Sweets && !t.Makes(g)) continue;
                 asked += day[System.Math.Max(0, g)] = ExpectedPerDay(sim, t.Kind, g, tile, shares);
             }
-            if (asked > most) for (int i = 0; i < day.Length; i++) day[i] = Fixed.FromRatio(most, asked).MulRatio(day[i], 1).FloorToLong();
+            if (asked > most) for (int i = 0; i < day.Length; i++) day[i] = day[i] * most / asked; // grams and portions a day: far inside a long
             return day;
         }
 

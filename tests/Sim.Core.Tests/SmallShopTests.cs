@@ -58,6 +58,22 @@ namespace Sim.Core.Tests
             return sim;
         }
 
+        // A button's preview and a saved copy run on a copy of the town: hiring there never hires here (found in the Editor: one tap hired four cooks).
+        [Test]
+        public void ACopyHasItsOwnHelpers()
+        {
+            Simulation sim = TwoWithHelpers();
+            Business.Business tea = sim.State.Businesses.Businesses.Find(b => b.Helpers != null);
+            ulong before = sim.State.ComputeHash();
+            int town = tea.Helpers.Members.Count;
+            Assert.That(sim.Preview(new HireHelper(Now(sim), tea.Id)).Accepted, Is.True);
+            Assert.That(sim.Preview(new LetHelpersGo(Now(sim), tea.Id, 2)).Accepted, Is.True);
+            Simulation other = Simulation.FromState(sim.Config, sim.State.Clone());
+            other.AdvanceTo(Now(other) + 5 * 86_400);
+            Assert.That((tea.Helpers.Count, tea.Helpers.Leaving, tea.Helpers.Members.Count), Is.EqualTo((2, 1, town)));
+            Assert.That(sim.State.ComputeHash(), Is.EqualTo(before));
+        }
+
         private static Simulation Crowd(int people = 1200)
         {
             Simulation sim = ShopHouseTests.Town();

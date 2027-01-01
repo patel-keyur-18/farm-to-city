@@ -201,7 +201,7 @@ namespace Sim.View.Views
 
         internal static ActionVm OnMap(ViewContext ctx, int type, string arg)
         {
-            return ActionVm.Open("acre", ctx.Strings.Get("shopPlace.chooseAcre"), new SheetRequest("BusinessPlacement", type, arg));
+            return new ActionVm("acre", ctx.Strings.Get("shopPlace.chooseAcre"), null, ActionKind.Secondary, true, null, null, new SheetRequest("BusinessPlacement", type, arg));
         }
     }
 
@@ -211,7 +211,7 @@ namespace Sim.View.Views
         public const string AddKind = "ShopAcreAdd";
 
         /// <summary>Whether a tap on the acre opens this page: small shops of yours stand on it.</summary>
-        internal static bool Is(Simulation sim, int tile)
+        public static bool Is(Simulation sim, int tile)
         {
             List<Business> there = sim.State.Businesses?.AllOn(tile);
             return there != null && there.Count > 0 && there.TrueForAll(b => ShopRules.Small(BusinessRules.TypeOf(sim, b)));
@@ -229,7 +229,7 @@ namespace Sim.View.Views
             {
                 BusinessTypeDef t = BusinessRules.TypeOf(sim, b);
                 vm.Lines.Add(new LineVm(s.Get("shopAcre.yours", "name", BusinessWords.InSentence(ctx, t)), BusinessSheet.StatusText(ctx, b) + " · " + ShopWords.Stars(ctx, b.Stars), "businessHours", b.Id)
-                    { Icon = t.Id, Action = ActionVm.Open("business:" + b.Id, s.Get("action.see"), new SheetRequest("Business", b.Id)) });
+                    { Icon = t.Id, Action = new ActionVm("business:" + b.Id, s.Get("action.see"), null, ActionKind.Secondary, true, null, null, new SheetRequest("Business", b.Id)) });
             }
             if (there.Count > 1) return vm;
             var names = new List<string>();

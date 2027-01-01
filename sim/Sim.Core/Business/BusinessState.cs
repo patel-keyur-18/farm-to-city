@@ -500,6 +500,7 @@ namespace Sim.Core.Business
             c.Stakes = Stakes.ConvertAll(x => x.Clone());
             c.Pupils = new List<long>(Pupils);
             c.Crewed = Crewed?.Clone();
+            c.Helpers = Helpers?.Clone();
             c.Plant = Plant?.Clone();
             c.Hardware = Hardware?.Clone();
             c.Dairy = Dairy?.Clone();
