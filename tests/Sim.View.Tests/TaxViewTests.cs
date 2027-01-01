@@ -60,6 +60,33 @@ namespace Sim.View.Tests
                 "the season that ended was billed at the rate in force, the new rate starts with the next");
         }
 
+        // ADR 0388, Preview 102: once builders own houses, the slider's line, the treasury's row and the *Why?* name what they pay, and the parts add up.
+        [Test]
+        public void BuildersPay()
+        {
+            Simulation sim = Situations.Township();
+            ViewContext ctx = ViewKit2.Context(sim);
+            Assert.That(TaxSheet.Build(ctx).Lines.Single(l => l.Label == "House tax").Note, Does.Not.Contain("builders"), "none yet");
+            Sim.Core.Land.Building mine = sim.State.Land.Buildings.First(b => Sim.Core.People.HouseRules.IsHouse(sim, b));
+            var theirs = new Sim.Core.Land.Building();
+            foreach ((string name, object value) in new (string, object)[] { ("Id", 9000L), ("Def", mine.Def), ("TileId", mine.TileId), ("Cost", mine.Cost), ("Owner", 1), ("Pucca", true), ("Layout", Sim.Core.Land.HouseLayout.Flats) })
+                typeof(Sim.Core.Land.Building).GetProperty(name).SetValue(theirs, value);
+            sim.State.Land.Buildings.Add(theirs);
+            ctx = ViewKit2.Context(sim);
+            Fixed rate = TaxRules.Rate(sim, TaxKind.House);
+            string pays = ctx.Fmt.Coins(TaxRules.BuildersPay(sim, rate));
+            LineVm house = TaxSheet.Build(ctx).Lines.Single(l => l.Label == "House tax");
+            Assert.That(house.Note, Does.EndWith(", 4 of the builders"));
+            Assert.That(house.Amount.Pick(16).Note, Does.Contain(" · builders " + pays + " · old village "));
+            Assert.That(house.Amount.Pick(24).Note, Does.Contain(" · builders " + ctx.Fmt.Coins(TaxRules.BuildersPay(sim, Fixed.Parse("0.024")) - TaxRules.BuildersPay(sim, rate))));
+            Assert.That(TreasurySheet.Build(ctx).Lines.Single(l => l.Label == "House tax").Note, Does.Contain("builders " + pays.Replace(" coins", "")));
+            WhyVm why = WhyView.Build(ctx, "taxHouse", 0);
+            Assert.That(why.Rows.Select(r => r.Label), Is.EqualTo(new[] { "Your houses", "The builders' houses", "The old village", "Never more than", "Collected by the office" }));
+            Assert.That(why.Rows[1].Value, Does.StartWith("4 homes"));
+            long Coins(string v) { return long.Parse(new string(v.Split("· ").Last().Where(char.IsDigit).ToArray())); }
+            Assert.That(why.Rows.Take(3).Sum(r => Coins(r.Value)), Is.GreaterThanOrEqualTo(Coins(why.Rows[4].Value) - 2), "the office collects no more than is billed");
+        }
+
         // A rate set now is pending: the sheet says from when, and Undo takes it back.
         [Test]
         public void Pending()

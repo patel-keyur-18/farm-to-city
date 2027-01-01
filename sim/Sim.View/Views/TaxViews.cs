@@ -78,7 +78,8 @@ namespace Sim.View.Views
             };
             // Refused now (a rival's chair, the code of conduct): the rate, what it raises and a greyed button with the reason, as a policy shows it, never a slider that moves and sets nothing.
             ActionVm probe = amount.Set(start < max ? start + 1 : start - 1);
-            string caption = house ? s.Plural("tax.houseCaption", HousesYou(sim), "each", ctx.Fmt.Coins(TaxRules.StandardHouseTax(sim, now)))
+            TaxRules.BuildersBill(sim, now, out int builders);
+            string caption = house ? s.Get(builders > 0 ? "tax.houseCaptionBoth" : "tax.houseCaption", "n", s.Plural("tax.homes", HousesYou(sim)), "builders", ctx.Fmt.Integer(builders), "each", ctx.Fmt.Coins(TaxRules.StandardHouseTax(sim, now)))
                 : s.Get("tax." + name + "Caption");
             if (max > 0 && !probe.Enabled)
             {
@@ -94,6 +95,13 @@ namespace Sim.View.Views
                     NoteTone = Tone.Warn,
                     Action = ActionVm.Checked(ctx, "undo:" + kind, s.Get("tax.undo"), null, ActionKind.Secondary, at => new UndoTaxRate(at, kind)),
                 });
+        }
+
+        /// <summary>"2,01,052 a season · you 8,250 · builders 1,79,422 · old village 13,380": whoever pays nothing is left out (ADR 0388, Preview 102).</summary>
+        private static string HouseSplit(ViewContext ctx, string key, string all, long you, long builders, long village)
+        {
+            var s = ctx.Strings;
+            return s.Get(key, "all", all, "you", ctx.Fmt.Coins(you)) + (builders > 0 ? " · " + s.Get("tax.builders", "amount", ctx.Fmt.Coins(builders)) : "") + (village > 0 ? " · " + s.Get("tax.oldVillage", "amount", ctx.Fmt.Coins(village)) : "");
         }
 
         private static string NextSeason(ViewContext ctx) { return FieldSheets.SeasonName(ctx, ctx.Sim.Period + 1); }
@@ -118,13 +126,13 @@ namespace Sim.View.Views
             string line1, line2;
             if (units == Units(kind, TaxRules.Rate(sim, kind)))
             {
-                line1 = house ? s.Get("tax.nowHouse", "all", ctx.Fmt.Coins(TaxRules.Expected(sim, hrNow, Fixed.Zero, out _, out _, out _, out _)), "you", ctx.Fmt.Coins(houseNow))
+                line1 = house ? HouseSplit(ctx, "tax.nowHouse", ctx.Fmt.Coins(TaxRules.Expected(sim, hrNow, Fixed.Zero, out _, out _, out _, out _)), houseNow, TaxRules.BuildersPay(sim, hrNow), CohortRules.TaxCollected(sim, hrNow))
                     : s.Get("tax.nowBusiness", "all", ctx.Fmt.Coins(bizNow + shopsNow), "you", ctx.Fmt.Coins(bizNow), "shops", ctx.Fmt.Coins(shopsNow));
             }
             else
             {
                 string sign = delta >= 0 ? "+" : "−";
-                line1 = house ? s.Get("tax.changeHouse", "amount", sign + ctx.Fmt.Coins(System.Math.Abs(delta)), "you", ctx.Fmt.Coins(System.Math.Abs(you)))
+                line1 = house ? HouseSplit(ctx, "tax.changeHouse", sign + ctx.Fmt.Coins(System.Math.Abs(delta)), System.Math.Abs(you), System.Math.Abs(TaxRules.BuildersPay(sim, hr) - TaxRules.BuildersPay(sim, hrNow)), System.Math.Abs(CohortRules.TaxCollected(sim, hr) - CohortRules.TaxCollected(sim, hrNow)))
                     : s.Get("tax.changeBusiness", "amount", sign + ctx.Fmt.Coins(System.Math.Abs(delta)), "you", ctx.Fmt.Coins(System.Math.Abs(you)), "shops", ctx.Fmt.Coins(System.Math.Abs(other)));
             }
             if (house) line2 = s.Get("tax.leftHouse", "amount", ctx.Fmt.Coins(LeftAtCap(sim)));

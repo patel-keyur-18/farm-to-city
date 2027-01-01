@@ -220,9 +220,12 @@ namespace Sim.View.Views
             long bill = TaxRules.YourHouseBill(sim, rate, out int houses);
             WhyVm vm = New(ctx, "why.tax.house.title", ctx.Strings.Get("tax.houseRate", "rate", ctx.Fmt.Decimal1(rate * Fixed.FromInt(100))));
             Row(vm, ctx, "why.tax.house.yours", ctx.Strings.Plural("why.tax.house.yoursValue", houses, "amount", Money(ctx, bill)));
+            long theirs = TaxRules.BuildersBill(sim, rate, out int built), village = CohortRules.TaxBill(sim, rate);
+            if (built > 0) Row(vm, ctx, "why.tax.house.builders", ctx.Strings.Plural("why.tax.house.yoursValue", built, "amount", Money(ctx, theirs)));
+            if (village > 0) Row(vm, ctx, "why.tax.house.village", ctx.Strings.Plural("why.tax.house.yoursValue", CohortRules.Households(sim), "amount", Money(ctx, village)));
             Row(vm, ctx, "why.tax.house.rule", ctx.Strings.Get("why.tax.house.ruleValue", "pct", ctx.Fmt.Percent(sim.Config.Game.Treasury.Taxes.MaxShareOfRent)));
-            Row(vm, ctx, "why.tax.house.office", Money(ctx, TaxRules.Collected(sim, bill)));
-            Text(vm, ctx, "why.tax.house.text");
+            Row(vm, ctx, "why.tax.house.office", Money(ctx, TaxRules.Collected(sim, bill) + TaxRules.BuildersPay(sim, rate) + CohortRules.TaxCollected(sim, rate)));
+            vm.Footnote = ctx.Strings.Get("why.tax.house.text");
             return vm;
         }
 

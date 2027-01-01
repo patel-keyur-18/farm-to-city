@@ -101,7 +101,7 @@ namespace Sim.View.Views
             if (back && vm.Lines[vm.Lines.Count - 1].WhyKey == ConflictSheet.HeldWhy) vm.Lines[vm.Lines.Count - 1].Dim = true; // held at this close: not in the total
             if (income.AdvanceTaken > 0) vm.Lines.Add(new LineVm(s.Get("treasury.advanceTaken"), ctx.Fmt.Coins(-income.AdvanceTaken), DebtSheet.Why, DebtSheet.Advance));
             if (income.House > 0)
-                vm.Lines.Add(new LineVm(s.Get("tax.house"), ctx.Fmt.Coins(income.House), "taxHouse", 0) { Note = s.Get("treasury.houseNote", "you", ctx.Fmt.Amount(income.HouseYou), "village", ctx.Fmt.Amount(income.HouseVillage)) });
+                vm.Lines.Add(new LineVm(s.Get("tax.house"), ctx.Fmt.Coins(income.House), "taxHouse", 0) { Note = s.Get(income.HouseBuilders > 0 ? "treasury.houseNoteBuilders" : "treasury.houseNote", "you", ctx.Fmt.Amount(income.HouseYou), "builders", ctx.Fmt.Amount(income.HouseBuilders), "village", ctx.Fmt.Amount(income.HouseVillage)) });
             if (income.Business > 0)
                 vm.Lines.Add(new LineVm(s.Get("tax.business"), ctx.Fmt.Coins(income.Business), "taxBusiness", 0) { Note = s.Get("treasury.businessNote", "you", ctx.Fmt.Amount(income.BusinessYou), "shops", ctx.Fmt.Amount(income.BusinessShops)) });
             if (income.Market > 0)
