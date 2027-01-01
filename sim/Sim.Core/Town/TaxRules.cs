@@ -162,7 +162,33 @@ namespace Sim.Core.Town
 
         private static bool IsTaxed(Simulation sim, Building b)
         {
-            return (HouseRules.IsHouse(sim, b) && !b.Builders) || sim.Config.Game.Buildings[b.Def].Id == HomeBuildingId; // a builder's house is off your bill: the builder's tax is not modelled (spec 024 §3.2)
+            return (HouseRules.IsHouse(sim, b) && !b.Builders) || sim.Config.Game.Buildings[b.Def].Id == HomeBuildingId; // a builder's house is the builder's bill (ADR 0388)
+        }
+
+        /// <summary>What the builders are billed for their houses at a rate, by the same rule as yours, and for how many homes (ADR 0388).</summary>
+        public static long BuildersBill(Simulation sim, Fixed rate, out int homes)
+        {
+            homes = 0;
+            long sum = 0;
+            foreach (Building b in sim.State.Land.Buildings)
+            {
+                if (!b.Builders || !HouseRules.IsHouse(sim, b)) continue;
+                homes += Bills(b);
+                sum += HouseTax(sim, b, rate);
+            }
+            return sum;
+        }
+
+        /// <summary>What of it the office collects: the builders' money is outside the game, so they always pay it.</summary>
+        public static long BuildersPay(Simulation sim, Fixed rate) { return Collected(sim, BuildersBill(sim, rate, out _)); }
+
+        internal static void BillBuilders(Simulation sim)
+        {
+            if (!TreasuryRules.IsOpen(sim)) return;
+            long billed = BuildersBill(sim, Rate(sim, TaxKind.House), out _), collected = Collected(sim, billed);
+            if (collected <= 0) return;
+            TreasuryRules.ReceiveTax(sim, TaxKind.House, "builders", collected);
+            sim.Emit(new TaxBilled(sim.State.Clock.SimTime, (int)TaxKind.House, "builders", billed, collected));
         }
 
         /// <summary>The office's share of what is billed (spec 021 §3.3): the payer pays only this.</summary>
@@ -333,7 +359,7 @@ namespace Sim.Core.Town
             shops = 0;
             foreach (KeyValuePair<string, long> bill in ShopBills(sim, businessRate)) shops += Collected(sim, bill.Value);
             yours = houseYou + businessYou;
-            return houseYou + businessYou + shops + CohortRules.TaxCollected(sim, houseRate); // the old village pays too (spec 023 §3.5)
+            return houseYou + businessYou + shops + CohortRules.TaxCollected(sim, houseRate) + BuildersPay(sim, houseRate); // the old village (spec 023 §3.5) and the builders pay too
         }
 
         /// <summary>What the market fee would bring at a rate: your shops' share on last season's sales, the village shops' on their reference sales.</summary>
@@ -360,7 +386,7 @@ namespace Sim.Core.Town
             if (!TreasuryRules.IsOpen(sim)) return 0;
             long shops = 0;
             foreach (KeyValuePair<string, long> bill in ShopBills(sim, Rate(sim, TaxKind.Business))) shops += Collected(sim, bill.Value);
-            return Collected(sim, YourHouseBill(sim, Rate(sim, TaxKind.House), out _)) + shops + CertainFees(sim) + CohortRules.TaxCollected(sim, Rate(sim, TaxKind.House));
+            return Collected(sim, YourHouseBill(sim, Rate(sim, TaxKind.House), out _)) + shops + CertainFees(sim) + CohortRules.TaxCollected(sim, Rate(sim, TaxKind.House)) + BuildersPay(sim, Rate(sim, TaxKind.House));
         }
     }
 }

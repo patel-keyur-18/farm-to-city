@@ -492,6 +492,9 @@ namespace Sim.Core.Town
             public long AdvanceTaken { get; internal set; }
             public long HouseYou { get; internal set; }
             public long HouseVillage { get; internal set; }
+
+            /// <summary>The builders' house tax (ADR 0388).</summary>
+            public long HouseBuilders { get; internal set; }
             public long BusinessYou { get; internal set; }
             public long BusinessShops { get; internal set; }
             public long MarketYou { get; internal set; }
@@ -508,7 +511,7 @@ namespace Sim.Core.Town
 
             /// <summary>The families' electricity and water bills (spec 045).</summary>
             public BillRules.Bills Bills { get; internal set; }
-            public long House { get { return HouseYou + HouseVillage; } }
+            public long House { get { return HouseYou + HouseVillage + HouseBuilders; } }
             public long Business { get { return BusinessYou + BusinessShops; } }
             public long Market { get { return MarketYou + MarketShops; } }
             public long Total { get { return Untied + Tied + Held - AdvanceTaken + House + Business + Market + Highway + Rents + Waste + Solar + Light + Bills.Total; } }
@@ -536,7 +539,8 @@ namespace Sim.Core.Town
             r.HouseYou = houseYou;
             r.BusinessYou = bizYou;
             r.BusinessShops = shops;
-            r.HouseVillage = taxes - houseYou - bizYou - shops;
+            r.HouseBuilders = TaxRules.BuildersPay(sim, houseRate ?? s.HouseRate);
+            r.HouseVillage = taxes - houseYou - bizYou - shops - r.HouseBuilders;
             TaxRules.ExpectedFees(sim, marketRate ?? s.MarketRate, out long feeYours, out long feeShops);
             r.MarketYou = feeYours;
             r.MarketShops = feeShops;
