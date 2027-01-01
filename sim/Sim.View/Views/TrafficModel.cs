@@ -180,7 +180,7 @@ namespace Sim.View.Views
                 a.Arms = t.RoadLinks;
                 a.Named = t.Id < _vm.RoadOfTile.Length ? _vm.RoadOfTile[t.Id] : -1;
                 a.Mode = a.Named < 0 ? Clear : _vm.Police[a.Named] ? Helped : _vm.Word[a.Named];
-                float by = Math.Min(1f, _flow);
+                float by = Math.Min(1.5f, _flow); // over 1: a festival's evening (ADR 0386)
                 if (a.Mode != Clear && by < 0.7f) a.Mode = by < 0.3f ? Clear : Busy; // a full road is empty enough at night
                 a.Density = (a.Highway ? HighwayAnAcre : AnAcre[a.Mode]) * (a.Avenue ? 1.8f : 1f) * (a.Mode == Jam || a.Mode == Helped ? 1f : by);
                 a.Speed = a.Highway ? HighwaySpeed : TopSpeed[a.Mode];
@@ -233,7 +233,7 @@ namespace Sim.View.Views
                 }
                 y.Index = i;
                 y.Seen = true;
-                y.Open = v.Open;
+                y.Open = v.Open && _flow > 0f; // at night who is inside drives home
                 if (y.Bays.Length != v.Bays)
                 {
                     y.Bays = new float[v.Bays];
@@ -465,7 +465,7 @@ namespace Sim.View.Views
         private int Turn(TrafficCar c, int x, int y, int from)
         {
             Acre a = At(x, y);
-            int own = c.Bus >= 0 && c.Bus < _busRoads.Count ? _busRoads[c.Bus] : -1;
+            int own = c.Bus >= 0 && c.Bus < _busRoads.Count && _flow > 0f ? _busRoads[c.Bus] : -1; // at night a bus drives on, out of sight
             if (own >= 0)
             {
                 for (int arm = 0; arm < 4; arm++) if (arm != from && (a.Arms & 1 << arm) != 0 && Beside(x, y, arm)?.Named == own) return arm;
@@ -607,7 +607,7 @@ namespace Sim.View.Views
                 if ((a.Arms & 1 << arm) == 0) continue;
                 Acre from = Beside(x, y, arm);
                 if (from != null && from.Active) continue;
-                for (int b = 0; b < _busRoads.Count; b++)
+                for (int b = 0; b < _busRoads.Count && _flow > 0f; b++)
                     if (_busRoads[b] == a.Named && _busWait[b] <= 0f && !_cars.Exists(c => c.Bus == b) && PutBus(b, x, y, arm, 0f)) return;
                 if ((a.Next[arm] -= dt) > 0f) continue;
                 a.Next[arm] = 0.4f;

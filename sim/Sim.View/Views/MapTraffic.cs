@@ -24,8 +24,11 @@ namespace Sim.View.Views
     /// <summary>What the map tells the moving traffic (US-367, ADR 0382). Presentation only: nothing here is state, costs anything or changes a number.</summary>
     public sealed class TrafficVm
     {
-        /// <summary>How much of a full day's traffic is out now: by the town's size, the hour and the weather. 0: none yet.</summary>
+        /// <summary>How much of a full day's traffic is out now: by the town's size, the time of day and the weather (over 1 on a large town's festival evening). 0: none.</summary>
         public float Flow { get; set; }
+
+        /// <summary>The night's empty roads (ADR 0386): not even the trader's truck is seen driving.</summary>
+        public bool Quiet { get; set; }
 
         /// <summary>Cars and auto-rickshaws (from the Township), and goods lorries (from the Town); motorbikes and tempos come first.</summary>
         public bool Cars { get; set; }
@@ -47,8 +50,24 @@ namespace Sim.View.Views
 
     public static class MapTraffic
     {
-        /// <summary>Traffic by the hour: few at night, half as many early and late, all of it by day.</summary>
-        public static float ByHour(int hour) { return hour < 5 || hour >= 22 ? 0.12f : hour < 7 || hour >= 20 ? 0.5f : 1f; }
+        private const int Hour = 3600, Morning = 6 * Hour, Night = 20 * Hour, FestivalEvening = 17 * Hour, FestivalNight = 22 * Hour;
+
+        /// <summary>
+        /// Traffic by the time of day (the owner, 2026-12-31, ADR 0386): half of it from 6:00, all of it from 7:00, slowing from 19:00, and empty roads from 20:00 to 6:00. A festival's
+        /// evening, from 17:00, brings out more, the larger the town; from 21:00 they go home, and the roads are empty from 22:00, as the festival's crowd goes home.
+        /// </summary>
+        public static float ByTime(long secondOfDay, bool festival, long people)
+        {
+            if (Quiet(secondOfDay, festival)) return 0f;
+            float full = secondOfDay < 7 * Hour ? 0.5f : festival && secondOfDay >= FestivalEvening ? Evening(people) : 1f;
+            return full * System.Math.Min(1f, ((festival ? FestivalNight : Night) - secondOfDay) / (float)Hour);
+        }
+
+        /// <summary>A festival's evening against a full day: a tenth more in a village, half as much again at 2,000 people.</summary>
+        private static float Evening(long people) { return 1.1f + 0.4f * System.Math.Min(1f, people / 2000f); }
+
+        /// <summary>The night's empty roads: nobody comes, and whoever is still out drives home.</summary>
+        public static bool Quiet(long secondOfDay, bool festival) { return secondOfDay < Morning || secondOfDay >= (festival ? FestivalNight : Night); }
 
         /// <summary>By the weather: a third in heavy rain or a storm, a little less in rain.</summary>
         public static float ByWeather(string weather) { return MapIndoors.Storm(weather) ? 0.35f : MapIndoors.Rain(weather) ? 0.8f : 1f; }
@@ -66,7 +85,9 @@ namespace Sim.View.Views
         {
             TrafficVm t = map.Traffic;
             float era = ByEra(sim);
-            t.Flow = era * ByHour(map.Hour) * ByWeather(map.Weather);
+            bool festival = FestivalRules.IsDay(sim);
+            t.Quiet = Quiet(map.SecondOfDay, festival);
+            t.Flow = era * ByTime(map.SecondOfDay, festival, TreasuryRules.Residents(sim)) * ByWeather(map.Weather);
             t.Cars = TownshipRules.Reached(sim);
             t.Lorries = TownshipRules.TownReached(sim);
             int roads = RoadWayRules.Def(sim) == null ? 0 : RoadWayRules.Count(sim);
