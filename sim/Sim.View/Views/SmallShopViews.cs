@@ -304,7 +304,7 @@ namespace Sim.View.Views
             var s = ctx.Strings;
             int team = HelperRules.Team(b), most = HelperRules.MostTeam(sim);
             long wanted = HelperRules.Wanted(sim, b), serves = HelperRules.Serves(sim, b, team), id = b.Id;
-            bool enough = serves >= wanted;
+            bool enough = serves >= wanted, pays = false;
             string wantedText = ShopWords.Amount(ctx, t.Kind, wanted);
             var line = new LineVm(s.Get(Key(t, "team.title")), s.Get("team.value", "n", ctx.Fmt.Integer(team), "max", ctx.Fmt.Integer(most), "serves", ShopWords.Amount(ctx, t.Kind, serves)), More, b.Id)
                 { Icon = "population" };
@@ -314,9 +314,10 @@ namespace Sim.View.Views
             {
                 long left = HelperRules.OneMore(sim, b, out _, out _, out _);
                 line.Note = s.Get(Key(t, left > 0 ? "team.more" : "team.loses"), "wanted", wantedText, "nth", s.Get("number.nth." + (team + 1)), "amount", ctx.Fmt.Coins(System.Math.Abs(left)));
-                if (left <= 0) line.NoteTone = Tone.Warn;
+                pays = left > 0;
+                if (!pays) line.NoteTone = Tone.Warn;
             }
-            ActionVm hire = ActionVm.Checked(ctx, "hireHelper", s.Get(Key(t, "team.hire")), null, enough ? ActionKind.Secondary : ActionKind.Primary, at => new HireHelper(at, id));
+            ActionVm hire = ActionVm.Checked(ctx, "hireHelper", s.Get(Key(t, "team.hire")), null, pays ? ActionKind.Primary : ActionKind.Secondary, at => new HireHelper(at, id)); // green only when they would pay
             line.Action = enough ? hire.As(hire.Label, s.Get("team.enoughNow." + team)) : hire;
             return line;
         }
@@ -343,6 +344,7 @@ namespace Sim.View.Views
         /// <summary>"one more cook would serve them": what to say of customers who left because nobody had time for them, or null when one more can't be hired.</summary>
         internal static string Missed(ViewContext ctx, Business b, BusinessTypeDef t, string missed)
         {
+            if (HelperRules.Count(b) > HelperRules.AtWork(b)) return ctx.Strings.Get("shop.missedNew", "n", missed); // hired after it opened
             return HelperRules.Can(ctx.Sim, t) && HelperRules.CanHire(ctx.Sim, b) == RejectReason.None && HelperRules.Serves(ctx.Sim, b, HelperRules.Team(b)) < HelperRules.Wanted(ctx.Sim, b)
                 ? ctx.Strings.Get(Key(t, "shop.missedTeam"), "n", missed) : null;
         }
@@ -357,9 +359,11 @@ namespace Sim.View.Views
             void Row(string key, string value, bool total = false, params string[] args) { vm.Rows.Add(new ConfirmRowVm(s.Get(key, args), value, total)); }
             vm.Title = s.Get(Key(t, "team.cardTitle"), "nth", s.Get("number.nth." + (team + 1)));
             vm.Subtitle = s.Get("shopAcre.yours", "name", BusinessWords.InSentence(ctx, t));
+            vm.Tight = true;
             long wage = PeopleRules.RestOfSeason(sim, HelperRules.Wage(sim, t)), place = HelperRules.PlaceCost(sim, t), cost = wage + place;
             Row("team.cardServes", s.Get("team.cardServesValue", "now", ShopWords.Amount(ctx, t.Kind, HelperRules.Serves(sim, b, team)), "then", ShopWords.Amount(ctx, t.Kind, HelperRules.Serves(sim, b, team + 1)), "count", s.Get("number." + (team + 1))));
             Row("team.cardWage", ctx.Fmt.Coins(wage));
+            Row("team.cardLater", ctx.Fmt.Coins(HelperRules.Wage(sim, t)));
             if (place > 0) Row(Key(t, "team.cardPlace"), ctx.Fmt.Coins(place));
             long own = System.Math.Min(cost, System.Math.Max(0, b.Ledger.Cash));
             if (own > 0 && own < cost) Row("team.cardOwn", ctx.Fmt.Coins(own));
