@@ -553,7 +553,7 @@ namespace Sim.Core.Tests
 
         // Spec 023 §3.8, §9, AC-10 (US-100): a Township left alone at default taxes with no civic building breaks even within two years: the treasury
         // takes in what it pays out in the second year (measured −5,000 to +54,000 a second year, owner-approved 2026-11-18 with the clerk's wage 20,000, the
-        // doctor's allowance 20,000 and the clinic's upkeep 1,500), every service stays at 100%, the doctor is in post and the old village stays.
+        // doctor's allowance 20,000 and the clinic's upkeep 1,500; since ADR 0388's streets a median of +9,000 and 30 towns of 200 losing up to 16,000, kept by the owner 2027-01-01), every service stays at 100%, the doctor is in post and the old village stays.
         // `FTC_SEEDS=200` is the 200-seed hands-off run of spec 023 §12.
         [Test]
         public void TownshipSolvent()
@@ -566,7 +566,7 @@ namespace Sim.Core.Tests
             Assert.That(r.TreasuryAfter.Count, Is.GreaterThan(0));
             var change = r.TreasuryAfter.Select((c, i) => c - r.TreasuryMid[i]).OrderBy(c => c).ToList();
             Assert.That(change[change.Count / 2], Is.GreaterThanOrEqualTo(0), "the median town takes in what it pays out in its second year");
-            Assert.That(change[0], Is.GreaterThanOrEqualTo(-10_000 * Sim.Core.Finance.Money.Coin), "and the worst loses a little against a cushion of 100,000 or more");
+            Assert.That(change[0], Is.GreaterThanOrEqualTo(-20_000 * Sim.Core.Finance.Money.Coin), "and the worst loses a little against a cushion of 100,000 or more (200 a home for the streets, ADR 0388: -16,188 on 200 seeds, with 257,444 saved)");
             Assert.That(r.LowestService.Min(), Is.GreaterThanOrEqualTo(0.85), "every service at least 85%: a left-alone town has no drains, which holds Health at 85% (ADR 0130); the others stay at 100%");
             Assert.That(r.DoctorIn.All(x => x), Is.True, "the doctor stays (or a new one is on his way)");
             Assert.That(r.OldVillageLeft.All(n => n == 0), Is.True, "so does the old village");
