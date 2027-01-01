@@ -498,6 +498,15 @@ _yspec.loader.exec_module(Y)
 SPRITES.update(Y.install(R, S, A, G, F, B, V))
 
 
+# ---------------------------------------------------------------- the town's street lamps (US-373)
+
+_lspec = importlib.util.spec_from_file_location("real_streets", os.path.join(HERE, "real_streets.py"))
+L = importlib.util.module_from_spec(_lspec)
+sys.modules["real_streets"] = L
+_lspec.loader.exec_module(L)
+SPRITES.update(L.install(R, S, A, G, F, B))
+
+
 # ---------------------------------------------------------------- main
 
 def main():

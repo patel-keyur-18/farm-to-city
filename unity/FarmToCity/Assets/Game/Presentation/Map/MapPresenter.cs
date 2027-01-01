@@ -570,6 +570,7 @@ namespace Game.Presentation.Map
             RefreshHouses(map, animate);
             RefreshBusinesses(map, animate);
             RefreshPitches(map, animate);
+            RefreshLamps(map);
             RefreshSchool(map);
             RefreshClinic(map);
             RefreshPeople(map, animate);

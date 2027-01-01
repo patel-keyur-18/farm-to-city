@@ -505,6 +505,9 @@ namespace Sim.View.Views
         /// <summary>Businesses being built or open (spec 016), in id order.</summary>
         public List<BusinessVm> Businesses { get; } = new List<BusinessVm>();
 
+        /// <summary>The street lamps (ADR 0388).</summary>
+        public List<LampVm> Lamps { get; } = new List<LampVm>();
+
         /// <summary>The school plot (spec 018), or −1; its stage: 0 the empty plot, 1 being built, 2 open.</summary>
         public int SchoolTile { get; internal set; } = -1;
         public int SchoolStage { get; internal set; }
@@ -873,6 +876,7 @@ namespace Sim.View.Views
             // Nobody works on a festival's day, nor in a storm, the heat's midday or a frost morning: the machines stay parked (spec 034 §3.4).
             bool ploughing = AddMachines(sim, map, FestivalHours(ctx, map) || MapIndoors.WorkersIn(ctx.Ui.Indoors, map.Weather, map.Hour));
             map.SecondCattle = SecondCattleAcre(sim, map.SecondOfDay, ploughing, animalsIn);
+            MapLamps.Add(sim, map); // ADR 0388
             MapTraffic.Fill(sim, map); // ADR 0382: after the businesses, the buses and the crossings
             return map;
         }

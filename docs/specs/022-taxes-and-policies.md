@@ -62,7 +62,7 @@ Money is `long` in 1/100 coin, indexed by `MarketRules.Indexed`; rates are `Fixe
 
 1. **The old village pays from its own budget** (spec 023's cohort, a typical household through spec 014's Engel budget): the tax comes from leisure and savings before food. Its happiness falls about −1 to −2 at the cap; a cohort family under 35 for 2 closes leaves (spec 014 §3.10 on the cohort's count).
 2. **Your tenants pay no house tax** (you do): they feel taxes through services: their *Healthcare* row × Health's condition, *School* × Education's, Safety and Roads alike (spec 021 §3.5).
-3. **New homes** (spec 024): private builders weigh the house tax; spec 024 sets the curve.
+3. **New homes** (spec 024): **since ADR 0388 the builders pay the house tax on every house they own**, by the same rule, straight to the treasury. (A curve by which they would weigh it was not built.)
 
 Nothing else reacts to a rate in Phase 3 (no approval, no protest: Phase 4).
 

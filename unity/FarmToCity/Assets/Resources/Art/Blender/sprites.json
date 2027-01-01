@@ -5258,6 +5258,38 @@
    "ppu": 1056
   },
   {
+   "w": 194,
+   "h": 288,
+   "pivotX": 0.38908,
+   "pivotY": 0.24212,
+   "name": "street_lamp_x",
+   "ppu": 1056
+  },
+  {
+   "w": 194,
+   "h": 322,
+   "pivotX": 0.61092,
+   "pivotY": 0.21838,
+   "name": "street_lamp_xb",
+   "ppu": 1056
+  },
+  {
+   "w": 196,
+   "h": 322,
+   "pivotX": 0.39561,
+   "pivotY": 0.21838,
+   "name": "street_lamp_y",
+   "ppu": 1056
+  },
+  {
+   "w": 196,
+   "h": 288,
+   "pivotX": 0.60439,
+   "pivotY": 0.24212,
+   "name": "street_lamp_yb",
+   "ppu": 1056
+  },
+  {
    "w": 798,
    "h": 466,
    "pivotX": 0.5,

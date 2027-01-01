@@ -253,7 +253,7 @@ namespace Sim.Core.Town
             return sum;
         }
 
-        private const int RoadsDepartment = 3;
+        public const int RoadsDepartment = 3;
         private const int HealthDept = 1;
         private const int EducationDept = 2; // the third department, in payment order (spec 021 §3.4)
 
