@@ -101,7 +101,7 @@ namespace Sim.View.Views
             if (back && vm.Lines[vm.Lines.Count - 1].WhyKey == ConflictSheet.HeldWhy) vm.Lines[vm.Lines.Count - 1].Dim = true; // held at this close: not in the total
             if (income.AdvanceTaken > 0) vm.Lines.Add(new LineVm(s.Get("treasury.advanceTaken"), ctx.Fmt.Coins(-income.AdvanceTaken), DebtSheet.Why, DebtSheet.Advance));
             if (income.House > 0)
-                vm.Lines.Add(new LineVm(s.Get("tax.house"), ctx.Fmt.Coins(income.House), "taxHouse", 0) { Note = s.Get("treasury.houseNote", "you", ctx.Fmt.Amount(income.HouseYou), "village", ctx.Fmt.Amount(income.HouseVillage)) });
+                vm.Lines.Add(new LineVm(s.Get("tax.house"), ctx.Fmt.Coins(income.House), "taxHouse", 0) { Note = s.Get(income.HouseBuilders > 0 ? "treasury.houseNoteBuilders" : "treasury.houseNote", "you", ctx.Fmt.Amount(income.HouseYou), "builders", ctx.Fmt.Amount(income.HouseBuilders), "village", ctx.Fmt.Amount(income.HouseVillage)) });
             if (income.Business > 0)
                 vm.Lines.Add(new LineVm(s.Get("tax.business"), ctx.Fmt.Coins(income.Business), "taxBusiness", 0) { Note = s.Get("treasury.businessNote", "you", ctx.Fmt.Amount(income.BusinessYou), "shops", ctx.Fmt.Amount(income.BusinessShops)) });
             if (income.Market > 0)
@@ -165,6 +165,7 @@ namespace Sim.View.Views
                 if (posts && StationRules.IsOpen(ctx.Sim, StationRules.Police)) return s.Plural("watch.lineOutposts", n);
                 if (n > 1) return s.Get(posts ? "watch.linePosts" : "watch.lineWages", "n", ctx.Fmt.Integer(n));
             }
+            if (l.Source == LineAmount.PerHome) return s.Plural("treasury.line.streetsHomes", TaxRules.Homes(ctx.Sim));
             return s.Get("treasury.line." + l.Id);
         }
 
@@ -173,7 +174,11 @@ namespace Sim.View.Views
         {
             var names = new List<string>();
             foreach (LineDef l in TreasuryRules.Def(ctx.Sim).Lines)
-                if (l.Department == dept && TreasuryRules.LineActive(ctx.Sim, l) && TreasuryRules.LineAmount(ctx.Sim, l) > 0) names.Add(LineName(ctx, l));
+                if (l.Department == dept && TreasuryRules.LineActive(ctx.Sim, l) && TreasuryRules.LineAmount(ctx.Sim, l) > 0)
+                {
+                    if (l.Source == LineAmount.PerHome) names.Insert(0, ctx.Strings.Get("treasury.line." + l.Id)); // the streets are most of what Roads pays for (Preview 103)
+                    else names.Add(LineName(ctx, l));
+                }
             return names.Count == 0 ? "" : names.Count == 1 ? names[0] : names.Count == 2 ? names[0] + " · " + names[1] : ctx.Strings.Get("treasury.linesMore", "one", names[0], "n", ctx.Fmt.Integer(names.Count - 1));
         }
 

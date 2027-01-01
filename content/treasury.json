@@ -53,6 +53,7 @@
     { "id": "road_west_road_renewal", "department": "roads", "kind": "upkeep", "amount": "roadRenewal", "requires": "roadRenewal", "road": "west_road" },
     { "id": "road_east_road_renewal", "department": "roads", "kind": "upkeep", "amount": "roadRenewal", "requires": "roadRenewal", "road": "east_road" },
     { "id": "road_estate_road_renewal", "department": "roads", "kind": "upkeep", "amount": "roadRenewal", "requires": "roadRenewal", "road": "estate_road" },
+    { "id": "streets", "department": "roads", "kind": "upkeep", "amount": 200, "perHome": true, "requires": "treasury" },
     { "id": "watchman", "department": "safety", "kind": "wage", "amount": 24000, "requires": "civicStaffed", "civic": "watchman" },
     { "id": "trafficPolice", "department": "safety", "kind": "wage", "amount": 6000, "requires": "trafficPolice" },
     { "id": "caretaker", "department": "safety", "kind": "wage", "amount": 15000, "requires": "civicStaffed", "civic": "hall" },

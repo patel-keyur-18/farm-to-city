@@ -116,6 +116,7 @@ namespace Sim.Core.Finance
             Town.ScholarshipRules.Close(sim); // spec 043 §3.7: after the wages (who is in post) and the school (who graduated)
             Town.CollegeRules.Close(sim); // spec 049 §3.9: after the secondary school's finishers, the college's, then those who start
             Town.TaxRules.BillFounder(sim); // spec 022 §3.1: your house tax, the office's share, what's unpaid carried
+            Town.TaxRules.BillBuilders(sim); // ADR 0388: the builders' house tax, straight to the treasury
             Town.CohortRules.PayTax(sim); // spec 023 §3.5: the old village's house tax, from its leisure and savings
             Town.TaxRules.BillShops(sim); // spec 022 §3.2: the village's shops on a reference profit
             Sim.Core.Equipment.EquipmentRules.Close(sim); // spec 013 §3.5: leases, maintenance and diesel for the new season

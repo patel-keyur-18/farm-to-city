@@ -435,7 +435,8 @@
 
 ## Next up
 
-- **US-371 and US-372, the owner's requests of 2027-01-01** (branch `feat/two-shops-more-workers`): two small shops on an acre, moving a shop to your acre, every place's figures; up to 6 workers in the restaurant and the small shops (ADR 0387, Preview 101 approved). Rules, pages, map, tests and save schema 49 done. **Next: the Editor check by scripted touch, the 200-town balance run, then the pull request and the owner's review.** Next free numbers: ADR 0388, Preview 102, US-373, spec 054.
+- **US-373, the owner's request of 2027-01-01** (branch `feat/builders-house-tax`, on top of `feat/two-shops-more-workers`): builders pay the house tax, the town 200 a home for its streets, lamps on the map (ADR 0388, Previews 102 to 104). **Next: the Editor check of the lamps, the pull request, its 200-town run (53096685937).** Next free numbers: ADR 0389, Preview 105, US-374, spec 054.
+- **US-371 and US-372, the owner's requests of 2027-01-01** (PR #84, merged 2027-01-01, its 200-town run passed) (branch `feat/two-shops-more-workers`): two small shops on an acre, moving a shop to your acre, every place's figures; up to 6 workers in the restaurant and the small shops (ADR 0387, Preview 101 approved). Rules, pages, map, tests and save schema 49 done. **Next: the Editor check by scripted touch, the 200-town balance run, then the pull request and the owner's review.** Next free numbers: ADR 0388, Preview 102, US-373, spec 054.
 - **US-370, the owner's request of 2026-12-31** (PR #83, merged 2027-01-01): no vehicle moves from 20:00 to 6:00, more on a festival's evening until 22:00 (ADR 0386). Its Release build is with the owner.
 - **US-369 is done** (PR #82, merged 2026-12-31): the furthest zoom about 6 acres (ADR 0384), people and animals at 55% of their old size (ADR 0385, Preview 100).
 

@@ -338,5 +338,7 @@
   {"label":"US-369","view":"village","date":"2026-12-31","drawCalls":147,"batches":146,"setPassCalls":8,"triangles":4828,"visibleSprites":195,"spritePixels":24726,"sprites":5094},
   {"label":"US-369","view":"farm","date":"2026-12-31","drawCalls":263,"batches":262,"setPassCalls":8,"triangles":8810,"visibleSprites":263,"spritePixels":42247,"sprites":5116},
   {"label":"US-370 festival evening","view":"all","date":"2026-12-31","drawCalls":385,"batches":385,"setPassCalls":6,"triangles":12344,"visibleSprites":414,"spritePixels":31780,"sprites":4740},
-  {"label":"US-371","view":"all","date":"2027-01-01","drawCalls":579,"batches":577,"setPassCalls":9,"triangles":14414,"visibleSprites":612,"spritePixels":36444,"sprites":4788}
+  {"label":"US-371","view":"all","date":"2027-01-01","drawCalls":579,"batches":577,"setPassCalls":9,"triangles":14414,"visibleSprites":612,"spritePixels":36444,"sprites":4788},
+  {"label":"US-373 night","view":"all","date":"2027-01-01","drawCalls":498,"batches":495,"setPassCalls":8,"triangles":16069,"visibleSprites":533,"spritePixels":42025,"sprites":4725},
+  {"label":"US-373 the owner's Township, night","view":"all","date":"2027-01-01","drawCalls":768,"batches":759,"setPassCalls":10,"triangles":20685,"visibleSprites":833,"spritePixels":40212,"sprites":5292}
 ]

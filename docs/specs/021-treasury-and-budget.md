@@ -100,7 +100,7 @@ Grants never follow your wealth: only residents and the price index. A grant onl
 | 1 | Council's office | Clerk's wage `clerkWage` 30,000 a season (a line, not a citizen) | The treasury |
 | 2 | Health | Doctor's allowance `doctorAllowance` 30,000; the clinic's upkeep (spec 023) | The clinic |
 | 3 | Education | The school's upkeep (`population.json` `school.upkeep`, 2,000) | The treasury, if the school is open |
-| 4 | Roads | The link road's and lanes' upkeep (specs 023, 025) | The road |
+| 4 | Roads | The link road's and lanes' upkeep (specs 023, 025), and last street lights and cleaning, 200 a home (ADR 0388) | The road |
 | 5 | Safety | The watchman's post, the community hall, the playground (spec 023) | Each building |
 | 6 | Utilities | The water tower and the power (spec 025) | Each |
 | 7 | Policies | The farm input subsidy, the small business grant, the night market's lights (spec 022 §3.5, added by spec 022) | Each policy enacted |

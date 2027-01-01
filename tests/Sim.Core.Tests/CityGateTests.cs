@@ -33,6 +33,21 @@ namespace Sim.Core.Tests
             Assert.That(r.Farmland.OrderBy(f => f).ElementAt(seeds / 2), Is.LessThan(0.22), "with water, drains and power the builders go upward: about 17%, where two-storey flats took about 29% (US-345)");
         }
 
+        // US-373 (ADR 0388): the builders pay most of the house tax, so its top rate costs the founder little. It must buy him nothing: he is no richer, the City comes no sooner; the town's cash is reported.
+        [Test]
+        public void TopHouseTax_BuysNothingForYou()
+        {
+            int seeds = Seeds;
+            double Mid(System.Collections.Generic.List<double> l) { return Archetypes.Median(l.Where(x => !double.IsNaN(x)).ToList()); }
+            var rows = new[] { false, true }.Select(top => Gate.City(GateTests.LiveTownship(), () => new CityBot { TopHouseTax = top }, seeds, 1500, 115)).ToArray();
+            for (int i = 0; i < 2; i++)
+                TestContext.Out.WriteLine("HOUSETAX " + (i == 0 ? "usual" : "top") + ": the Town on day " + Mid(rows[i].Town).ToString("0") + ", the City on day " + Mid(rows[i].Unlocked).ToString("0") + "; the town holds " + Mid(rows[i].HeldMid).ToString("0.0")
+                    + " seasons of its costs at 1,000 people and " + Mid(rows[i].Held).ToString("0.0") + " at the end; net worth " + Mid(rows[i].Worth).ToString("0") + "; happiness " + Mid(rows[i].Happy).ToString("0.0") + "; broken " + rows[i].Broken);
+            Assert.That(rows.Sum(r => r.Broken), Is.Zero, "the treasury never goes below zero");
+            Assert.That(Mid(rows[1].Worth), Is.LessThanOrEqualTo(Mid(rows[0].Worth) * (seeds >= 100 ? 1.05 : 1.3)), "a high tax never makes the founder richer (a few towns swing by a fifth either way)");
+            Assert.That(Mid(rows[1].Unlocked), Is.GreaterThanOrEqualTo(Mid(rows[0].Unlocked) * 0.95), "nor brings the City much sooner");
+        }
+
         // A mayor who builds no water works and no lane after the Town: it grows till every plot with a road and water has a house (about 460 people), and then the reason is the one the
         // growth line gives (no free plot with a road and water), with money in the treasury to mend it.
         [Test]

@@ -53,6 +53,49 @@ namespace Sim.Core.Tests
             Assert.That(sim.State.Ledger.Reconcile(), Is.Null);
         }
 
+        // ADR 0388: the builders are billed for their houses as you are for yours, four flats or one home, straight to the treasury; your own bill and cash don't change.
+        [Test]
+        public void BuildersPay()
+        {
+            Simulation sim = Start(), without = Start();
+            Building mine = sim.State.Land.Buildings.Find(b => HouseRules.IsHouse(sim, b));
+            long next = sim.State.Land.Buildings.Max(b => b.Id) + 1;
+            foreach (bool pucca in new[] { false, true })
+                sim.State.Land.Buildings.Add(new Building { Id = next++, Def = mine.Def, TileId = mine.TileId, Cost = mine.Cost, Owner = 1, Pucca = pucca, Layout = pucca ? HouseLayout.Flats : HouseLayout.OneFamily });
+            Fixed rate = T(sim).HouseRate;
+            long house = TaxRules.HouseTax(sim, mine, rate), bill = TaxRules.BuildersBill(sim, rate, out int homes);
+            Assert.That(homes, Is.EqualTo(5), "one home and four flats");
+            Assert.That(bill, Is.EqualTo(house * 5), "a flat is a quarter of a pucca house worth four kutcha ones");
+            Assert.That(TaxRules.YourHouseBill(sim, rate, out _), Is.EqualTo(TaxRules.YourHouseBill(without, rate, out _)), "not yours to pay");
+            Assert.That(TaxRules.Certain(sim) - TaxRules.Certain(without), Is.EqualTo(TaxRules.BuildersPay(sim, rate)), "the forecast counts it");
+            foreach (Simulation x in new[] { sim, without }) x.AdvanceTo(TreasuryTests.NextClose(x));
+            TaxBilled billed = sim.PendingEvents.OfType<TaxBilled>().Single(b => b.Payer == "builders");
+            Assert.That(billed.Billed, Is.EqualTo(bill));
+            Assert.That(T(without).Reports.Last().Balance(Account.HouseTaxIncome) - T(sim).Reports.Last().Balance(Account.HouseTaxIncome), Is.EqualTo(billed.Collected));
+            Assert.That(sim.State.Ledger.Cash, Is.EqualTo(without.State.Ledger.Cash));
+            Assert.That(T(sim).Ledger.Reconcile(), Is.Null);
+        }
+
+        // ADR 0388: the town pays 200 a home for its street's lights and cleaning, from the first season, after the roads' own upkeep; each flat is a home, and the builders' count.
+        [Test]
+        public void StreetsCostByTheHome()
+        {
+            Simulation sim = Start();
+            LineDef streets = sim.Config.Game.Treasury.Lines.Single(l => l.Id == "streets");
+            Assert.That(sim.Config.Game.Treasury.Lines.Last(l => l.Department == streets.Department), Is.SameAs(streets), "paid after every road, so no road wears for a lamp");
+            int homes = TaxRules.Homes(sim);
+            TaxRules.YourHouseBill(sim, T(sim).HouseRate, out int yours);
+            Assert.That(homes, Is.EqualTo(yours + (CohortRules.Joined(sim) ? CohortRules.Households(sim) : 0)));
+            Building mine = sim.State.Land.Buildings.Find(b => HouseRules.IsHouse(sim, b));
+            sim.State.Land.Buildings.Add(new Building { Id = sim.State.Land.Buildings.Max(b => b.Id) + 1, Def = mine.Def, TileId = mine.TileId, Cost = mine.Cost, Owner = 1, Pucca = true, Layout = HouseLayout.Flats });
+            Assert.That(TaxRules.Homes(sim), Is.EqualTo(homes + 4));
+            Assert.That(TreasuryRules.LineAmount(sim, streets), Is.EqualTo(MarketRules.Indexed(sim, 200 * Coin) * (homes + 4)));
+            long cash = sim.State.Ledger.Cash;
+            sim.AdvanceTo(TreasuryTests.NextClose(sim));
+            Assert.That(T(sim).Reports.Last().Rows[streets.Department].Paid, Is.EqualTo(200 * Coin * (homes + 4)).Within(Coin * (homes + 4) * 5), "at the close's prices");
+            Assert.That(sim.State.Ledger.Entries.Any(e => e.Reference == "line:streets"), Is.False, "never your money");
+        }
+
         // AC-2: a house's tax is never over 15% of its rent (a let house's actual rent), and the loader refuses content that could break it.
         [Test]
         public void HouseTax_Guard()

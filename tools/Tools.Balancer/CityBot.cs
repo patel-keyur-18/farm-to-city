@@ -16,12 +16,16 @@ namespace Tools.Balancer
     {
         private static readonly string[] Works = { "water_tower", "drains", "water_treatment", "lane_w1", "lane_w2", "lane_w3", "lane_w4", "lane_e1", "lane_e2", "lane_e3", "solar_park", "college", "hospital" };
 
+        /// <summary>A mayor who keeps the house tax at the council's limit, most of it paid by the builders (US-373).</summary>
+        public bool TopHouseTax { get; set; }
+
         public override string Name { get { return "city"; } }
 
         public override void Play(Simulation sim, long t)
         {
             base.Play(sim, t);
             if (t % 86_400 / 3600 != 9 || sim.State.Township == null || !TownshipRules.Reached(sim)) return;
+            if (TopHouseTax && TaxRules.Next(sim, TaxKind.House) != TaxRules.Bound(sim, TaxKind.House)) Ok(sim, new SetTaxRate(t, TaxKind.House, TaxRules.Bound(sim, TaxKind.House)));
             foreach (string work in Works) Ok(sim, new CommissionWorks(t, work));
             for (int road = 0; road < RoadWayRules.Count(sim); road++)
             {
@@ -48,6 +52,9 @@ namespace Tools.Balancer
             public readonly List<int> Plots = new List<int>(), Waiting = new List<int>();
             public int Broken;
 
+            /// <summary>When 1,000 people live there and at the end: the town's cash in seasons of what its departments need (US-373); at the end the founder's net worth in first-year coins, and happiness.</summary>
+            public readonly List<double> HeldMid = new List<double>(), Held = new List<double>(), Worth = new List<double>(), Happy = new List<double>();
+
             /// <summary>At the end: the roads jammed and the avenues; and the seasons any road stood jammed, over the whole run (US-328).</summary>
             public readonly List<int> Jammed = new List<int>(), Avenues = new List<int>(), JamSeasons = new List<int>();
         }
@@ -71,9 +78,14 @@ namespace Tools.Balancer
                     int n = TreasuryRules.Residents(sim);
                     most = Math.Max(most, n);
                     if (sim.Period != period) { period = sim.Period; jams += Roads(sim).Count(road => TrafficRules.Step(sim, road) == TrafficRules.Jammed); }
+                    if (n >= 1000 && r.HeldMid.Count == 0) r.HeldMid.Add(SeasonsHeld(sim));
                     if (n >= people && double.IsNaN(city)) city = sim.State.Clock.SimTime / 86400.0;
                 });
                 int house = config.Game.Population.House, farm = last.State.Land.Tiles.Count(t => t.Terrain == Sim.Core.Definitions.Terrain.Farm);
+                if (r.HeldMid.Count == 0) r.HeldMid.Add(double.NaN);
+                r.Held.Add(SeasonsHeld(last));
+                r.Worth.Add(Sim.Core.Finance.Reporting.NetWorth(last).Total / (double)Sim.Core.Finance.Money.Coin / ((double)last.State.Market.PriceIndex.Raw / (1L << Sim.Core.Maths.Fixed.FractionBits)));
+                r.Happy.Add((double)Sim.Core.People.HappinessRules.Town(last).Raw / (1L << Sim.Core.Maths.Fixed.FractionBits));
                 r.Town.Add(town);
                 r.City.Add(city);
                 r.Unlocked.Add(unlocked);
@@ -87,8 +99,15 @@ namespace Tools.Balancer
                 rows[i] = r;
             });
             var all = new CityResult();
-            foreach (CityResult r in rows) { all.Town.AddRange(r.Town); all.City.AddRange(r.City); all.Unlocked.AddRange(r.Unlocked); all.Most.AddRange(r.Most); all.Farmland.AddRange(r.Farmland); all.Plots.AddRange(r.Plots); all.Waiting.AddRange(r.Waiting); all.Jammed.AddRange(r.Jammed); all.Avenues.AddRange(r.Avenues); all.JamSeasons.AddRange(r.JamSeasons); all.Broken += r.Broken; }
+            foreach (CityResult r in rows) { all.Town.AddRange(r.Town); all.City.AddRange(r.City); all.Unlocked.AddRange(r.Unlocked); all.Most.AddRange(r.Most); all.Farmland.AddRange(r.Farmland); all.Plots.AddRange(r.Plots); all.Waiting.AddRange(r.Waiting); all.Jammed.AddRange(r.Jammed); all.Avenues.AddRange(r.Avenues); all.JamSeasons.AddRange(r.JamSeasons); all.HeldMid.AddRange(r.HeldMid); all.Held.AddRange(r.Held); all.Worth.AddRange(r.Worth); all.Happy.AddRange(r.Happy); all.Broken += r.Broken; }
             return all;
+        }
+
+        private static double SeasonsHeld(Simulation sim)
+        {
+            long needs = 0;
+            for (int d = 0; d < TreasuryState.Departments; d++) needs += TreasuryRules.Needs(sim, d);
+            return sim.State.Treasury.Cash / (double)Math.Max(1, needs);
         }
 
         private static IEnumerable<int> Roads(Simulation sim) { return Enumerable.Range(0, RoadWayRules.Count(sim)); }

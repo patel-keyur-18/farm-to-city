@@ -19,7 +19,7 @@ namespace Sim.Core.Tests
         private static void Families(Simulation sim, int n) { typeof(TownshipState).GetProperty("TurnedAway").GetSetMethod(true).Invoke(sim.State.Township, new object[] { n }); }
 
         /// <summary>A Town with your firm open and the parcel e1 bought, zoned and ready for a house.</summary>
-        private static (Simulation Sim, int Tile) Ready()
+        internal static (Simulation Sim, int Tile) Ready()
         {
             Simulation sim = Uses.Town();
             FirmKit.Open(sim);
