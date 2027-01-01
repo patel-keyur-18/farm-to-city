@@ -363,7 +363,6 @@ namespace Sim.View.Views
             long wage = PeopleRules.RestOfSeason(sim, HelperRules.Wage(sim, t)), place = HelperRules.PlaceCost(sim, t), cost = wage + place;
             Row("team.cardServes", s.Get("team.cardServesValue", "now", ShopWords.Amount(ctx, t.Kind, HelperRules.Serves(sim, b, team)), "then", ShopWords.Amount(ctx, t.Kind, HelperRules.Serves(sim, b, team + 1)), "count", s.Get("number." + (team + 1))));
             Row("team.cardWage", ctx.Fmt.Coins(wage));
-            Row("team.cardLater", ctx.Fmt.Coins(HelperRules.Wage(sim, t)));
             if (place > 0) Row(Key(t, "team.cardPlace"), ctx.Fmt.Coins(place));
             long own = System.Math.Min(cost, System.Math.Max(0, b.Ledger.Cash));
             if (own > 0 && own < cost) Row("team.cardOwn", ctx.Fmt.Coins(own));
@@ -373,7 +372,7 @@ namespace Sim.View.Views
         internal static string CardNote(ViewContext ctx, HireHelper c)
         {
             Business b = ctx.Sim.State.Businesses.Find(c.BusinessId);
-            return ctx.Strings.Get(MarketRules.HourOfDay(ctx.Sim) >= b.OpenHour ? "team.cardTomorrow" : "team.cardToday", "hour", b.OpenHour + ":00");
+            return ctx.Strings.Get(MarketRules.HourOfDay(ctx.Sim) >= b.OpenHour ? "team.cardTomorrow" : "team.cardToday", "hour", b.OpenHour + ":00", "wage", ctx.Fmt.Coins(HelperRules.Wage(ctx.Sim, BusinessRules.TypeOf(ctx.Sim, b))));
         }
 
         // ---- the *Why?*s ----

@@ -167,6 +167,7 @@ namespace Sim.View.Tests
             ConfirmCardVm card = ConfirmCards.For(Ctx(sim), row.Action.Create(Now(sim)));
             Assert.That(card.Title, Is.EqualTo("Hire a second cook?"));
             Assert.That(card.Reassure, Is.True);
+            Assert.That(card.Warning, Does.Contain(Ctx(sim).Fmt.Coins(HelperRules.Wage(sim, BusinessRules.TypeOf(sim, r))) + " a season"), "the wage of every season after");
             Assert.That(card.Rows.Last().Total, Is.True);
             Ok(sim, row.Action.Create(Now(sim)));
             Assert.That(Cooks().Value, Does.StartWith("2 of 6"));
