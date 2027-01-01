@@ -18,6 +18,21 @@ namespace Sim.Core.Business
         public const int KeptReports = 4;
 
         /// <summary>Cash in (§3.2): founder Dr 1800 Investment in businesses, Cr Cash; business Dr Cash, Cr Owner's capital.</summary>
+        /// <summary>Brings a business's cash up to <paramref name="need"/> from yours, in whole coins; false (and nothing moved) when yours can't.</summary>
+        internal static bool PutIn(Simulation sim, Business b, long need)
+        {
+            long shortfall = Short(b, need), now = sim.State.Clock.SimTime;
+            if (shortfall == 0) return true;
+            if (!sim.State.Ledger.CanAfford(shortfall)) return false;
+            string reference = "business:" + b.Id;
+            sim.State.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.InvestmentInBusinesses, shortfall), new Posting(Account.Cash, -shortfall));
+            b.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.Cash, shortfall), new Posting(Account.OwnersCapital, -shortfall));
+            return true;
+        }
+
+        /// <summary>What you would add to a cost the business's own cash doesn't cover, in whole coins.</summary>
+        public static long Short(Business b, long need) { return (System.Math.Max(0, need - System.Math.Max(0, b.Ledger.Cash)) + Money.Coin - 1) / Money.Coin * Money.Coin; }
+
         internal static CommandResult PutCash(Simulation sim, long id, long amount)
         {
             Business b = sim.State.Businesses?.Find(id);
@@ -335,9 +350,10 @@ namespace Sim.Core.Business
 
             b.Status = BusinessStatus.Closed;
             CrewRules.Release(sim, b); // the crew goes home with it (spec 038 §3.1)
+            HelperRules.Release(sim, b);
             if (b.Mall != null) MallRules.Gone(sim); // its supermarket and food court with it
             if (b.SecondTile >= 0) Land.LandSystem.SetOccupied(sim, b.SecondTile, false); // both of a textile mill's acres (spec 050 G8)
-            if (b.Pitch < 0 && b.House == 0) Land.LandSystem.SetOccupied(sim, b.TileId, false); // a pitch in the square is the village's, a shop-house's acre the house's
+            BusinessRules.LeaveAcre(sim, b);
             if (sale == null)
             {
                 History.AlmanacRules.Loss(sim, History.AlmanacLoss.BusinessClosed, lost, t.Id); // the money put in that did not come back (spec 029 §3.4)

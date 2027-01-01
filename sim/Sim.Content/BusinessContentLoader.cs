@@ -13,7 +13,7 @@ namespace Sim.Content
         {
             const string root = "businesses";
             JObject o = Object(Parse(json, root), root);
-            OnlyFields(o, root, "area", "funding", "types", "supplySteps", "supplyLookbackDays", "haulage");
+            OnlyFields(o, root, "area", "funding", "types", "supplySteps", "supplyLookbackDays", "haulage", "helpers");
             var d = new BusinessDefs();
 
             string ap = root + ".area";
@@ -48,6 +48,13 @@ namespace Sim.Content
                     if (grams <= 0 || (d.SupplySteps.Count > 0 && grams <= d.SupplySteps[d.SupplySteps.Count - 1])) throw new ContentException(root + ".supplySteps", "must be above 0 and ascending");
                     d.SupplySteps.Add(grams);
                 }
+            }
+            if (o["helpers"] != null) // ADR 0387
+            {
+                string ep = root + ".helpers";
+                JObject e = Object(o["helpers"], ep);
+                OnlyFields(e, ep, "max", "equipmentShare");
+                d.Helpers = new HelpersDef { Max = BoundedInt(e, ep, "max", 1, 20), EquipmentShare = Bounded(e, ep, "equipmentShare", "0", "1") };
             }
             if (o["haulage"] != null)
             {
@@ -653,7 +660,7 @@ namespace Sim.Content
         {
             string tp = p + ".tuition";
             JObject k = Object(t["tuition"], tp);
-            OnlyFields(k, tp, "batches", "batchSize", "ageMin", "ageMax", "fee", "presets", "startStars", "takeUpLow", "takeUpHigh", "suppliesPerPupil", "gainPerSeason", "gainMax");
+            OnlyFields(k, tp, "batches", "batchSize", "ageMin", "ageMax", "fee", "presets", "startStars", "takeUpLow", "takeUpHigh", "nearShare", "nearMetres", "suppliesPerPupil", "gainPerSeason", "gainMax");
             var presets = new List<Fixed>();
             List<JToken> list = NonEmptyArray(k, tp, "presets");
             for (int i = 0; i < list.Count; i++)
@@ -667,7 +674,7 @@ namespace Sim.Content
             {
                 Batches = BoundedInt(k, tp, "batches", 1, 6), BatchSize = BoundedInt(k, tp, "batchSize", 1, 200), AgeMin = BoundedInt(k, tp, "ageMin", 3, 18), AgeMax = BoundedInt(k, tp, "ageMax", 3, 25),
                 Fee = Money(Required(k, tp, "fee"), tp + ".fee"), Presets = presets.AsReadOnly(), StartStars = Bounded(k, tp, "startStars", "0", "5"),
-                TakeUpLow = Bounded(k, tp, "takeUpLow", "0", "1"), TakeUpHigh = Bounded(k, tp, "takeUpHigh", "0", "1"),
+                TakeUpLow = Bounded(k, tp, "takeUpLow", "0", "1"), TakeUpHigh = Bounded(k, tp, "takeUpHigh", "0", "1"), NearShare = Bounded(k, tp, "nearShare", "0", "0.5"), NearMetres = BoundedInt(k, tp, "nearMetres", 0, 3000),
                 SuppliesPerPupil = Money(Required(k, tp, "suppliesPerPupil"), tp + ".suppliesPerPupil"), GainPerSeason = BoundedInt(k, tp, "gainPerSeason", 1, 10), GainMax = BoundedInt(k, tp, "gainMax", 1, 50),
             };
             if (d.AgeMax < d.AgeMin) throw new ContentException(tp + ".ageMax", "no younger than ageMin");

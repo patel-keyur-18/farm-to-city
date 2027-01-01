@@ -648,6 +648,9 @@ namespace Sim.Core.Commands
         /// <summary>Traffic police (ADR 0381): no station to send them, all of them on other roads, a road that needs none, or one too full for them.</summary>
         NoPoliceStation,
         TrafficPoliceBusy,
+
+        /// <summary>The shop has all the workers it can hold (ADR 0387).</summary>
+        TeamFull,
         RoadClear,
         RoadTooFull,
     }

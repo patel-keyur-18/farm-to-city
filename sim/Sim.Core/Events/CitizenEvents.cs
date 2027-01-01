@@ -312,6 +312,28 @@ namespace Sim.Core.Events
     }
 
     /// <summary>An hour's work at a business (spec 016 §3.4): the area's grain ground and the founder's own input, grams.</summary>
+    /// <summary>A shop's or restaurant's team grew or shrank (ADR 0387).</summary>
+    public sealed class HelpersChanged : SimEvent
+    {
+        public long BusinessId { get; }
+
+        /// <summary>Everybody who works there now, its first worker included.</summary>
+        public int Team { get; }
+        public HelperChange How { get; }
+
+        public HelpersChanged(long simTime, long businessId, int team, HelperChange how) : base(simTime)
+        {
+            BusinessId = businessId;
+            Team = team;
+            How = how;
+        }
+
+        protected override string Describe() { return "helpers " + How + " at " + BusinessId + ", team " + Team; }
+    }
+
+    /// <summary>Why a shop's team changed (ADR 0387).</summary>
+    public enum HelperChange { Hired = 0, LetGo = 1, Unpaid = 2 }
+
     /// <summary>A crew's posts filled or emptied (spec 038 §3.1): the posts in all and your townspeople in them.</summary>
     public sealed class CrewChanged : SimEvent
     {

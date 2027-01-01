@@ -105,6 +105,7 @@ namespace Sim.Core.Saves
             ChooseTitle, // spec 053 §3.4 (save schema 47)
             BuildWatchPost, TakeDownWatchPost, // ADR 0380 (save schema 48)
             PostTrafficPolice, StopTrafficPolice, // ADR 0381 (save schema 48)
+            MoveShopToAcre, HireHelper, LetHelpersGo, // ADR 0387 (save schema 49)
         }
 
         public static void Write(SaveWriter w, Command command)
@@ -288,6 +289,9 @@ namespace Sim.Core.Saves
                 case DeclineScholarship c: At(c, Tag.DeclineScholarship); w.WriteLong(c.CitizenId); break;
                 case StopScholarship c: At(c, Tag.StopScholarship); w.WriteLong(c.CitizenId); break;
                 case AnswerScholarPost c: At(c, Tag.AnswerScholarPost); w.WriteLong(c.CitizenId); w.WriteBool(c.Give); break;
+                case HireHelper c: At(c, Tag.HireHelper); w.WriteLong(c.BusinessId); break;
+                case LetHelpersGo c: At(c, Tag.LetHelpersGo); w.WriteLong(c.BusinessId); w.WriteInt(c.Count); break;
+                case MoveShop c when c.Tile >= 0: At(c, Tag.MoveShopToAcre); w.WriteLong(c.BusinessId); w.WriteInt(c.Tile); break;
                 case MoveShop c: At(c, Tag.MoveShop); w.WriteLong(c.BusinessId); w.WriteLong(c.House); w.WriteInt(c.Pitch); break;
                 case SetHireOut c: At(c, Tag.SetHireOut); w.WriteLong(c.MachineId); w.WriteBool(c.On); break;
                 case SetMachineOperator c: At(c, Tag.SetMachineOperator); w.WriteLong(c.MachineId); w.WriteInt((int)c.Who); w.WriteLong(c.HandId); break;
@@ -607,6 +611,9 @@ namespace Sim.Core.Saves
                 case Tag.StopScholarship: return new StopScholarship(at, r.ReadLong());
                 case Tag.AnswerScholarPost: return new AnswerScholarPost(at, r.ReadLong(), r.ReadBool());
                 case Tag.MoveShop: return new MoveShop(at, r.ReadLong(), r.ReadLong(), r.ReadInt());
+                case Tag.HireHelper: return new HireHelper(at, r.ReadLong());
+                case Tag.LetHelpersGo: return new LetHelpersGo(at, r.ReadLong(), r.ReadInt());
+                case Tag.MoveShopToAcre: return new MoveShop(at, r.ReadLong(), 0, -1, r.ReadInt());
                 case Tag.SetHireOut: return new SetHireOut(at, r.ReadLong(), r.ReadBool());
                 case Tag.SetMachineOperator: return new SetMachineOperator(at, r.ReadLong(), (Equipment.OperatorKind)r.ReadInt(), r.ReadLong());
                 case Tag.ClearMachineOperator: return new ClearMachineOperator(at, r.ReadLong());

@@ -60,8 +60,11 @@ namespace Sim.Core.Business
         /// <summary>The business on a tile (being built or open), or null.</summary>
         public static Business On(Simulation sim, int tileId) { return sim.State.Businesses?.On(tileId); }
 
-        /// <summary>Where a business may stand (§3.3): an acre you own with nothing growing, no house, one business an acre.</summary>
-        public static RejectReason Place(Simulation sim, int tileId)
+        /// <summary>
+        /// Where a business may stand (§3.3): an acre you own with nothing growing, no house, one business an acre; a small shop (<paramref name="type"/>) also beside another
+        /// small shop that stands alone (ADR 0387).
+        /// </summary>
+        public static RejectReason Place(Simulation sim, int tileId, BusinessTypeDef type = null)
         {
             if (sim.State.Businesses == null || tileId < 0 || tileId >= sim.State.Land.Tiles.Count) return RejectReason.UnknownTile;
             Tile tile = sim.State.Land.Tiles[tileId];
@@ -73,7 +76,7 @@ namespace Sim.Core.Business
             if (sim.State.Farm.CropOn(tileId) != null || HouseRules.HousesOn(sim, tileId) > 0 || Livestock.LivestockRules.SecondShedTile(sim) == tileId
                 || Farm.OrchardRules.Of(sim, tileId) != null)
                 return RejectReason.TileOccupied;
-            return On(sim, tileId) != null ? RejectReason.NoRoom : RejectReason.None;
+            return On(sim, tileId) == null || type != null && ShopRules.RoomBeside(sim, type, tileId) ? RejectReason.None : RejectReason.NoRoom;
         }
 
         /// <summary>
@@ -196,7 +199,7 @@ namespace Sim.Core.Business
             if (t.IsExport) return ExportRules.Projected(sim, t, runYourself, loan);
             if (t.IsFirm) return FirmRules.Projected(sim, t, runYourself, loan, size);
             if (t.IsTruck) return TruckRules.Projected(sim, t, runYourself, loan, size, tile);
-            if (t.IsTuition) return TuitionRules.Projected(sim, t, runYourself, loan);
+            if (t.IsTuition) return TuitionRules.Projected(sim, t, runYourself, loan, tile);
             if (t.IsBus) return BusRules.Projected(sim, t, loan, size);
             if (t.ByRecipe) return ProjectedByRecipe(sim, t, runYourself, loan, mix ?? DefaultMix(sim, t), ownPerDay);
             int days = sim.Clock.DaysPerSeason;
@@ -541,7 +544,7 @@ namespace Sim.Core.Business
             }
             else
             {
-                RejectReason place = Place(sim, tileId);
+                RejectReason place = Place(sim, tileId, t);
                 if (place != RejectReason.None) return CommandResult.Reject(place);
                 RejectReason use = Town.LandUseRules.CanFound(sim, t, tileId);
                 if (use != RejectReason.None) return CommandResult.Reject(use);
@@ -571,7 +574,7 @@ namespace Sim.Core.Business
                 Ledger = new Ledger(), Stock = new long[goods], StockCost = new long[goods], Plan = plan, Day = now / Day,
                 Mix = t.Kind == ShopKind.Sweets ? ShopRules.DefaultMix(sim, t, tileId) : DefaultMix(sim, t), MadeToday = new long[goods],
                 BuyFromMarket = !t.IsKiln && t.ByRecipe || t.TakesMilk || t.Kind == ShopKind.Veg || t.Kind == ShopKind.Grocery || t.IsMeals, // the bakery buys atta your mill can't give; the dairy and the tea stall, neighbours' milk; the stall, the mandi's vegetables
-                Pitch = pitch, House = house, PutOut = t.IsShop ? ShopRules.DefaultPutOut(sim, t, tileId) : new long[goods], Stars = t.IsTuition ? t.Tuition.StartStars : sim.Config.Game.Shops?.StartStars ?? Fixed.FromRatio(5, 2),
+                Pitch = pitch, House = house, Spot = pitch < 0 && house == 0 ? ShopRules.FreeSpot(sim, tileId) : 0, PutOut = t.IsShop ? ShopRules.DefaultPutOut(sim, t, tileId) : new long[goods], Stars = t.IsTuition ? t.Tuition.StartStars : sim.Config.Game.Shops?.StartStars ?? Fixed.FromRatio(5, 2),
             };
             string reference = "business:" + b.Id;
             sim.State.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.InvestmentInBusinesses, capital), new Posting(Account.Cash, -capital));
@@ -620,11 +623,11 @@ namespace Sim.Core.Business
         }
 
         /// <summary>
-        /// Moves a shop of yours to a shop-house or a pitch as the same business (spec 037 §3.5, ADR 0289): its stars, books, stock, worker
+        /// Moves a shop of yours to a shop-house, a pitch or your own acre as the same business (spec 037 §3.5, ADR 0289, ADR 0387): its stars, books, stock, worker
         /// and record go with it; the old building is sold off at a loss, the new fit-out paid (from its cash, then yours), and it is shut
         /// while fitted.
         /// </summary>
-        internal static CommandResult Move(Simulation sim, long businessId, long house, int pitch)
+        internal static CommandResult Move(Simulation sim, long businessId, long house, int pitch, int tile = -1)
         {
             Business b = sim.State.Businesses?.Find(businessId);
             if (b == null) return CommandResult.Reject(RejectReason.UnknownBusiness);
@@ -636,20 +639,19 @@ namespace Sim.Core.Business
                 RejectReason shop = Town.ShopHouseRules.CanHaveShop(sim, house, t);
                 if (shop != RejectReason.None) return CommandResult.Reject(shop);
             }
+            else if (pitch < 0 && tile >= 0)
+            {
+                RejectReason place = CanMoveTo(sim, b, tile);
+                if (place != RejectReason.None) return CommandResult.Reject(place);
+            }
             else if (sim.Config.Game.Shops == null || pitch < 0 || pitch >= sim.Config.Game.Shops.Pitches) return CommandResult.Reject(RejectReason.InvalidArgument);
             else if (sim.State.Businesses.OnPitch(pitch) != null || sim.State.Shops?.OnPitch(pitch) != null) return CommandResult.Reject(RejectReason.PitchTaken);
 
             long cost = ShopRules.BuildingCost(sim, t, house > 0 ? ShopRules.ShopHousePitch : pitch);
             Ledger l = b.Ledger;
-            long now = sim.State.Clock.SimTime, shortfall = System.Math.Max(0, cost - System.Math.Max(0, l.Cash));
-            shortfall = (shortfall + Money.Coin - 1) / Money.Coin * Money.Coin;
-            if (!sim.State.Ledger.CanAfford(shortfall)) return CommandResult.Reject(RejectReason.InsufficientFunds);
+            long now = sim.State.Clock.SimTime;
             string reference = "business:" + b.Id;
-            if (shortfall > 0)
-            {
-                sim.State.Ledger.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.InvestmentInBusinesses, shortfall), new Posting(Account.Cash, -shortfall));
-                l.Post(now, sim.Period, "ledger.putCash", reference, new Posting(Account.Cash, shortfall), new Posting(Account.OwnersCapital, -shortfall));
-            }
+            if (!BusinessBooks.PutIn(sim, b, cost)) return CommandResult.Reject(RejectReason.InsufficientFunds);
             // The old building goes for what a closing shop's would, its share of the wear with it.
             long building = l.Balance(Account.Buildings), equipment = l.Balance(Account.Equipment), worn = l.Balance(Account.AccumulatedDepreciation);
             if (building > 0)
@@ -663,16 +665,40 @@ namespace Sim.Core.Business
             }
             if (cost > 0) l.Post(now, sim.Period, "ledger.businessBuilt", reference, new Posting(Account.Buildings, cost), new Posting(Account.Cash, -cost));
 
-            if (b.Pitch < 0 && b.House == 0) LandSystem.SetOccupied(sim, b.TileId, false);
-            bool newPitch = house <= 0 && b.Pitch < 0; // from a pitch to a pitch the season is already paid
+            LeaveAcre(sim, b);
+            bool newPitch = pitch >= 0 && house <= 0 && b.Pitch < 0; // from a pitch to a pitch the season is already paid
             b.House = house;
             b.Pitch = house > 0 ? -1 : pitch;
             if (newPitch) ShopRules.PayRent(sim, b, sim.Period);
-            b.TileId = house > 0 ? sim.State.Land.FindBuilding(house).TileId : sim.Config.Game.Shops.SquareTile;
+            bool acre = house <= 0 && pitch < 0;
+            b.Spot = acre ? ShopRules.FreeSpot(sim, tile) : 0;
+            b.TileId = house > 0 ? sim.State.Land.FindBuilding(house).TileId : acre ? tile : sim.Config.Game.Shops.SquareTile;
+            if (acre)
+            {
+                LandSystem.SetOccupied(sim, tile, true);
+                sim.State.People?.Orders.RemoveAll(o => o.Kind == OrderTargetKind.Field && o.Target == tile);
+            }
             b.Status = BusinessStatus.Building;
             b.ReadyAt = now + t.BuildHours * Hour;
             sim.ScheduleJob(Job, b.Id, b.ReadyAt);
             return CommandResult.Ok;
+        }
+
+        /// <summary>Whether a shop of yours may move to this acre of yours: free, or beside another small shop, and set for shops from the Town (ADR 0387). Not the acre it is on.</summary>
+        public static RejectReason CanMoveTo(Simulation sim, Business b, int tile)
+        {
+            BusinessTypeDef t = TypeOf(sim, b);
+            if (b.Pitch < 0 && b.House == 0 && b.TileId == tile) return RejectReason.NoRoom;
+            RejectReason r = Place(sim, tile, t);
+            return r != RejectReason.None ? r : Town.LandUseRules.CanFound(sim, t, tile);
+        }
+
+        /// <summary>A business leaves its own acre: the acre is free again unless another small shop stands on it.</summary>
+        internal static void LeaveAcre(Simulation sim, Business b)
+        {
+            if (b.Pitch >= 0 || b.House != 0) return; // a pitch in the square is the village's, a shop-house's acre the house's
+            foreach (Business x in sim.State.Businesses.AllOn(b.TileId)) if (x != b) return;
+            LandSystem.SetOccupied(sim, b.TileId, false);
         }
 
         public const string EnlargeJob = "business.enlarge";
@@ -825,6 +851,7 @@ namespace Sim.Core.Business
                 if (b.Status == BusinessStatus.Open)
                 {
                     if (morning && b.Crewed != null) CrewRules.Fill(sim, b);
+                    if (morning) HelperRules.Fill(sim, b);
                     if (morning && b.Crewed == null && !ShopRules.Stocked(TypeOf(sim, b)) && !TypeOf(sim, b).IsMeals && !TypeOf(sim, b).IsKiln && !TypeOf(sim, b).IsTuition && !Town.FestivalRules.ClosedForFestival(sim, TypeOf(sim, b), sim.State.Clock.SimTime - Hour) && !Town.EventRules.Shut(sim, b)) Morning(sim, b, took);
                     Work(sim, b);
                     if (TypeOf(sim, b).IsMillTrade && MarketRules.HourOfDay(sim) == TypeOf(sim, b).CloseHour) // 18:00: the day settles, worked or not
@@ -898,7 +925,7 @@ namespace Sim.Core.Business
         {
             BusinessTypeDef t = TypeOf(sim, b);
             Worker w = by ?? HiredWorker(sim, b);
-            return w == null ? t.GramsPerHour : WorkRules.RelativeOutput(sim, w).MulRatio(t.GramsPerHour, 1).RoundToLong();
+            return (w == null ? t.GramsPerHour : WorkRules.RelativeOutput(sim, w).MulRatio(t.GramsPerHour, 1).RoundToLong()) + (by == null ? HelperRules.AtWork(b) * t.GramsPerHour : 0); // the day's helpers with them (ADR 0387), never the night shift's
         }
 
         /// <summary>The product of the worker's two traits' <paramref name="factor"/> (creative's sale, frugal's costs); 1 when you run it.</summary>
@@ -1619,6 +1646,7 @@ namespace Sim.Core.Business
                 b.Bus?.Close();
                 b.Haul?.Close(); // the haulage season is kept for the sheet (after the firm's last carrying)
                 if (b.Status == BusinessStatus.Open && b.Crewed != null) CrewRules.Renew(sim, b); // the crew's new season, upfront (spec 038 §3.1)
+                if (b.Status == BusinessStatus.Open) HelperRules.Renew(sim, b); // and a shop's helpers' (ADR 0387)
                 if (b.Status == BusinessStatus.Open)
                 {
                     NightRules.Renew(sim, b); // spec 028 §3.8: the night worker's new season, upfront

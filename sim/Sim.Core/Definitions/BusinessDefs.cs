@@ -66,12 +66,23 @@ namespace Sim.Core.Definitions
         public Fixed StartStars { get; internal set; }
         public Fixed TakeUpLow { get; internal set; }
         public Fixed TakeUpHigh { get; internal set; }
+
+        /// <summary>What a centre in the middle of your homes adds to the take-up, fading to nothing this far from it (ADR 0387).</summary>
+        public Fixed NearShare { get; internal set; }
+        public int NearMetres { get; internal set; }
         public long SuppliesPerPupil { get; internal set; }
         public int GainPerSeason { get; internal set; }
         public int GainMax { get; internal set; }
 
         /// <summary>Pupils a season: batches × batch size.</summary>
         public int Capacity { get { return Batches * BatchSize; } }
+    }
+
+    /// <summary>Helpers beside a shop's first worker (ADR 0387): how many at most, and the share of the shop's equipment each one's place costs.</summary>
+    public sealed class HelpersDef
+    {
+        public int Max { get; internal set; }
+        public Fixed EquipmentShare { get; internal set; }
     }
 
     /// <summary>One dish on the restaurant's menu (US-246): its price a portion (year-0 coins), the diners' share of it, what a portion takes and its fuel and supplies.</summary>
@@ -674,6 +685,9 @@ namespace Sim.Core.Definitions
         public Fixed OverdraftLimit { get; internal set; }
         public Fixed OverdraftRate { get; internal set; }
         public Fixed ClosingSaleShare { get; internal set; }
+
+        /// <summary>More workers in the shops and the restaurant (ADR 0387), or null in content without them.</summary>
+        public HelpersDef Helpers { get; internal set; }
 
         /// <summary>The lender of business loans and overdrafts (§3.8), and the term of the loan you take on when a closed business still owes (§3.10).</summary>
         public string LenderId { get; internal set; }
