@@ -44,4 +44,8 @@ The square has three pitches. Shops on your own acres were always possible, but 
 
 - Save schema 49: the side of the acre a shop has and its helpers, written and hashed only once used, so an older town is unchanged.
 - The estate, the textile mill, the mall, the IT firm and the export house are as before.
-- In a large town shops earn more than they did. The 200-town check is recorded below.
+- In a large town shops earn more than they did. The 200-town check: below.
+
+## The 200-town check (2027-01-01, run 53087260590: passed)
+
+The same founder from the day his town is a City, each way for two game years, first-year coins: nothing new 3.66 crore, the mall 3.70, farming 3.72, shares 3.74, **every shop with the workers its page advises 3.77**, the mill 3.85, the IT firm 3.97, the mill with the export house 4.01. Best to worst 1.09 (ADR 0016 allows 1.20), so shops are one good way among others and need no change.

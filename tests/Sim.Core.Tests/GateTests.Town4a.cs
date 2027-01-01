@@ -169,7 +169,7 @@ namespace Sim.Core.Tests
             Simulation scandal = ElectionTests.Ready();
             typeof(PoliticsState).GetProperty("ScandalUnseen").GetSetMethod(true).Invoke(scandal.State.Township.Politics, new object[] { true });
             typeof(PoliticsState).GetProperty("OutSince").GetSetMethod(true).Invoke(out_.State.Township.Politics, new object[] { out_.State.Clock.SimTime - 40 * out_.Clock.SecondsPerSeason });
-            return new[] { bond, shop, works, scholars, holding, hotel, trucks, machines, firm, flats, out_, council, scandal, joined, sponsored };
+            return new[] { bond, shop, works, scholars, holding, hotel, trucks, machines, firm, flats, out_, council, scandal, joined, sponsored, BuildToSellTests.Ready().Sim }; // the last: a field of yours and a firm at work, so building to sell is never left to the bot towns' luck
         }
 
         /// <summary>

@@ -23,15 +23,18 @@ namespace Sim.View.Views
     }
 
     /// <summary>
-    /// The street lamps the town pays for (ADR 0388, Preview 104): along the roads near homes, by the public buildings, a few among the houses and in the old village's streets. A picture only, no state: they stand
+    /// The street lamps the town pays for (ADR 0388, Preview 104): along the village lane and every paved road from end to end, by the public buildings, a few among the houses, so that none is far from one and every group of them has its own, and a few in the old village's streets. A picture only, no state: they stand
     /// from the day the treasury pays for the streets, are lit from 19:00 to 6:00, and as many stay dark as Roads goes short.
     /// </summary>
     public static class MapLamps
     {
         public const int From = 19, To = 6;
 
-        /// <summary>A road's lamps reach this many acres from the nearest home; among the houses there is one to this many acres each way.</summary>
-        private const int Near = 3, Apart = 3;
+        /// <summary>No house is further than this many acres from a lamp; in the old village's streets there is one to this many lengths.</summary>
+        private const int Reach = 2, Apart = 3;
+
+        /// <summary>The village's main street, lit before it is paved.</summary>
+        private const string MainStreet = "village_lane";
 
         public static bool Night(int hour) { return hour >= From || hour < To; }
 
@@ -41,26 +44,27 @@ namespace Sim.View.Views
         /// <summary>Where families go in the evening: always a lamp, whichever acre they stand on (the owner; the hospital's two acres and the clinic's have one by the pattern).</summary>
         private static bool Always(string kind) { return kind == "school_plot" || kind == "playground_plot" || kind == "hall_plot"; }
 
+        /// <summary>Whether anything is drawn on a public acre yet: the later eras' plots are bare grass until their sign, their works or their building stands there, and no lamp waits in a meadow.</summary>
+        private static bool Shown(MapVm map, TileVm t, string kind)
+        {
+            if (VillagePictures.Pieces(t.PlaceId, kind).Count > 0 || map.SecondaryTile == t.Id || map.EmbankmentTile == t.Id) return true;
+            bool On(IReadOnlyList<int> tiles) { if (tiles != null) foreach (int n in tiles) if (n == t.Id) return true; return false; }
+            return On(map.StationTile) || On(map.UtilityTile) || On(map.SolarTiles) || On(map.CollegeTiles) || On(map.HospitalTiles) || On(map.MallPlot) || On(map.ItPlot) || On(map.ExportPlot)
+                || map.Businesses.Exists(b => b.TileId == t.Id || b.SecondTile == t.Id);
+        }
+
         internal static void Add(Simulation sim, MapVm map)
         {
             if (!TreasuryRules.IsOpen(sim)) return;
             MapDef m = sim.Config.Game.Map;
-            var home = new bool[map.Tiles.Count];
-            var near = new bool[map.Tiles.Count];
-            void Round(int tile)
-            {
-                for (int dy = -Near; dy <= Near; dy++)
-                    for (int dx = -Near; dx <= Near; dx++) { int n = m.TileAt(m.X(tile) + dx, m.Y(tile) + dy); if (n >= 0) near[n] = true; }
-            }
+            var home = new bool[map.Tiles.Count]; // the acres with houses, the builders' too, in the order the first of each was built
+            var houses = new List<int>();
             foreach (Building b in sim.State.Land.Buildings)
-            {
-                if (b.TileId < 0 || home[b.TileId] || !HouseRules.IsHouse(sim, b)) continue;
-                home[b.TileId] = true;
-                Round(b.TileId);
-            }
-            foreach (PlaceDef p in m.Places) if (p.Kind == "house" || p.Kind == "old_house") Round(p.Tile); // the old village's homes
+                if (b.TileId >= 0 && !home[b.TileId] && HouseRules.IsHouse(sim, b)) { home[b.TileId] = true; houses.Add(b.TileId); }
+
+            // Whether a road's acre has lamps, asked of its road: the town's paved ones and the village lane; not the district's highway, nor a dirt road.
+            bool Lights(int tile) { int way = RoadWayRules.OfTile(sim, tile); return way >= 0 && (RoadWayRules.Paved(sim, way) || sim.Config.Game.Roads.Roads[way].Id == MainStreet); }
             bool Road(int x, int y) { int n = m.TileAt(x, y); return n >= 0 && (map.Tiles[n].Kind == TileKind.Road || map.Tiles[n].LaneBuilt); }
-            bool Home(int x, int y) { int n = m.TileAt(x, y); return n >= 0 && home[n]; }
 
             bool night = Night(map.Hour);
             long service = TreasuryRules.State(sim).Condition[TreasuryRules.RoadsDepartment].MulRatio(100, 1).RoundToLong();
@@ -75,23 +79,30 @@ namespace Sim.View.Views
                 {
                     // On one side of the road, then on the other; none on a crossing.
                     bool across = Road(t.X - 1, t.Y) || Road(t.X + 1, t.Y), down = Road(t.X, t.Y - 1) || Road(t.X, t.Y + 1);
-                    if (!near[t.Id] || across && down) continue;
+                    if (across && down || !Lights(t.Id)) continue;
                     if (t.Avenue) { Put(t.Id, 0f, 0f, LampVm.Avenue); continue; }
                     bool far = (t.X + t.Y) % 2 == 0;
                     if (across) Put(t.Id, 0f, far ? 0.28f : -0.28f, far ? "yb" : "y"); else Put(t.Id, far ? 0.28f : -0.28f, 0f, far ? "xb" : "x");
                 }
                 else if (open.TryGetValue(t.Id, out string kind))
                 {
-                    if (((t.X + t.Y) % 2 == 0 || Always(kind)) && !t.Locked) Put(t.Id, 0.47f, -0.47f, "xb");
+                    if (((t.X + t.Y) % 2 == 0 || Always(kind)) && !t.Locked && Shown(map, t, kind)) Put(t.Id, 0.47f, -0.47f, "xb");
                 }
-                else if (sim.State.Land.Tiles[t.Id].Terrain == Terrain.Farm && t.X % Apart == 1 && t.Y % Apart == 1)
-                {
-                    // On the bund where four acres meet, when one of them has houses; not beside a road, which has its own.
-                    bool homes = false, road = false;
-                    for (int dy = 0; dy < 2; dy++)
-                        for (int dx = 0; dx < 2; dx++) { homes |= Home(t.X + dx, t.Y + dy); road |= Road(t.X + dx, t.Y + dy); }
-                    if (homes && !road) Put(t.Id, 0.47f, -0.47f, "xb");
-                }
+            }
+
+            // Wherever houses stand: none further than two acres from a lamp, and one beside every group of them, touching by a side or a corner. The oldest house's acre first, so a
+            // lamp stays where it is when more houses come.
+            bool LampWithin(int tile, int acres) { return map.Lamps.Exists(l => System.Math.Abs(m.X(l.TileId) - m.X(tile)) <= acres && System.Math.Abs(m.Y(l.TileId) - m.Y(tile)) <= acres); }
+            foreach (int h in houses) if (!LampWithin(h, Reach)) Put(h, 0.47f, -0.47f, "xb");
+            var counted = new HashSet<int>();
+            foreach (int first in houses)
+            {
+                if (!counted.Add(first)) continue;
+                var group = new List<int> { first };
+                for (int i = 0; i < group.Count; i++)
+                    for (int dy = -1; dy <= 1; dy++)
+                        for (int dx = -1; dx <= 1; dx++) { int n = m.TileAt(m.X(group[i]) + dx, m.Y(group[i]) + dy); if (n >= 0 && home[n] && counted.Add(n)) group.Add(n); }
+                if (!group.Exists(h => LampWithin(h, 1))) Put(first, 0.47f, -0.47f, "xb");
             }
             if (!CohortRules.Joined(sim)) return;
             List<StreetPiece> streets = VillagePictures.Streets(map);
