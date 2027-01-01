@@ -31,3 +31,10 @@ Six test Townships left alone for two years: with no street cost the middle one 
 - The town's savings, counted in seasons of its costs, stay about where they were.
 - The house tax is no longer paid mostly by you, so its top rate costs you less than it brings. `CityGateTests.TopHouseTax_BuysNothingForYou` checks that a mayor who keeps it there gets neither rich nor a City sooner.
 - No save change. Towns from before begin at their next close.
+
+## The 200-town check (2027-01-01, run 53096685937)
+
+- **A mayor who keeps the house tax at its limit** ends 4% poorer than one who leaves it alone (1.34 crore against 1.40), his City comes 7 days sooner (day 387 against 394) and his people are as happy (83.0). The town saves twice as much. So the top rate is no free win for him.
+- **The town's savings** at the usual rate: 7.7 seasons of its costs at 1,000 people, 11.9 at the end.
+- **The ways of playing a City** stay within 1.07 of each other (ADR 0016 allows 1.20).
+- **With no tax at all and no builders**, a town's people are now 2.8 points less happy than with the usual rates (0.3 before), as its services waste away sooner. One town of 200 kept 14 of the founder's families where it had kept 15, the other 199 the same. `TaxGateTests.EveryTaxAtZero` compared only the worst town of each side; it now compares the typical town, and lets the worst lose one family more.

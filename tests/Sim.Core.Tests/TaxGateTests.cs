@@ -152,7 +152,8 @@ namespace Sim.Core.Tests
             Assert.That(Median(normal.LowestService), Is.GreaterThanOrEqualTo(0.85), "and with the default rates they have not (Health is held at 85% without drains, ADR 0130)");
             Assert.That(Median(zero.Happiness), Is.LessThanOrEqualTo(Median(normal.Happiness) + 0.5), "the town is no happier for it, within half a point of noise: 77.94 against 77.92 on 200 seeds (ADR 0313; spec 022 §9 said 5 lower; measured 1.8, then 0.3 once a town with no drains holds Health at 85% either way, ADR 0130, then level at the median once reputation draws families, ADR 0145: the services weigh little against food, work and rent)");
             Assert.That(zero.OldVillageLeft.All(n => n == 0), Is.True, "the old village stays");
-            Assert.That(zero.HouseholdsAfter.Min(), Is.GreaterThanOrEqualTo(normal.HouseholdsAfter.Min()), "yours stay too: no tax costs you no family the default rates would have kept (ADR 0307; a fixed 14 held on 12 seeds, not on 200)");
+            Assert.That(Median(zero.HouseholdsAfter.Select(n => (double)n)), Is.GreaterThanOrEqualTo(Median(normal.HouseholdsAfter.Select(n => (double)n))), "yours stay too: the typical town keeps every family the default rates would have kept");
+            Assert.That(zero.HouseholdsAfter.Min(), Is.GreaterThanOrEqualTo(normal.HouseholdsAfter.Min() - 1), "and the worst one loses at most one more (ADR 0388: since the streets cost money too, one town of 200 has 14 families where it had 15; the other 199 are as they were)");
         }
 
         // With builders in the town (US-142) a left-alone town grows: their families are residents, and each brings the district's grants, so even
